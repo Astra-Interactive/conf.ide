@@ -27,6 +27,7 @@ Steps:
    uncommitted work: `git diff`, `git diff --staged` and the untracked files. Read the whole change, not
    the last commit.
 2. Commit by `.claude/docs/git-commits.md`: one logical change per commit, explicit `git add <paths>`,
+   in a shared tree the pathspec commit and stat check of its One commit per change section,
    `[TAG] Imperative title` up to 72 characters, a body only when the diff cannot say why. Never stage a
    file that carried the user's changes before the task. No `--author`, no trailers, no tool footer.
    An authorized version bump already made by the author is a separate logical commit under

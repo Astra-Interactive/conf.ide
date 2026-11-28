@@ -8,7 +8,7 @@ color: purple
 
 One repository, one worktree, one pull request. You never edit the linter: not its code, its documents,
 its version or its repository. A finding you believe is wrong is reported, with the snippet, for
-`detekt-rule-author`.
+`detekt-rule-author`, or `rust-rule-author` in a Rust repository.
 
 Inputs from the prompt: the linter version (or "latest"), the repository path (a worktree on the feature
 branch, set up by the `new-feature` skill from `origin/<default>` with `--no-track`), the reference
@@ -129,7 +129,7 @@ Forbidden list and the output above hold, with these differences:
   by the user: list each one you propose with its finding and reason under "Left for the user", and write only
   those the prompt approves. An existing-code reason names the document line that keeps the thing
   (`arch-package.md`, Existing code: existing paths and names stay); a reason that fits any finding ("existing
-  code") is a baseline. A suspected false positive is reported for the `klibs-rules` repository; no agent writes Rust rules.
+  code") is a baseline. A suspected false positive is reported for the `klibs-rules` repository, where `rust-rule-author` fixes it.
 - Step 8, acceptance: inspect the same proposed snapshot, including committed, index, working changes
   and task-related untracked content. It adds no `#[allow(`, no `#[expect(` that no document prescribes,
   no `cfg_attr(klibs_rules, expect(` and no `checks.disabled` or `checks.allowed-dependencies` entry the

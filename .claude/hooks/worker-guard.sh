@@ -17,7 +17,7 @@
 # Written for bash 3.2.
 
 # Change together with the helper ownership rules in subagents.md (Assignment and context) and each starter's Agent/SendMessage tools.
-STARTERS="implementer debugger detekt-rule-author linter-rollout"
+STARTERS="implementer debugger detekt-rule-author rust-rule-author linter-rollout"
 HELPERS="gradle-check cargo-check lookup test-triage test-writer"
 
 INPUT=$(cat)

@@ -36,7 +36,7 @@
 # Written for bash 3.2.
 
 # The "Committing agents" and "Pushing agents" lists of .claude/docs/subagents.md; change them together.
-COMMITTING="pr-creator debugger detekt-rule-author linter-rollout ansible-ops paper-plugin-config"
+COMMITTING="pr-creator debugger detekt-rule-author rust-rule-author linter-rollout ansible-ops paper-plugin-config"
 PUSHING="pr-creator linter-rollout"
 
 INPUT=$(cat)

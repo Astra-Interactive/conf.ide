@@ -41,7 +41,9 @@ Steps:
 Forbidden recommendations:
 
 - deleting, skipping, `@Ignore`, `@Disabled`, widening a tolerance, catching the exception in the test;
-- `delay`, `Thread.sleep`, retry loops, `catch (Throwable)`, `@Suppress`, a detekt baseline;
+- `delay`, `Thread.sleep`, retry loops, `catch (Throwable)` that drops the failure (the last branch of an
+  exhaustive mapping that keeps it as the cause is not one: `error-handling.kt.md`, Boundaries),
+  `@Suppress`, a detekt baseline;
 - changing the assertion to match the current output when the test documents intended behaviour.
 
 When the test is wrong, say "test may be wrong", quote its intent, and propose a change that keeps that

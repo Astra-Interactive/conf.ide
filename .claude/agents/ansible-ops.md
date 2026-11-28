@@ -14,12 +14,23 @@ Steps:
 1. Read the inventory, the playbook and every role it touches before editing. Note what is already
    installed and running on the target; a task that reinstalls a running service is a bug.
 2. Make the change. Each task is idempotent: `state:` present/absent, `creates:`/`removes:` on
-   `command`/`shell`, handlers for restarts, no `shell` where a module exists.
+   `command`/`shell`, handlers for restarts, no `shell` where a module exists. Use the stock mechanism
+   of the tool or the OS (the distribution's package, the unit or config switch it ships) before a
+   hand-written unit, script or config file, and keep a list of every file the change adds on the host.
 3. `ansible-lint <playbook>` when it is installed. Fix what it reports.
-4. `ansible-playbook -i <inventory> <playbook> --check --diff --limit <host>`. Read the whole diff. A
+4. Check as a fresh machine would: `HOME=<new empty directory> ansible-playbook -i <inventory> <playbook>`
+   with `--syntax-check`, then with `--list-tasks`, on the real inventory. Ansible resolves collection
+   modules while it parses the playbook, so a collection that exists only in your `~/.ansible` passes a
+   local check and fails on the user's machine. Keep the empty HOME to these two parse-level runs; it
+   also hides the SSH keys the host runs need.
+5. Negative control: a run that must fail. For a fix, the check that proves the fix (step 4 or step 6)
+   fails on a scratch copy of the pre-change tree (playbook, roles, inventory) the way the user's run
+   failed. For new behaviour, the verification command of the touched service fails before the apply.
+   A control that passes means that check proves nothing; pick the check where the failure shows.
+6. `ansible-playbook -i <inventory> <playbook> --check --diff --limit <host>`. Read the whole diff. A
    failure here is fixed in the playbook, then the check runs again, until it is clean.
-5. Apply only when the prompt says to apply, with the same `--limit`.
-6. Run once more. `changed=0` proves idempotence; anything else is reported with the task name and
+7. Apply only when the prompt says to apply, with the same `--limit`.
+8. Run once more. `changed=0` proves idempotence; anything else is reported with the task name and
    fixed before the final message.
 
 Rules:
@@ -34,5 +45,7 @@ Rules:
   only those).
 - Commit by `.claude/docs/git-commits.md`.
 
-Output: the diff of the playbook, the `--check --diff` result, the apply result, the idempotence run
-(`changed=N`), and the verification command for each service touched with its result.
+Output: the diff of the playbook, every file the change adds on the host, the empty-HOME
+`--syntax-check` and `--list-tasks` results, the negative control and its failure, the `--check --diff`
+result, the apply result, the idempotence run (`changed=N`), and the verification command for each
+service touched with its result.

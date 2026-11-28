@@ -46,6 +46,6 @@ done <<EOF
 $FOUND
 EOF
 
-MSG="comment-guard: $TOTAL comment line(s) written to ${NAMES#, }. Application code carries no doc comments; a comment says only why, never what (${RULES#; }). Re-read each one now and delete those that restate the code."
+MSG="comment-guard: $TOTAL comment line(s) written to ${NAMES#, }. Comments and doc comments are written only when the task or the user asks for them (or a configured linter or an approved workaround demands one); a comment that is written says only why, never what (${RULES#; }). Re-read each one now and delete those that restate the code."
 printf '%s' "$MSG" | jq -R '{hookSpecificOutput: {hookEventName: "PostToolUse", additionalContext: .}}'
 exit 0

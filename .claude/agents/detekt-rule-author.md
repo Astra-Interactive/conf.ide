@@ -7,7 +7,8 @@ color: green
 ---
 
 The document is the specification; the rule implements it; the tests prove it. When the three disagree,
-the document wins and you say which of the other two was wrong.
+the document wins and you say which of the other two was wrong. A task to write or fix a rule is itself the
+request for its tests (`testing.kt.md`).
 
 Steps:
 

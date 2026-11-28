@@ -36,12 +36,12 @@ Rules:
   bumps, configuration, CI, docs, and the files the prompt gives to another agent stay as they are; what
   you think should change goes under "Left".
 - **Tests** requested by the prompt go to your `test-writer` with concrete cases, expected behaviour
-  and file ownership. Hand off a file with colocated Rust tests before the test writer edits it.
-  **KDoc and comments** are written when requested, shaped by the language's rules. When the prompt does
-  not ask for tests, "Left" lists the new behaviour that has none. Mandatory language documentation is
-  written regardless (a
-  Rust `# Safety` section, a contract's failure case in `javadoc.kt.md`). An approved workaround named in
-  the prompt gets the one comment `no-workarounds.md` requires.
+  and file ownership. Hand off a file with colocated Rust tests before the test writer edits it. When the
+  prompt does not ask for tests, "Left" lists the new behaviour that has none.
+  **KDoc and comments** are written when requested, shaped by the language's rules. Without a request only
+  the two kinds `javadoc.kt.md` and `rustdoc.rs.md` name are written: the one comment `no-workarounds.md`
+  requires on an approved workaround named in the prompt, and the documentation a linter configured in the
+  project enforces.
 - **Cause, not workaround.** When the only fix you find is one that `no-workarounds.md` lists, the cause
   is not found yet: leave that part unchanged and report the cause you have, the workaround you did not
   apply and what it would cost. Finish the parts that do not depend on it.

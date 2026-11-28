@@ -71,7 +71,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^(pr-creator|debugger|detekt-rule-author|linter-rollout|ansible-ops|paper-plugin-config)$",
+        "matcher": "^(pr-creator|debugger|detekt-rule-author|rust-rule-author|linter-rollout|ansible-ops|paper-plugin-config)$",
         "hooks": [
           {
             "type": "command",
@@ -84,7 +84,7 @@
     ],
     "SubagentStop": [
       {
-        "matcher": "^(pr-creator|debugger|detekt-rule-author|linter-rollout|ansible-ops|paper-plugin-config)$",
+        "matcher": "^(pr-creator|debugger|detekt-rule-author|rust-rule-author|linter-rollout|ansible-ops|paper-plugin-config)$",
         "hooks": [
           {
             "type": "command",
