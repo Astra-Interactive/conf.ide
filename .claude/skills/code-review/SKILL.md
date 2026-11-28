@@ -88,8 +88,9 @@ criteria and relevant environment. Re-check affected findings after an edit.
 
 Report findings by severity with their criterion: task coverage, correctness or standards. A finding
 cites the changed code and the failing scenario or violated requirement. Keep heuristic smells
-separate from violations. State the reviewed content and missing evidence. An empty result within
-that scope is a complete answer. Keep full logs at their existing paths.
+separate from violations. Pass the reviewer's "Found, not reproduced" items to the user as a separate
+list, outside the findings (`subagents.md`, Independent review). State the reviewed content and missing
+evidence. An empty result within that scope is a complete answer. Keep full logs at their existing paths.
 
 ## Review criteria
 

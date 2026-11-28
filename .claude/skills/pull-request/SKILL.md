@@ -163,7 +163,7 @@ the design decision, the experiment behind a flag. `Covered by Overview.` when O
 What changed in the code, for the reviewer: the approach, new or changed units, contracts and wiring, a migration
 or a renamed key, and the decision you want a second opinion on when the diff is large. Short bullets. Not the
 list of files or what the diff already says line by line ("Updated `build.gradle.kts`", "Added `FooRepository`");
-how the code works goes into a comment in the code.
+how the code works line by line is left to the code itself.
 
 ### How to test
 

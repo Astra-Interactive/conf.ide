@@ -34,7 +34,7 @@ internal fun PasswordFieldComposable(...) {
 
 ### 2. A component's `Render()` — collect state only
 
-`Render()` holds only `collectAsState()` calls, the Compose state objects the events act on (`remember { SnackbarHostState() }`), at most one `LaunchedEffect` that collects the component's one-off events (`no-callbacks.kt.md`), and a single delegating composable call. No `Column`, no `padding`, no `AppBar`, no layout whatsoever.
+`Render()` holds only `collectAsState()` calls, the Compose state objects the events act on (`remember { SnackbarHostState() }`), at most one `LaunchedEffect` that collects the component's one-off events (`no-callbacks.kt.md`), and a single delegating composable call. No `Column`, no `padding`, no `AppBar`, no layout whatsoever. What the component itself holds besides `Render()` (its state holder, its one state model, its scopes) is in `decompose.kt.md`.
 
 ```kotlin
 // ✅ correct

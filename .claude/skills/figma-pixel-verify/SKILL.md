@@ -73,7 +73,8 @@ never commit the harness (CI runs `allTests`, and the commit rule forbids stagin
 not part of the change), and run **one render at a time**.
 
 `ksrc` is the way to read Compose, Skiko and Haze sources. In a project with
-`org.gradle.isolated-projects=true` it needs `export GRADLE_OPTS="-Dorg.gradle.isolated-projects=false"`,
+`org.gradle.isolated-projects=true` it needs `GRADLE_OPTS="-Dorg.gradle.isolated-projects=false"` in the
+ksrc call's own environment, never exported (`ksrc.kt.md`, Isolated projects), plus
 `--subproject :path:to:module` and `--targets desktop`.
 
 ## Workflow

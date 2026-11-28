@@ -76,14 +76,31 @@ git fetch origin <default>
 git worktree add --no-track -b feat/<name> .claude/worktrees/<name> origin/<default>
 ```
 
-then call `EnterWorktree` with `path: .claude/worktrees/<name>`, so the files, tools and rules of the session come
+When the main checkout, the first path `git worktree list` prints, is linked to the shared rules (its `AGENTS.md`
+links to an absolute path in a checkout that holds `link-consumer.sh`), give the worktree the same links while the
+session can still write outside it:
+
+```bash
+main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
+conf=$(dirname "$(readlink "$main/AGENTS.md")")
+case "$conf" in
+    /*) if [ -f "$conf/link-consumer.sh" ]; then bash "$conf/link-consumer.sh" .claude/worktrees/<name>; fi ;;
+esac
+```
+
+The script makes the links the main checkout has and exits 0 only when every one of them resolves. Any other exit
+stops the setup: tell the user which links it names. In the worktree, `git status` lists what the links replaced
+(a deleted or retyped tracked file, an untracked link), as it does in the main checkout; those entries belong to
+the links, stay out of the feature's commits, and are named so in the prompt to `pr-creator`.
+
+Then call `EnterWorktree` with `path: .claude/worktrees/<name>`, so the files, tools and rules of the session come
 from the worktree. When `git check-ignore -q .claude/worktrees/<name>` fails, add `.claude/worktrees/` to the file
 `git rev-parse --git-path info/exclude` prints: it is local to the clone, unlike `.gitignore`, so the main tree
 stops listing the worktree as untracked. The worktree stays after the task; the user removes it.
 
 A worktree holds only tracked files, so a git-ignored file that the build reads and an IDE writes on its own
-(Android's `local.properties`) is missing there. Find such files among the ignored files of the main checkout, the
-first path `git worktree list` prints; build output and caches stay behind:
+(Android's `local.properties`) is missing there. Find such files among the ignored files of the main checkout;
+build output, caches, `.claude/worktrees/` and the paths the link step made stay behind:
 
 ```bash
 git -C <main checkout> ls-files --others --ignored --exclude-standard --directory
