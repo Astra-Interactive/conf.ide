@@ -154,7 +154,7 @@ which holds the classes the platform constructs beside its `di`.
    | `util` | the level's functions: extensions (`<Subject>Ext.kt`), the rules of the model among them (`arch-domain.md`), and top-level functions; none has a receiver or parameter whose type is a contract of the project (a function type that stands in for one included) or calls one; never a class or an `object` declaration (an anonymous `object :` of a bridge is allowed, `arch-package.kt.md`; in Rust an extension is a method of an `impl <Type>` block in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type, `arch-package.rs.md`) |
    | `di` | the DI modules of the level (see the DI rule) |
    | entry-point kinds | named in the project's and the framework's vocabulary: `command`, `event`, `route`, `job`, `service` (run on a timer or its own lifecycle); for UI, see below |
-   | `theme` | Compose only: the values (timings, spacing, tokens) several composables of the level share, as an `object` of values; in the design-system unit also the theme itself, its `CompositionLocal`s and the `@Composable` theme function (`compose.kt.md`) |
+   | `theme` | Compose only: the values (timings, colours, tokens; never a `Dp` or `TextUnit`) several composables of the level share, as an `object` of values; in the design-system unit also the theme itself, its `CompositionLocal`s and the `@Composable` theme function (`compose.kt.md`) |
    | `warmup` | a task the platform runs once at start to seed state (`RatingCacheWarmUp`), in the unit of the state it seeds |
    | `migration` | code that converts stored data or config from an old format, inside the concept it migrates (`core/settings/migration/ConfigSnakeCaseMigration.kt`) |
    | `error` | classes that turn a failure into the user's reply, in the unit of the mechanism that fails (`command/error/CommandExceptionHandler.kt`) |
@@ -270,7 +270,8 @@ which holds the classes the platform constructs beside its `di`.
   (`RefreshingCache` is not inside `CacheRefreshingRatingRepository.kt`). A class with behaviour is any class
   or object with a function body of its own (not a data class's generated members, not an enum's entries); a
   design-system component's public `<Component>Defaults` object is the one that sits in its component's file
-  (`compose.kt.md`). These mandatory file boundaries apply regardless of length. Further splitting of an
+  (`compose.kt.md`). A composable file's `private object` of constants holds values only, so it is no class
+  with behaviour and sits in that file too (`compose.kt.md`, Constants of a composable). These mandatory file boundaries apply regardless of length. Further splitting of an
   otherwise correctly organised file is allowed only above 400 lines and must preserve those boundaries:
   a sealed family and required nested types stay together. Passing 400 lines does not itself require a split.
 - A data class created as the property type of exactly one class is nested in it. A type created for two or more

@@ -14,7 +14,9 @@ it. The sections Repository, What the model may import and Validation apply to e
   per private field, having no read-only field, and the type's trait impls; `arch-domain.rs.md`).
   A type has an invariant when some combination of values its field types allow must never exist.
 - A rule is a function in `util` that takes what it needs as parameters and returns a copy, a decision or a
-  failure; never a member of the type (in Rust, never in the type's own file). One that returns its own type
+  failure; never a member of the type (in Rust, never in the type's own file). The one exception is a value
+  derived from a `data class` screen state, a field in its body initialised from its constructor fields
+  (`compose.kt.md`, Derived values). One that returns its own type
   (a transition) is an extension of it in `util/<Type>Ext.kt` (in Rust, a method of an `impl <Type>` block in
   `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type). One that returns
   anything else is an extension when its inputs are of one model type
@@ -125,9 +127,10 @@ which lives in `service/`.
   returns the failure; the root's constructor checks the invariant.
 - The construction of dependencies belongs to `di/` and is not called a factory. A `Factory` class for a
   single implementation is forbidden. The exception is an object that needs arguments known only when it is
-  created (a UI component's context and callbacks): its `fun interface Factory` is nested in the type it
-  builds, its interface when it has one (Rust cannot nest a trait: a trait `<Type>Factory` in that type's
-  file), and a DI module implements it.
+  created (a UI component's context and callbacks), or one created once per screen lifetime by the screen that
+  owns it (a state holder kept in a Decompose instance keeper, `decompose.kt.md`): its `fun interface Factory`
+  is nested in the type it builds, its interface when it has one (Rust cannot nest a trait: a trait
+  `<Type>Factory` in that type's file), and a DI module implements it.
 
 ### What the model may import
 

@@ -27,4 +27,5 @@ Prefer simple, readable code structure instead:
 * group related logic naturally
 * rely on file/module structure instead of comment regions
 
-Comments should explain non-obvious behavior, not organize the file visually.
+Comments never organize the file visually. A comment is written only when the task or the user asks for one,
+or `javadoc.kt.md` / `rustdoc.rs.md` name its kind, and then it says why, not what.

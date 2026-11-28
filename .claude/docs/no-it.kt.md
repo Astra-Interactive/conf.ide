@@ -7,7 +7,8 @@ destructured entry, not a label (`it@{ … }`, `return@it`).
 A parameter of an `override` keeps the name its supertype gives it, so it is renamed where the supertype
 declares it, not in the override.
 
-Always give lambda and function parameters explicit, meaningful names.
+Always give lambda and function parameters explicit, meaningful names. The one short name is `t` for a
+`Throwable` (`error-handling.kt.md`, Naming a `Throwable`).
 
 ### Bad
 

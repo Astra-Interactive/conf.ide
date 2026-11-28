@@ -2,40 +2,30 @@
 
 This is a Rust project. Documentation is written as rustdoc comments: `///` on an item, `//!` at the top of a module or crate. The core principle: **a comment exists only if it adds information not already present in the signature**. If the signature says everything on its own — no comment at all.
 
-This document says when a doc comment is written and how. It does not decide whether a function should panic or return `Result` — that is governed by the error-handling rules. `# Panics` is documented when a function of a published library panics on input or state its caller controls (the self-check below). The examples below are generic API signatures, not templates for domain code.
+This document says when a doc comment or a code comment is written and how. It does not decide whether a function should panic or return `Result` — that is governed by the error-handling rules. The examples below are generic API signatures, not templates for domain code.
 
-### Application code: no doc comments
+### When a doc comment or a comment is written
 
-In a plugin, an application or a service the code is understandable without doc comments, and none is written. There are three exceptions, each a line that says what the code cannot:
+Doc comments (`///`, `//!`) and code comments (`//`) are written when the task or the user asks for them, in
+application code and in a published library crate alike. Without a request, exactly two kinds are written:
 
-- the failure case of a contract (`# Errors` with "Returns [`DictionaryError::NotFound`] when no dictionary has this id");
-- a reason that points outside the code (a platform quirk, a workaround for a bug in a crate); whether a reason points outside the code is the reviewer's call;
-- the safety contract of `unsafe`: an `unsafe fn` or `unsafe trait` carries `# Safety` with every invariant its caller must uphold, and every `unsafe` block a `// SAFETY:` comment that says why those invariants hold. Breaking them is undefined behaviour that no type and no test shows.
+- the comment `no-workarounds.md` requires on a workaround the user approved: it points at the external cause
+  (the issue, the platform bug) and says nothing else;
+- documentation a lint configured in the project enforces, and only the elements that lint demands. Wherever
+  the project runs clippy, its default `missing_safety_doc` lint demands `# Safety` on a public `unsafe fn` or
+  `unsafe trait`, listing every invariant its caller must uphold; `undocumented_unsafe_blocks`, where the
+  project enables it, demands a `// SAFETY:` comment on every `unsafe` block saying why those invariants hold;
+  `missing_errors_doc`, `missing_panics_doc` and rustc's `missing_docs` demand their elements where enabled.
 
-A line that is kept links the items it names (`[`DictionaryError::NotFound`]`), as in a library (What to write).
+A doc comment or a comment in an old file stays; it is removed only in a refactoring the user asked for, never
+by a task that plugs new code in.
 
-A doc comment that says what an item does, why a module exists, or repeats a rule the body shows is not written; in an old file it is removed only in a refactoring the user asked for, never by a task that plugs new code in.
-
-```rust
-// Deleted: the name says it, and the body shows the rule
-/// Exposes the auth repositories so the application and tests obtain them
-/// through the module instead of constructing the implementations directly.
-pub(crate) struct AuthModule {
-    // …
-}
-
-// Kept: the signature cannot say which variant comes back when
-/// # Errors
-///
-/// Returns [`DictionaryError::NotFound`] when no dictionary has this id.
-fn delete_dictionary(&self, id: DictionaryId, user: &User) -> Result<(), DictionaryError>;
-```
-
-The rest of this rule, the self-check table included, applies to published library crates, the ones whose manifest declares a `version` to publish.
+The rest of this rule, the self-check table included, says how a doc comment is written once a request or a
+lint calls for one.
 
 ### Mandatory self-check before writing
 
-Before writing each doc element, ask yourself the question and write the element only if the answer is "yes":
+Before writing each doc element, ask yourself the question and write the element only if the answer is "yes"; an element the enforcing lint demands is written regardless:
 
 | Element | Question to ask yourself |
 |---|---|
@@ -46,7 +36,7 @@ Before writing each doc element, ask yourself the question and write the element
 | `# Panics` | "Can the function panic on input or state its caller controls?" |
 | `# Examples` | "Is the usage so non-obvious that omitting an example would lead to mistakes?" |
 
-If the answer is "no" — the element is **not written**. A partially documented function (only `# Errors`, no summary) is normal and correct. `# Safety` is not in the table: it is always written, as in application code.
+If the answer is "no" — the element is **not written**. A partially documented function (only `# Errors`, no summary) is normal and correct. `# Safety` is not in the table: it is written where a lint demands it or the request asks for documentation of an `unsafe fn` or `unsafe trait`, and then it lists every invariant the caller must uphold.
 
 ### What to write
 
@@ -114,7 +104,7 @@ pub fn compute_discount(&self, rate: f64) -> Money
 pub fn compute_discount(&self, rate: f64) -> Money
 ```
 
-**Good** (`unsafe` always gets `# Safety`, and nothing else is needed here):
+**Good** (`# Safety`, as clippy's `missing_safety_doc` demands on a public `unsafe fn`, and nothing else is needed here):
 
 ```rust
 /// # Safety

@@ -11,7 +11,8 @@ these rules is the reviewer's call.
 
 * Use meaningful names for variables, functions, classes, files, and modules.
 * Avoid vague names like `data`, `temp`, `foo`, `manager`, `handler`, unless the meaning is obvious (the
-  reviewer's call).
+  reviewer's call). A `Throwable` is named `t`, the one short name (`error-handling.kt.md`, Naming a
+  `Throwable`).
 * A function is named with a verb that says what happens; one that returns a value is never a bare noun
   (`cardSegments()`, `featureShortcuts()`, `titleStyle()` mislead) and never starts with `get`, except
   `getState()` where a project already uses it as the view model's state accessor. `operator fun invoke`, a DI
@@ -57,7 +58,56 @@ these rules is the reviewer's call.
 * Prefer early returns and guard clauses. An `if` whose whole body is one `return` (a labelled one included)
   is one line without braces when it fits the project's detekt `MaxLineLength` (120 when none is set):
   `if (!isVisible) return@LaunchedEffect`.
-* Avoid duplicated code.
+* Avoid duplicated logic. A short call chain repeated at each use is not duplication: it is written out at
+  each use, never shared through a private generic helper.
+* A private function called from one place is written inline at its call site; reading the steps in place
+  is easier than following a name. It stays a function only where a rule extracts it: a body over the
+  `LongMethod` or `NestedBlockDepth` limit above, a `when` branch that is its own `@Composable`
+  (`compose.kt.md`, Branches), a screen-level composable (the `compose-hoisting` skill), a pure transition in
+  `util` (`arch-domain.md`, Rules live in `util`).
+* A dependency is injected for the behaviour it provides (a repository, a client, a clock), never as a seam:
+  no function-typed constructor parameter, wider visibility or `@VisibleForTesting` member exists only so a
+  test can replace or reach something. A path that needs a running platform is checked on that platform.
+* No class or function wraps a setup step or a call the project or its libraries already provide: a folder is
+  a path passed inline (`dataFolder.resolve("cache")`), a library's own factory is called directly. A
+  convenience abstraction that one call site uses is not written; that call site passes the value. The
+  Adapter and Decorator patterns of section 3 are not wrappers in this sense: they change an interface or add
+  behaviour.
+* No backward-compatibility shim unless the task asks for one: no migration of a renamed file or an old
+  table, no deprecated alias, no overload kept for old callers.
+* A local result is one expression (`map`, `fold`, `sumOf`, `buildList`, `joinToString`), never a `var` that
+  a loop or a chain of `if`s reassigns.
+
+  ```kotlin
+  // Bad
+  var total = Money.ZERO
+  for (line in cart.lines) {
+      total += line.price
+  }
+
+  // Good
+  val total = cart.lines.fold(Money.ZERO) { sum, line -> sum + line.price }
+  ```
+
+* A function asks in its signature for the exact type it needs. It never accepts a broader type and then
+  checks or casts it inside (`as?`, `tryCast`, `is`) to pick a behaviour or fall back to a default.
+
+  ```kotlin
+  // Bad: a recipient without a locale silently gets the default text
+  fun Message.format(recipient: Recipient): String {
+      val locale = recipient.tryCast<LocaleOwner>()?.locale ?: defaultLocale
+      return render(locale)
+  }
+
+  // Good
+  fun Message.format(recipient: LocaleOwner): String = render(recipient.locale)
+  ```
+
+  Why: a failed cast silently changes behaviour instead of failing to compile. Two checks are not this
+  rule's case, because every case is known and handled: narrowing a sealed hierarchy over its own variants
+  (`if (state !is CheckoutState.Content) return state`), and mapping a caught `Throwable` to domain errors
+  (`error-handling.kt.md`, Boundaries).
+
 * Before writing a helper, look for one that exists in the project or in a library the project already
   depends on, and use it: an extension the project has over `stringResource(…)`, mikro's
   `Result.propagateCancellationException()`. A helper that duplicates one that exists is dead weight.
@@ -81,14 +131,14 @@ Use design patterns only when they make the code simpler, cleaner, or easier to 
 Consider patterns such as:
 
 * Strategy Pattern for interchangeable algorithms or behaviors.
-* Factory Pattern only as the domain rule allows it: a function that creates an aggregate under a rule, or a nested `fun interface Factory` for an object that needs arguments known only when it is created; dependencies are constructed at the composition root.
+* Factory Pattern only as the domain rule allows it: a function that creates an aggregate under a rule, or a nested `fun interface Factory` for an object that needs arguments known only when it is created or that is created once per screen lifetime (a state holder kept in an instance keeper); dependencies are constructed at the composition root.
 * Builder Pattern for constructing complex objects step by step.
 * Observer/Event Pattern for event-driven systems.
 * Repository Pattern for data access abstraction.
 * Adapter Pattern for integrating external APIs or incompatible interfaces.
 * Decorator Pattern for adding behavior without modifying existing classes.
 * Command Pattern for actions, tasks, undo/redo, or queued operations.
-* Dependency Injection for testability and decoupling.
+* Dependency Injection for decoupling.
 
 Before using a pattern, briefly explain why it fits the problem.
 
@@ -104,8 +154,8 @@ Do not mix unrelated responsibilities in one class or function.
 * Inject dependencies where possible.
 * Keep pure logic separate from I/O.
 * Make functions deterministic when practical.
-* Cover new code with tests as the testing rule says.
-* Cover important edge cases.
+* Tests are written when the task or the user asks for them, as the testing rule says; requested tests cover
+  the important edge cases.
 
 ### 6. Handle errors properly
 
@@ -246,14 +296,29 @@ Do not mix unrelated responsibilities in one class or function.
   val result = ratePlayerUseCase.invoke(player)
   ```
 
+* Where mikro-core (`ru.astrainteractive.klibs.mikro.core`) is on the unit's classpath, or in the project's
+  version catalog (added as `error-handling.kt.md`, Coroutines, says), a safe cast is
+  `value.tryCast<T>()` (`ru.astrainteractive.klibs.mikro.core.util.tryCast`), never `value as? T`: the chain
+  reads left to right without parentheses. Its receiver is a non-null `Any`, so a nullable value takes
+  `?.tryCast<T>()`. A project without mikro keeps `as?`.
+
+  ```kotlin
+  // Bad
+  val items = (state as? CheckoutState.Content)?.items
+
+  // Good
+  val items = state.tryCast<CheckoutState.Content>()?.items
+  ```
+
 * Do not use advanced language features unless they improve readability.
 * Code should be understandable by another developer without needing a long explanation.
 
 ### 8. Comments and documentation
 
-* Do not comment obvious code.
-* Use comments only to explain “why”, not “what”.
-* The public API of a published library is documented by the KDoc rule; application code carries no KDoc beyond the KDoc rule's two exceptions.
+* KDoc and code comments are written when the task or the user asks for them; without a request only the
+  approved-workaround comment of `no-workarounds.md` and the documentation a configured linter enforces are
+  written (the KDoc rule, When a KDoc or a comment is written). A comment that is written explains “why”,
+  not “what”.
 
 ### 9. Refactor before final answer
 

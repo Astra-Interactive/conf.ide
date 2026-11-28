@@ -231,7 +231,7 @@ Failure follows the error-handling rule: `Result<T>`, a sealed result when the c
   mutable state: under `flatMapLatest` it runs at every upstream value, concurrently with the next
   registration.
 - `CancellationException` is rethrown: after `runCatching`, `propagateCancellationException()` (the
-  error-handling rule); in a hand-written `catch`, `catch (e: CancellationException) { throw e }` before the
+  error-handling rule); in a hand-written `catch`, `catch (t: CancellationException) { throw t }` before the
   broad branch, or `ensureActive()` inside it. detekt's `SuspendFunSwallowedCancellation` and
   `SuspendFunInFinallySection` check this where the project's detekt config enables them.
 

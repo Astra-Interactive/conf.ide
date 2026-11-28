@@ -1,5 +1,9 @@
 ## Testing
 
+Tests are written when the task or the user asks for them; a change that nobody asked to test gets no new
+test. A task that writes or fixes a linter rule is itself a request for that rule's tests. The rules below
+govern every test that is written.
+
 When writing a test, make sure that:
 
 * Test domain logic without frameworks: a model rule is called directly in a plain `#[test]`, with no runtime.
@@ -14,7 +18,7 @@ When writing a test, make sure that:
   function, a use case, a job (`ScopedJob`) generic over the host handle, or a method of a contract that is
   generic over the host handle (`InvoiceProjector<Host>`, where `Host` is a plain type parameter for the host's
   handle type, not a contract trait), and is tested there; a branch a test could decide is moved out of the glue.
-  Glue is outside the coverage denominator and is checked on the running host. Kotlin needs no such line: its
+  Glue gets no test and is checked on the running host. Kotlin needs no such line: its
   platform types are interfaces a test can fake.
 * Avoid mocking value objects and simple data structs.
 * Prefer fakes over mocks for repositories and gateways when behavior matters.
@@ -26,18 +30,18 @@ When writing a test, make sure that:
   name is all lower case and no lint is suppressed.
 * You are testing the expected business logic, not the actual one.
 * Prefer splitting code into testable functions if that doesn't affect the public API.
-* New code that implements project behaviour MUST have 100% line coverage and 100% branch coverage through
-  meaningful behaviour tests. Generated code, trivial field storage and host glue (the bullet above) are outside
-  this denominator; `testing-no-useless.rs.md` describes the distinction. There is no blanket exclusion for
-  `model`, `di` or entry points: their own validation, transformations, lifecycle ordering and other project
-  behaviour must be covered. Integration tests may cover wiring; a separate test file for every type is not
+* Requested tests cover the project behaviour the request names, through meaningful behaviour tests;
+  `testing-no-useless.rs.md` says what counts, and host glue (the bullet above) is checked on the host. The kind
+  of module decides nothing: `model`, `di` and entry points may hold validation, transformations and lifecycle
+  ordering worth testing. Integration tests may cover wiring; a separate test file for every type is not
   required.
 * The aim of the tests is to validate the intended behavior/contract and reveal bugs, not to lock in incidental
   current behavior or implementation details.
 * If you're not sure what the business logic of the type is, ask the user.
 * Feel free to modify base traits and types to improve their testability, but ask the user first about all
   changes in a base trait or type.
-* Tests should cover as many scenarios and edge cases as possible without duplicating existing tests.
+* Within the requested scope, tests cover as many scenarios and edge cases as possible without duplicating
+  existing tests.
 * Focus on concurrency and race conditions corner cases. A race needs worker threads:
   `#[tokio::test(flavor = "multi_thread", worker_threads = 2)]`.
 * For tests of tasks and channels, `tokio-test` (`task::spawn`, `assert_pending!`, `assert_ready!`) can be used

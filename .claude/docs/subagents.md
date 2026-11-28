@@ -23,15 +23,24 @@ Reserve capacity for required helpers and queue excess work. Agent capacity and 
 are separate limits. Reuse an active runner and serialize checks sharing a working tree or conflicting
 build resources. Before changing a tree with a pending build, establish that the build has ended.
 
-Helpers remain limited to `implementer`, `debugger`, `detekt-rule-author` and `linter-rollout`. Each may
-start a runner (`gradle-check` or `cargo-check`) and one of `lookup`, `test-triage`, `test-writer`, within
-the harness limits. Helpers start none. Give a test writer exclusive ownership and wait for its return
-before building that state. The allowed lists also live in `worker-guard.sh` and the four roles' tools.
+Helpers remain limited to `implementer`, `debugger`, `detekt-rule-author`, `rust-rule-author` and
+`linter-rollout`. Each may start a runner (`gradle-check` or `cargo-check`) and one of `lookup`,
+`test-triage`, `test-writer`, within the harness limits. Helpers start none. Give a test writer exclusive
+ownership and wait for its return before building that state. The allowed lists also live in
+`worker-guard.sh` and these roles' tools.
+
+Every prompt to an agent that reads code names the navigation tools it has as an item of its own:
+`codebase-memory-mcp` for code structure, LSP for types and references, `ksrc` (Kotlin) or the sources
+`dependency-sources.rs.md` names (Rust) for dependencies. Code questions go to those tools, never to
+grep, cat or find over source code; direct reads and text search stay for the cases `codebase-memory.md`
+lists. A pointer to `AGENTS.md` alone does not carry this.
 
 The operation owner reports a result, material blocker or requested milestone. Wait for its message
 when dependent work is next. Only that owner polls its running command. After a lost message or process,
 reconcile its state once before retrying. Use wait durations supported by the current harness. Repeated
-unchanged polling adds no progress report.
+unchanged polling adds no progress report. While agents or builds run in the background, the orchestrator
+waits for them inside its turn and continues when they report; the turn ends with the result or a
+blocker, not with a request that the user report back.
 
 ### Which agent
 
@@ -55,6 +64,7 @@ unchanged polling adds no progress report.
 | Past sessions | `session-auditor` | sonnet | report only |
 | Mechanical claim extraction | `claim-extractor` | sonnet | report only |
 | Detekt or Konsist rule | `detekt-rule-author` | opus | yes |
+| Rust linter (`klibs-rules`) rule | `rust-rule-author` | opus | yes |
 | Consumer linter rollout | `linter-rollout` | sonnet | yes |
 | Ansible provisioning | `ansible-ops` | sonnet | yes |
 | Docker network exposure audit | `docker-infra-reviewer` | sonnet | no |
@@ -78,7 +88,7 @@ A second runner pass is required only when the state, environment or coverage ma
 Every Gradle/Cargo check goes through its runner. Give it the working directory, toolchain, commands and
 covered state. For other executable checks, assign an execution agent with the needed tools. Operational
 checks on a device, server or browser stay with their specialist. Request tests from `test-writer` with
-concrete expected behaviour, exclusive file ownership and an existing example when tests are warranted.
+concrete expected behaviour, exclusive file ownership and an existing example when the task or the user requests tests.
 
 The runner returns command, exit code, covered paths/revision including working changes, environment,
 relevant diagnostics and a log/report pointer. Cached or up-to-date results are identified as reused.
@@ -101,15 +111,18 @@ for publication.
 Start review and validation together once the relevant diff is stable. The reviewer receives current
 check outcomes before its final verdict. Resolve findings and required validation before publication.
 After a fix, the reviewer checks the affected finding and integration. Unchanged review evidence stands.
+Items a reviewer reports as "Found, not reproduced" go to the user as a separate list. They are fixed
+only after a reproduction or when the task already changes that code, and they do not block publication.
 Report CI still running or unavailable accurately. Required PR CI must pass before merge, which remains
 the user's operation.
 
 ### Git ownership
 
-Committing agents are `pr-creator`, `debugger`, `detekt-rule-author`, `linter-rollout`, `ansible-ops` and
-`paper-plugin-config`. Pushing agents are `pr-creator` and `linter-rollout`. They publish authorized
-feature branches under `git-commits.md` and `pull-request`. These lists also live in `git-guard.sh` and
-the SubagentStart/SubagentStop matchers in `.codex/hooks.json`; change them together when changing roles.
+Committing agents are `pr-creator`, `debugger`, `detekt-rule-author`, `rust-rule-author`,
+`linter-rollout`, `ansible-ops` and `paper-plugin-config`. Pushing agents are `pr-creator` and
+`linter-rollout`. They publish authorized feature branches under `git-commits.md` and `pull-request`.
+These lists also live in `git-guard.sh` and the SubagentStart/SubagentStop matchers in
+`.codex/hooks.json`; change them together when changing roles.
 
 Exactly one authorized agent owns Git mutations at a time. Before a handoff or interrupted-operation
 retry, establish actual HEAD/index and whether its command ended. Reconcile completed operations before

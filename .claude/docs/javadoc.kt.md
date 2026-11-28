@@ -2,32 +2,28 @@
 
 This is a Kotlin project. Documentation is written in KDoc format. The core principle: **a comment exists only if it adds information not already present in the signature**. If the signature says everything on its own — no comment at all.
 
-This document says when a KDoc is written and how. It does not decide whether a function should throw or return `Result` — that is governed by the error-handling rules. `@throws` is documented when a function of a published library throws an exception its caller must handle (the self-check below). The examples below are generic API signatures, not templates for domain code.
+This document says when a KDoc or a code comment is written and how. It does not decide whether a function should throw or return `Result` — that is governed by the error-handling rules. The examples below are generic API signatures, not templates for domain code.
 
-### Application code: no KDoc
+### When a KDoc or a comment is written
 
-In a plugin, an application or a service the code is understandable without KDoc, and KDoc is not written. There are two exceptions, each a line that says what the code cannot: the failure case of a contract (`@return failure with [DictionaryError.NotFound] when no dictionary has this id`) and a reason that points outside the code (a platform quirk, a workaround for a bug in a library); whether a reason points outside the code is the reviewer's call. A KDoc that says what a declaration does, why a module exists, or repeats a rule the body shows is not written; in an old file it is removed only in a refactoring the user asked for, never by a task that plugs new code in.
+KDoc and code comments (`//`, `/* */`) are written when the task or the user asks for them, in application
+code and in a published library alike. Without a request, exactly two kinds are written:
 
-```kotlin
-// Deleted: the name says it, and the body shows the rule
-/**
- * Exposes the firebase auth repositories so the application and tests obtain them
- * through the module instead of constructing the implementations directly.
- */
-interface ApiFirebaseModule
+- the comment `no-workarounds.md` requires on a workaround the user approved: it points at the external cause
+  (the issue, the platform bug) and says nothing else;
+- documentation a linter configured in the project enforces (detekt's `UndocumentedPublicFunction` or
+  `UndocumentedPublicClass` where the project's detekt config enables them), and only the elements that
+  linter demands.
 
-// Kept: the signature cannot say which failure comes back
-/**
- * @return failure with [DictionaryError.NotFound] when no dictionary has this id
- */
-suspend fun deleteDictionary(id: DictionaryId, user: User): Result<Unit>
-```
+A KDoc or a comment in an old file stays; it is removed only in a refactoring the user asked for, never by a
+task that plugs new code in.
 
-The rest of this rule, the self-check table included, applies to published library units, the ones with `explicitApi()` on.
+The rest of this rule, the self-check table included, says how a KDoc is written once a request or a linter
+calls for one.
 
 ### Mandatory self-check before writing
 
-Before writing each KDoc element, ask yourself the question and write the element only if the answer is "yes":
+Before writing each KDoc element, ask yourself the question and write the element only if the answer is "yes"; an element the enforcing linter demands is written regardless:
 
 | Element | Question to ask yourself |
 |---|---|

@@ -17,16 +17,23 @@ When writing or modifying code, order declarations by dependency, not by call-si
 
 ```kotlin
 class CartViewModel(
-    private val cartRepository: CartRepository
+    private val cartRepository: CartRepository,
+    private val ioDispatcher: CoroutineDispatcher
 ) : ViewModel() {
     private val state = MutableStateFlow<CartState>(CartState.Loading)
 
     private suspend fun loadCart() {
-        state.value = cartRepository.loadCart()
+        state.value = withContext(ioDispatcher) { cartRepository.loadCart() }
     }
 
     init {
         viewModelScope.launch { loadCart() }
+    }
+
+    init {
+        cartRepository.cartChanges
+            .onEach { _ -> loadCart() }
+            .launchIn(viewModelScope)
     }
 }
 ```
@@ -38,7 +45,8 @@ shared defaults, keys, limits) live there. Rule 1 covers instance properties and
 only; it does not pull constants to the top of the class.
 
 This holds for a DI module and for an `interface` too: both keep their constants in a `companion object`. A
-`private object` beside a type that only holds that type's constants is forbidden.
+`private object` beside a type that only holds that type's constants is forbidden. A composable file declares
+no class; its `private object` of constants follows `compose.kt.md`, Constants of a composable.
 
 ```kotlin
 // Bad
@@ -73,6 +81,8 @@ class OrderPricing(
         return priceCache.getOrPut(order.id) { applyTax(order.subtotal) }
     }
 
+    fun computeRefund(order: Order): Money = applyTax(order.refundableSubtotal)
+
     companion object {
         private const val MAX_ITEMS = 100
     }
@@ -96,6 +106,6 @@ class ReportBuilder(
 ) {
     private val columns: List<Column> = filterVisibleColumns()
 
-    private fun filterVisibleColumns(): List<Column> = source.schema.columns.filter(Column::visible)
+    fun filterVisibleColumns(): List<Column> = source.schema.columns.filter(Column::visible)
 }
 ```

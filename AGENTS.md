@@ -26,6 +26,8 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/secrets.md](.claude/docs/secrets.md) — all work.
 - [.claude/docs/no-workarounds.md](.claude/docs/no-workarounds.md) — diagnosing or correcting failures.
 - [.claude/docs/apply-patch.md](.claude/docs/apply-patch.md) — editing files.
+- [.claude/docs/owner-interaction.md](.claude/docs/owner-interaction.md) — reading or answering a user request.
+- [.claude/docs/verify-sources.md](.claude/docs/verify-sources.md) — stating facts or following an instruction that evidence contradicts.
 
 ## Agents (always)
 
@@ -51,6 +53,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/code-ordering.kt.md](.claude/docs/code-ordering.kt.md) — every Kotlin edit or review.
 - [.claude/docs/compose.kt.md](.claude/docs/compose.kt.md) — changing Compose code or resources it displays.
 - [.claude/docs/coroutines.kt.md](.claude/docs/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
+- [.claude/docs/decompose.kt.md](.claude/docs/decompose.kt.md) — changing Decompose components or their state holders.
 - [.claude/docs/di-manual.kt.md](.claude/docs/di-manual.kt.md) — changing dependency assembly or ownership.
 - [.claude/docs/di-manual-constructors.kt.md](.claude/docs/di-manual-constructors.kt.md) — changing dependency constructors.
 - [.claude/docs/error-handling.kt.md](.claude/docs/error-handling.kt.md) — changing fallible operations or failure handling.
@@ -63,7 +66,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/no-print.kt.md](.claude/docs/no-print.kt.md) — changing diagnostic output or logging.
 - [.claude/docs/notes.kt.md](.claude/docs/notes.kt.md) — checking project exceptions for an affected rule.
 - [.claude/docs/testing.kt.md](.claude/docs/testing.kt.md) — changing tests or fixtures.
-- [.claude/docs/testing-no-useless.kt.md](.claude/docs/testing-no-useless.kt.md) — deciding which regression tests are needed.
+- [.claude/docs/testing-no-useless.kt.md](.claude/docs/testing-no-useless.kt.md) — deciding which requested tests are worth writing.
 - [.claude/docs/time-api.kt.md](.claude/docs/time-api.kt.md) — changing clocks, durations or dates.
 
 ## Rust (`.rs`, `Cargo.toml`)
@@ -86,7 +89,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/rustdoc.rs.md](.claude/docs/rustdoc.rs.md) — changing public contracts or documentation.
 - [.claude/docs/struct-default-values.rs.md](.claude/docs/struct-default-values.rs.md) — changing struct initialization or defaults.
 - [.claude/docs/testing.rs.md](.claude/docs/testing.rs.md) — changing tests or fixtures.
-- [.claude/docs/testing-no-useless.rs.md](.claude/docs/testing-no-useless.rs.md) — deciding which regression tests are needed.
+- [.claude/docs/testing-no-useless.rs.md](.claude/docs/testing-no-useless.rs.md) — deciding which requested tests are worth writing.
 - [.claude/docs/time-api.rs.md](.claude/docs/time-api.rs.md) — changing clocks, durations or dates.
 
 ## XML (`.xml`)

@@ -1,5 +1,9 @@
 ## Testing
 
+Tests are written when the task or the user asks for them; a change that nobody asked to test gets no new
+test. A task that writes or fixes a linter rule is itself a request for that rule's tests. The rules below
+govern every test that is written.
+
 When writing a test, make sure that:
 
 * Test domain logic without frameworks.
@@ -12,12 +16,11 @@ When writing a test, make sure that:
 * Test names use `GIVEN_<state>_WHEN_<action>_THEN_<outcome>`: the three keywords in upper case, everything between them in `snake_case`.
 * These names break detekt's `FunctionNaming` rule on purpose. Suppress it once per test file with `@file:Suppress("FunctionNaming")` at the top of the file; never rename the tests to satisfy the linter and never disable the rule in the detekt config.
 * You are testing the expected business logic, not the actual one.
-* Prefer splitting code into testable functions/chunks if that doesn't affect the public API.
-* New code that implements project behaviour MUST have 100% line coverage and 100% branch coverage through meaningful behaviour tests. Generated code and trivial field storage are outside this denominator; `testing-no-useless.kt.md` describes the distinction. There is no blanket exclusion for `model`, `di` or UI packages: their own validation, transformations, lifecycle ordering and other project behaviour must be covered. Integration tests may cover wiring; a separate test file for every class is not required.
+* Production code is not reshaped for a test: no function, parameter or visibility change exists only so a test can reach or replace something (`clean-code.kt.md`, section 1). When a requested test cannot be written without such a change, including a change to a base class, ask the user.
+* Requested tests cover the project behaviour the request names, through meaningful behaviour tests; `testing-no-useless.kt.md` says what counts. The kind of package decides nothing: `model`, `di` and UI code may hold validation, transformations and lifecycle ordering worth testing. Integration tests may cover wiring; a separate test file for every class is not required.
 * The aim of the tests is to validate the intended behavior/contract and reveal bugs, not to lock in incidental current behavior or implementation details.
 * If you're not sure what the business logic of the class is, ask the user.
-* Feel free to modify base classes to improve their testability, but ask the user first about all changes in base class.
-* Tests should cover as many scenarios and edge cases as possible without duplicating existing tests.
+* Within the requested scope, tests cover as many scenarios and edge cases as possible without duplicating existing tests.
 * Focus on multithreading and race conditions corner cases.
 * For tests involving coroutines/reactivity, `cashapp/turbine` can be used, if `kotlinx.coroutines.test` is not enough. Otherwise tests can be flaky.
 * A coroutine test runs in `runTest` from `kotlinx.coroutines.test`, never in `runBlocking`: `runTest` skips `delay` and reports coroutines that leak from the test. The test returns it, `fun GIVEN_…(): TestResult { return runTest { … } }`: on JS a test must return what `runTest` returns.

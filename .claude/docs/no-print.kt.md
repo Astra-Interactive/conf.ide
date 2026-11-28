@@ -9,17 +9,18 @@ which keeps the stack trace.
 ### Bad
 
 ```kotlin
-result.onFailure { error ->
+result.onFailure { t ->
     println("Could not load order")
-    error.printStackTrace()
+    t.printStackTrace()
 }
 ```
 
 ### Good
 
 ```kotlin
-result.onFailure { error -> logger.warn("Could not load order", error) }
+result.onFailure { t -> logger.warn("Could not load order", t) }
 ```
 
 The one exception is a command-line entry point whose product is the console output; it suppresses the
-rule with the reason written next to it.
+rule on that entry point only. A comment beside the suppression is written only on request (`javadoc.kt.md`,
+When a KDoc or a comment is written).

@@ -29,18 +29,14 @@ Before adding a test, ask: **Would this test fail if our project logic were brok
 
 If the answer is no, do not write the test.
 
-The testing rule demands 100% line coverage and 100% branch coverage of new code that implements project
-behaviour. Generated code and trivial field storage are outside this denominator, so they need no tests
-that merely repeat language or library behaviour. Generated code is what a derive or a macro writes
-(`#[derive(Debug, Clone, PartialEq)]`, a `thiserror` `Display`); rustc gives the impls of the standard derives
-no coverage counter, so they are outside the measured lines too. An uncovered line of that excluded code is
-not, by itself, dead code. Host glue, as `testing.rs.md` defines it, is outside the denominator too, by what it
-does: it only hands values to and from the host.
+Tests are written only when the task or the user asks for them (the testing rule). This rule decides which
+of the requested scenarios are worth a test. Generated code and trivial field storage need no test that
+merely repeats language or library behaviour. Generated code is what a derive or a macro writes
+(`#[derive(Debug, Clone, PartialEq)]`, a `thiserror` `Display`). Host glue, as `testing.rs.md` defines it,
+needs no test either, by what it does: it only hands values to and from the host.
 
 The check of a type's invariant is project behaviour and needs valid and invalid input scenarios
 (`Money::try_from` with a negative amount, `parse_money` with text that is not a number); checking that a struct
-stored the value it was built with is not. The exclusion is by what the code does, never by its module:
-`model`, `di` and entry points may all contain behaviour that must be covered. Meaningful integration tests can
-cover wiring and lifecycle ordering without a dedicated test file for each type. If new project behaviour
-remains uncovered, add the missing scenario or establish that the code is dead; do not classify it as trivial
-merely to reach the coverage target.
+stored the value it was built with is not. The distinction is by what the code does, never by its module:
+`model`, `di` and entry points may all contain behaviour worth testing. Meaningful integration tests can cover
+wiring and lifecycle ordering without a dedicated test file for each type.

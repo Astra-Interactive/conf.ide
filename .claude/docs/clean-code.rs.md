@@ -84,7 +84,7 @@ Consider patterns such as:
 * Adapter Pattern for integrating external APIs or incompatible interfaces.
 * Decorator Pattern for adding behavior without modifying existing types: a type that implements the same trait and wraps another implementation.
 * Command Pattern for actions, tasks, undo/redo, or queued operations.
-* Dependency Injection for testability and decoupling.
+* Dependency Injection for decoupling.
 
 Before using a pattern, briefly explain why it fits the problem.
 
@@ -100,8 +100,8 @@ Do not mix unrelated responsibilities in one type or function.
 * Inject dependencies where possible.
 * Keep pure logic separate from I/O.
 * Make functions deterministic when practical.
-* Cover new code with tests as the testing rule says.
-* Cover important edge cases.
+* Tests are written when the task or the user asks for them, as the testing rule says; requested tests cover
+  the important edge cases.
 
 ### 6. Handle errors properly
 
@@ -263,9 +263,10 @@ Do not mix unrelated responsibilities in one type or function.
 
 ### 8. Comments and documentation
 
-* Do not comment obvious code.
-* Use comments only to explain “why”, not “what”.
-* The public API of a published library crate is documented by the rustdoc rule; application code carries no doc comment beyond the rustdoc rule's three exceptions.
+* Doc comments and code comments are written when the task or the user asks for them; without a request only
+  the approved-workaround comment of `no-workarounds.md` and the documentation a configured lint enforces are
+  written (the rustdoc rule, When a doc comment or a comment is written). A comment that is written explains
+  “why”, not “what”.
 
 ### 9. Refactor before final answer
 

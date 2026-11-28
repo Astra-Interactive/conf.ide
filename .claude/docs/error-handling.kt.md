@@ -28,7 +28,9 @@ sealed class OrderError(message: String, cause: Throwable?) : Exception(message,
 
 class OrderParseError(message: String) : OrderError(message, null)
 class OrderClosedError(message: String) : OrderError(message, null)
-class OrderLoadError(message: String, cause: Throwable) : OrderError(message, cause)
+class OrderNotFoundError(message: String) : OrderError(message, null)
+class OrderTimeoutError(message: String, cause: Throwable) : OrderError(message, cause)
+class OrderUnknownError(message: String, cause: Throwable) : OrderError(message, cause)
 ```
 
 ```kotlin
@@ -62,6 +64,17 @@ fun Order.ensureOpen(): Result<Order> {
 serialization. Translate the caught exception into a domain error right there, so inner layers never
 see library exceptions.
 
+The mapping is exhaustive:
+
+1. Before writing it, list every exception that can reach it: the exception classes of the library and
+   every `throw`, `error(…)`, `require` and `check` on the path of the wrapped call (read with `ksrc`,
+   `ksrc.kt.md`), the exceptions its documentation names, and every throw site of the code inside the block.
+2. Each listed exception gets its own branch and maps to its own specific domain error with its own message.
+3. The last branch maps any other `Throwable` to the family's unknown error, which carries it as the cause:
+   nothing is dropped, so this branch is not the broad catch `no-workarounds.md` forbids. In `suspend` code
+   `CancellationException` is rethrown before the mapping (Coroutines), so this branch never wraps it.
+4. The mapping itself calls nothing that can throw.
+
 ```kotlin
 import kotlin.Result.Companion.success
 
@@ -69,8 +82,13 @@ fun fetchOrder(id: OrderId): Result<Order> {
     return runCatching { thirdPartyClient.fetchOrder(id.value).toOrder() }
         .fold(
             onSuccess = ::success,
-            onFailure = { error ->
-                Result.failure(OrderLoadError("Could not load order ${id.value}", error))
+            onFailure = { t ->
+                val orderError = when (t) {
+                    is ThirdPartyNotFoundException -> OrderNotFoundError("No order ${id.value}")
+                    is ThirdPartyTimeoutException -> OrderTimeoutError("Order ${id.value} timed out", t)
+                    else -> OrderUnknownError("Could not load order ${id.value}", t)
+                }
+                Result.failure(orderError)
             }
         )
 }
@@ -98,9 +116,7 @@ suspend fun fetchOrder(id: OrderId): Result<Order> {
         .propagateCancellationException()
         .fold(
             onSuccess = ::success,
-            onFailure = { error ->
-                Result.failure(OrderLoadError("Could not load order ${id.value}", error))
-            }
+            onFailure = { t -> Result.failure(/* the exhaustive mapping of Boundaries */) }
         )
 }
 ```
@@ -108,7 +124,7 @@ suspend fun fetchOrder(id: OrderId): Result<Order> {
 When mikro-core is in the project's version catalog but the unit does not depend on it yet, add the
 catalog's mikro-core alias to the unit's dependencies: the version is already the project's choice. Only in
 a project with no mikro in its version catalog is the check written inline, and then as
-`.onFailure { error -> if (error is CancellationException) throw error }` right after `runCatching`.
+`.onFailure { t -> if (t is CancellationException) throw t }` right after `runCatching`.
 
 ### Composing fallible steps
 
@@ -117,8 +133,8 @@ flat and nothing is thrown.
 
 ```kotlin
 fun computeOrderTotal(raw: String): Result<Money> {
-    val order = parseOrder(raw).getOrElse { error -> return Result.failure(error) }
-    val openOrder = order.ensureOpen().getOrElse { error -> return Result.failure(error) }
+    val order = parseOrder(raw).getOrElse { t -> return Result.failure(t) }
+    val openOrder = order.ensureOpen().getOrElse { t -> return Result.failure(t) }
     return Result.success(openOrder.total)
 }
 ```
@@ -139,12 +155,12 @@ logging:
 ```kotlin
 val response: HttpResponse = result.fold(
     onSuccess = HttpResponse::ok,
-    onFailure = { error -> HttpResponse.badRequest(error.message ?: "Invalid order") }
+    onFailure = { t -> HttpResponse.badRequest(t.message ?: "Invalid order") }
 )
 
 result
     .onSuccess { order -> logger.info("Loaded order ${order.id}") }
-    .onFailure { error -> logger.warn("Could not load order", error) }
+    .onFailure { t -> logger.warn("Could not load order", t) }
 ```
 
 `getOrThrow` is allowed only where throwing is the intended contract: tests, startup validation, or
@@ -152,3 +168,15 @@ integration with an API that requires exceptions. Never use it to skip handling 
 
 Log a failure once, at the call site that has enough context. Do not log and rethrow, and do not
 discard a `Result` without consuming it.
+
+### Naming a `Throwable`
+
+A variable or parameter that holds a `Throwable` is named `t`: a `catch` parameter
+(`catch (t: IOException)`), a lambda parameter (`getOrElse { t -> … }`, `onFailure { t -> … }`,
+`CoroutineExceptionHandler { _, t -> … }`), a function parameter (`fun toOrderError(t: Throwable)`) and a
+test local holding an exception. It is short and never shadows the logger's `error { }`. This is the one
+exception to the descriptive names of `no-it.kt.md`. A name keeps its role instead:
+
+- a second throwable in the same scope (`cause` in a cause chain, `ioException` beside `t`);
+- a parameter of an `override`, which keeps its supertype's name (`no-it.kt.md`);
+- a field or a lambda parameter of a domain type that is not a `Throwable` (`failure: PaymentFailure`).

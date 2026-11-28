@@ -44,7 +44,8 @@ design-system unit (`core/ui`: a unit path, which may keep its word, not a packa
   ```
 
 - A composable file declares no class: it holds `@Composable` functions, their constants and the preview
-  block; the one declaration beside them is the public `<Component>Defaults` object of a design-system
+  block; the declarations beside them are a `private object` of the file's constants (Constants of a
+  composable) and the public `<Component>Defaults` object of a design-system
   component (`<Component>` being its composable's name without `Composable`), in that component's file
   (Material's shape: `GlassButtonDefaults` in `GlassButtonComposable.kt`). An extension of a type the project
   does not declare (`Modifier`, `DrawScope`, `Brush`, `String`) that only this file uses, a `@Composable` one
@@ -55,16 +56,15 @@ design-system unit (`core/ui`: a unit path, which may keep its word, not a packa
   that uses it, the type's own unit once two units use it; never in a composable file. A file of functions
   with no `@Composable` in it (`DrawScope.draw…` extensions, a brush builder) is a `util` file, never in
   `composable`, under the ordinary names: `checkout/util/DrawScopeExt.kt` for the drawing extensions of the
-  payment card, `util/LinearGradient.kt` for `buildLinearGradient(angleDegrees, size, stops)`, with the angle
-  convention in `@param angleDegrees`, a reason that points outside the code (the CSS angle), the KDoc rule's
-  second exception. A `DrawScope` extension one composable file uses stays `private` there, like any extension
+  payment card, `util/LinearGradient.kt` for `buildLinearGradient(angleDegrees, size, stops)`. A `DrawScope` extension one composable file uses stays `private` there, like any extension
   of a library type.
 - The file rule has no exception for `private` types of a composable file. A `data class` goes to `model` as
-  data (`arch-domain.md`), its formulas to `util` (`arch-domain.md`, Rules live in `util`); an `enum` created for
+  data (`arch-domain.md`), its formulas to `util` (`arch-domain.md`, Rules live in `util`), a screen state's
+  derived fields aside (Derived values); an `enum` created for
   one model type is nested in it, otherwise it is its own file.
 
   ```
-  // Bad: ScrollFadeComposable.kt holds FadeSide, SoftEdge with opacityAt(), ScrollFadeDefaults and six previews
+  // Bad: ScrollFadeComposable.kt holds FadeSide, SoftEdge with opacityAt() and six previews
   // Good
   impl/model/SoftEdge.kt                     data class SoftEdge(val edge: Float, val sigma: Float, ...)
   impl/model/FadeSide.kt                     enum class FadeSide { TOP, BOTTOM }
@@ -73,7 +73,7 @@ design-system unit (`core/ui`: a unit path, which may keep its word, not a packa
   ```
 
 - Values that several composables of one level must share (the timings and easings of one screen's animation,
-  the spacing of one feature) live in the kind `theme` of that level, as an object named for what it is:
+  the colours of one feature; never a `Dp` or `TextUnit`, Constants of a composable) live in the kind `theme` of that level, as an object named for what it is:
   `impl/checkout/theme/CheckoutMotion.kt`. A `theme` object is public in the design-system unit, whether or
   not another unit reads it yet, since its theme is the surface other units build on, and `internal` in every
   other unit (a published library unit aside); the linter's `ThemeVisibility` check enforces both. The
@@ -106,57 +106,113 @@ code says. The string key itself, its file and its placeholders follow the
 
 ### Constants of a composable
 
-- The constants of one composable are top-level `private val` / `private const val` at the top of its file
-  (code-ordering rule 1). No `private object XxxDefaults`: top-level vals give the same grouping without a
-  second declaration, and an `object` of values beside functions is a namespace. A `<Component>Defaults`
-  object exists only as the public API of a reusable design-system component, where it is part of the
-  signature (`colors: GlassButtonColors = GlassButtonDefaults.colors()`).
+- A `Dp` or `TextUnit` value (`.dp`, `.sp`) is never a constant: no `val`, no field of a private object, of
+  a `theme` object or of a `<Component>Defaults` object holds one. The literal is written at the call that
+  uses it, every time, also when two calls use the same number or must stay equal; a `TextStyle` in `theme`
+  writes its `fontSize = 16.sp` inside its constructor.
 
   ```kotlin
-  // Bad
-  private object AuthOtpScreenDefaults {
-      val NavBarTopGap = 14.dp
+  Spacer(Modifier.height(24.dp))
+  OrderSummaryComposable(modifier = Modifier.padding(horizontal = 24.dp))
+  ```
+
+- The other constants of one composable file are top-level `private val` / `private const val` at the top of
+  its file (code-ordering rule 1), or grouped in one `private object` named for the file's composable, in the
+  same place. The object holds values only; with a function in it, it is a namespace of helpers. A public
+  `<Component>Defaults` object exists only as the API of a reusable design-system component, where it is
+  part of the signature (`colors: GlassButtonColors = GlassButtonDefaults.colors()`).
+
+  ```kotlin
+  // Bad: a function makes the object a namespace
+  private object OrderSummaryDefaults {
+      const val MAX_VISIBLE_ITEMS = 3
+      fun computeAlpha(progress: Float): Float = progress.coerceIn(0f, 1f)
   }
 
-  // Good (a value with two uses in the file)
-  private val NavBarTopGap = 14.dp
+  // Good
+  private object OrderSummaryDefaults {
+      const val MAX_VISIBLE_ITEMS = 3
+      val HighlightColor = Color(0xFF3D7BFF)
+  }
   ```
 
 - Case, in composable and `theme` files: `const val` primitives and strings are `UPPER_SNAKE`; `val` objects
-  (`Dp`, `Color`, `Easing`, a model instance, a preview list) are `PascalCase`. Elsewhere the Kotlin
+  (`Color`, `Easing`, a `Duration`, a model instance, a preview list) are `PascalCase`. Elsewhere the Kotlin
   convention stays.
 
   ```kotlin
   private const val PREVIEW_ROW_COUNT = 20
   private val PreviewCanvasColor = Color(0xFF1F1F1F)
-  private val CardTopSpacing = 64.dp
+  private val CardInEasing = FastOutSlowInEasing
   ```
 
 - A constant value is a `val`, not a function: it is allocated once for the process, a function allocates
   per call. A function only when the value depends on an argument or on composition.
-- A value used once in a call that explains it stays inline, whether a number, a `Dp`, a `Color` or a
-  string: `Modifier.size(28.dp)`, `padding(top = 180.dp)`, `tween(durationMillis = 400)`. Extract on a
-  second use, when it must equal another value, when several values form one spec tuned together (the
-  timings of one animation), or when the name adds meaning the call lacks (`CardDrop = 58.dp`, how far
-  the card sinks; the reviewer's call): private vals of the file when one file uses them, `theme` when several do. Equal
-  literals near each other are not one constant: the same `400` twice may be a coincidence.
+- Any other value used once in a call that explains it stays inline, whether a number, a `Color` or a
+  string: `tween(durationMillis = 400)`, `Color(0xFF3D7BFF)`. Extract on a second use, when it must equal
+  another value, when several values form one spec tuned together (the timings of one animation), or when the
+  name adds meaning the call lacks (`CardSink = 400.milliseconds`, how long the card sinks; the reviewer's
+  call): constants of the file when one file uses them, `theme` when several do. Equal literals near each
+  other are not one constant: the same `400` twice may be a coincidence.
 
   ```kotlin
   // Bad: one use, the call already says what it is
-  private val HandSize = 28.dp
+  private val HandTint = Color(0xFFFFC107)
   Image(
       painter = hand,
       contentDescription = null,
-      modifier = Modifier.size(HandSize)
+      colorFilter = ColorFilter.tint(HandTint)
   )
 
   // Good
   Image(
       painter = hand,
       contentDescription = null,
-      modifier = Modifier.size(28.dp)
+      colorFilter = ColorFilter.tint(Color(0xFFFFC107))
   )
   ```
+
+### Derived values
+
+A value derived from the fields of a screen state (a flag, a combined condition such as `a && b` or
+`x == null`, which kind applies) is computed in the state, and the composable reads it ready. A composable
+still dispatches on the state's kind (Branches) and maps a ready value to fixed visual values (a `select…`
+function, Naming):
+
+- in a `data class` state, a field in its body initialised from its constructor fields
+  (`val isPayEnabled: Boolean = stage == CheckoutStage.PAYMENT && !isBusy`), computed once per instance and
+  again by `copy()`;
+- in a sealed state, an `internal val` extension in `util/<State>Ext.kt` of the level, its receiver as narrow
+  as the value is meaningful (the variant when only that variant has it). The sealed interface declares no
+  derived member that every variant must override with a stub value.
+
+Two booleans that exclude each other (`isDeleting`, `isDownloading`) are one nullable enum field
+(`fileOperation: FileOperation?`).
+
+```kotlin
+// Bad: the composable decides
+PayButtonComposable(isEnabled = state.stage == CheckoutStage.PAYMENT && !state.isBusy)
+
+// Good: checkout/model/CheckoutState.kt
+internal data class CheckoutState(
+    val stage: CheckoutStage,
+    val isBusy: Boolean
+) {
+    val isPayEnabled: Boolean = stage == CheckoutStage.PAYMENT && !isBusy
+}
+
+PayButtonComposable(isEnabled = state.isPayEnabled)
+```
+
+### State changes are animated
+
+Every change of state the user can see is animated; a hard cut is a defect. Content that appears or
+disappears (`AnimatedVisibility`), a swap of one content for another such as loading to loaded
+(`AnimatedContent`, `Crossfade`), a colour, an icon or a label that follows the state, an app bar that changes
+mode, a progress value (`animateColorAsState`, `animateFloatAsState`, `animateContentSize`). The timings follow
+the `theme` rules above. Animation state is UI mechanics in the sense of the `compose-hoisting` skill, rule 1.
+A build and the linter cannot show smoothness: a UI change lists each state value it shows and how its
+change is animated, and the report names these for a visual check.
 
 ### Previews
 
@@ -222,7 +278,7 @@ with three or more arguments, which the argument rule wraps, stays the branch's 
 ```kotlin
 // Bad
 CheckoutStage.SUCCESS -> Column {
-    Spacer(Modifier.height(CheckoutMotion.CardDrop + SuccessTopSpacing))
+    Spacer(Modifier.height(120.dp))
     PaymentSuccessContentComposable(modifier = Modifier.weight(1f), onStart = onStart)
 }
 is TunerState.Listening -> ListeningLayoutComposable(

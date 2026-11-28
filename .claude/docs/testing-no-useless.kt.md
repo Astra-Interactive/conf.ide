@@ -26,14 +26,11 @@ Before adding a test, ask: **Would this test fail if our project logic were brok
 
 If the answer is no, do not write the test.
 
-The testing rule demands 100% line coverage and 100% branch coverage of new code that implements project
-behaviour. Generated code and trivial field storage are outside this denominator, so they need no tests
-that merely repeat language or framework behaviour. An uncovered line of that excluded code is not, by
-itself, dead code.
+Tests are written only when the task or the user asks for them (the testing rule). This rule decides which
+of the requested scenarios are worth a test. Generated code and trivial field storage need no test that
+merely repeats language or framework behaviour.
 
 The check of a type's invariant is project behaviour and needs valid and invalid input scenarios;
-checking that a data class stored its constructor argument is not. The exclusion is by what the code does,
-never by its package: `model`, `di` and UI may all contain behaviour that must be covered. Meaningful
-integration tests can cover wiring and lifecycle ordering without a dedicated test file for each class.
-If new project behaviour remains uncovered, add the missing scenario or establish that the code is dead;
-do not classify it as trivial merely to reach the coverage target.
+checking that a data class stored its constructor argument is not. The distinction is by what the code does,
+never by its package: `model`, `di` and UI may all contain behaviour worth testing. Meaningful integration
+tests can cover wiring and lifecycle ordering without a dedicated test file for each class.

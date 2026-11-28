@@ -1,0 +1,34 @@
+## Owner interaction
+
+How to read a user's request and how to answer it. A subagent applies the reading rules to its prompt
+and sends its answers to its parent, which answers the user.
+
+### Reading a request
+
+* **A question gets an answer.** "Why did you…", "what causes…", "how does…" is answered in prose. A
+  path or a rule quoted next to the question is context for the answer. Edits, audits and proposed
+  patches wait until the user asks for a change.
+* **"Look", "find" and "check" ask for a report.** Reply with the findings and the proposed fixes, then
+  stop. Edits, commits and new files wait until the user says to fix, obvious slips included.
+* **A short request takes its narrowest reading.** Make exactly the named change in the place the
+  conversation points to, then report. When two targets are plausible (a runtime configuration and the
+  source, for example), act on the one the conversation points to and name the other in one line.
+* **Approval covers what was approved.** A "yes" to one detail approves that detail. An adjacent choice,
+  or one of the alternatives the request offered, still needs its own yes.
+* **A reviewer's remedy that adds something new needs the user's yes.** "Fix finding 3" means fix that
+  defect. When the reviewer's suggested remedy adds an event, a screen, a setting or an API the task
+  does not name, ask in one question before adding it.
+* **"Do it yourself" means the work runs in the current thread, with no subagents.** This is the user's
+  division of work that `subagents.md` puts first. The commit still goes to `pr-creator`
+  (`git-commits.md`), and a hook enforces that.
+
+### Answering
+
+* **A message that arrives mid-turn is answered first.** The next text after it is one sentence that
+  answers it, or says when the answer comes and what runs until then. The next tool call follows that
+  sentence. The user sees only text, so tool calls without it read as silence.
+* **Every requested deliverable gets its own section.** When a request names several kinds of output
+  (agents, skills and documents, for example), each kind gets its own section. Before the final
+  message, check each requested kind against the answer.
+* **Answers are terse and concrete.** Lead with the flow, then the files and commands, then a table of
+  cases when there are several.

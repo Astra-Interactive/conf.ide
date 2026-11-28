@@ -37,7 +37,7 @@
   private fun startPayment(): CheckoutState.Content? {
       var started: CheckoutState.Content? = null
       state.update { current ->
-          val content = current as? CheckoutState.Content ?: return@update current
+          val content = current.tryCast<CheckoutState.Content>() ?: return@update current
           content.copy(isBusy = true).also { busy -> started = busy }
       }
       return started
@@ -79,9 +79,57 @@
   private val purchaseScope = viewModelScope.asSingleJobScope()
 
   fun onPurchase() {
-      purchaseScope.launch(SingleJobMode.SKIP_IF_RUNNING) { checkoutRepository.purchase(order) }
+      purchaseScope.launch(SingleJobMode.SKIP_IF_RUNNING) {
+          withContext(dispatchers.io) { checkoutRepository.purchase(order) }
+      }
   }
   ```
 
 - A result that arrives later is a `suspend fun`, things that happen are a `Flow`, and a library's callback is
   bridged once at its boundary: `no-callbacks.kt.md`.
+- Each subscriber collects things that happen in its own scope (`no-callbacks.kt.md`), the main scope for UI
+  and orchestration: `.onEach { event -> … }.launchIn(mainScope)`, where the handler reads the event and the
+  platform's main-thread API. Code that runs on the main dispatcher (that
+  handler, a view model, a state holder) names the IO scope or dispatcher where it starts I/O or a long
+  computation: `ioScope.launch { }` or `withContext(dispatchers.io) { }`. A `suspend` repository call, a
+  main-safe one included, is never made directly from a main-dispatcher coroutine: the call site shows that
+  the work leaves the main thread. A platform handler that must run synchronously keeps the listener form
+  of `no-callbacks.kt.md`.
+
+  ```kotlin
+  // Bad: the save runs in the main-scope coroutine
+  playerJoinEvents
+      .onEach { event -> visitRepository.save(event.playerId) }
+      .launchIn(mainScope)
+
+  // Good
+  playerJoinEvents
+      .onEach { event -> ioScope.launch { visitRepository.save(event.playerId) } }
+      .launchIn(mainScope)
+  ```
+
+- A coroutine scope a class owns is a `private val` field named for its dispatcher or purpose
+  (`mainCoroutineScope`, `moduleIoScope`, `purchaseScope`), and `launch`/`launchIn` receive that field; a scope
+  is never created inline at the call (`.launchIn(coroutineScope())`), which hides the lifecycle it is bound
+  to. A scope derived from a lifecycle-bound scope (`viewModelScope`, a component's lifecycle) ends with that
+  lifecycle; a scope the class builds otherwise is cancelled by its owner's `lifecycle` (`di-manual.kt.md`).
+- A child scope of an existing scope is built as a chain, the parent's context on the left of `plus`:
+
+  ```kotlin
+  private val moduleIoScope = coreModule.ioScope.coroutineContext.job
+      .let(::SupervisorJob)
+      .let(coreModule.ioScope.coroutineContext::plus)
+      .let(::CoroutineScope)
+  ```
+
+  In `plus` the element on the right wins, so the new `SupervisorJob` replaces the parent's `Job` and stays its
+  child. The reversed order (`SupervisorJob(parentJob).plus(parentContext)`) puts the parent's own `Job` back,
+  and cancelling the child scope then cancels the parent. `CoroutineScope(context + SupervisorJob(context[Job]))`
+  says the same in a form that is harder to read and is not written.
+- Shared mutable state is never guarded by a thread lock: `synchronized`, `@Synchronized`, `@Volatile` and
+  `java.util.concurrent.locks` are not used, and `runBlocking` appears only where `no-callbacks.kt.md`,
+  Threads, allows it. State in a `MutableStateFlow` is written with `update` or `getAndUpdate` (above); where a
+  lock is needed, its coroutine replacement is a `Mutex` with `withLock` inside `suspend` functions, the
+  state's API then `suspend` (`suspend fun findCode(id: UserId): Code? = mutex.withLock { codes[id] }`) and
+  never called through `runBlocking` from blocking code. A test fake runs single-threaded under `runTest` and
+  needs no guard.

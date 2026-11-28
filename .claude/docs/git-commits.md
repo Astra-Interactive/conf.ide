@@ -67,6 +67,10 @@ and nobody else.
 * Each commit is a single logical change that stands on its own and builds on its own.
 * Stage explicitly: `git add <paths>`. Never `git add -A`, `git add .`, or `commit -a` — the tree
   usually carries unrelated work in progress.
+* When several writers share one working tree, or the index already holds changes that are not yours,
+  a plain `git commit` takes the whole index. Stage with `git add <paths>`, commit those paths with
+  `git commit -m "<title>" -- <paths>`, and run `git show --stat HEAD` before handing off. It lists only
+  those paths; a commit that carries another path is reported before anything else is committed.
 * Never fold refactoring, formatting, or a version bump into a feature commit; they are their own
   commits, ordered before the change that needs them.
 
