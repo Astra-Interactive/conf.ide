@@ -7,12 +7,21 @@
 # query it cannot read. A git push passes only as the whole Bash call, a plain git [-C <dir>] push with a
 # literal remote and refspec: nothing before or after it, no wrapper, variable, substitution, brace or
 # wildcard, no -c, --config-env, --git-dir, --work-tree, GIT_CONFIG_*, --receive-pack or --exec; a redirection
-# such as 2>&1 is allowed. Then it is denied when it forces (--force, -f,
+# such as 2>&1 is allowed. Then, in this order, it is denied when it forces (--force, -f,
 # --force-with-lease and their abbreviations, a +refspec, a + in remote.<name>.push, remote.<name>.mirror),
-# touches every branch (--all, --branches, --mirror, --prune, a : refspec), or updates main, master or the
-# remote's default branch (refs/remotes/<remote>/HEAD), with HEAD, remote.<name>.push and an upstream under
-# push.default=upstream resolved the way git resolves them. Git and gh aliases are expanded and checked as
-# the command they stand for. git commit runs only in a committing agent, git push only in a pushing agent.
+# touches every branch (--all, --branches, --mirror, --prune, a : refspec), updates or deletes a protected
+# branch (main, master, dev, develop, release, release/<anything>, the remote's default branch as
+# refs/remotes/<remote>/HEAD names it), comes from a caller that does not push, names a remote that is not
+# configured (a URL), or updates or deletes a branch that is not the user's. A branch is the user's when its
+# remote-tracking ref (as the last fetch left it) does not exist, or the author email of its tip, or of the
+# oldest commit on its first-parent line that no tracking ref of a protected branch of that remote holds, is
+# one of git config user.email and guard.email (any case). When that line has no such commit, or no tracking
+# ref of a protected branch exists to measure from, who started the branch cannot be told and only the tip
+# counts. HEAD, remote.<name>.push and an upstream under push.default=upstream are resolved the way git
+# resolves them; under --delete or -d (until a later --no-delete) each refspec without a colon is the remote
+# ref's name, as in :<dst>. A git lookup that
+# fails denies the push. Git and gh aliases are expanded and checked as the command they stand for.
+# git commit runs only in a committing agent, git push only in a pushing agent.
 # The agent is agent_type in Claude Code. Codex gives PreToolUse no agent field, so there a
 # window-<agent>-<session_id> file younger than 2 hours, written by pr-creator-window.sh, stands for it.
 # Without either the caller is the main thread, which neither commits nor pushes.
@@ -69,7 +78,7 @@ COMMIT_VALUE_OPTIONS = {"-m", "-F", "-C", "-c", "-t", "--message", "--file", "--
 PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--repo", "--receive-pack", "--exec", "--recurse-submodules"}
 PUSH_EVERY_BRANCH_OPTIONS = {"--all", "--branches", "--mirror", "--prune"}
 PUSH_LONG_OPTIONS = {"--all", "--branches", "--mirror", "--prune", "--force", "--force-with-lease", "--force-if-includes",
-                     "--delete", "--tags", "--follow-tags", "--dry-run", "--porcelain", "--set-upstream", "--thin",
+                     "--delete", "--no-delete", "--tags", "--follow-tags", "--dry-run", "--porcelain", "--set-upstream", "--thin",
                      "--progress", "--quiet", "--verbose", "--verify", "--atomic", "--signed", "--ipv4", "--ipv6",
                      "--push-option", "--repo", "--receive-pack", "--exec", "--recurse-submodules", "--no-verify",
                      "--no-thin", "--no-atomic", "--no-signed", "--no-force-with-lease", "--no-follow-tags",
@@ -78,7 +87,9 @@ GH_COMMANDS = {"agent-task", "alias", "api", "attestation", "auth", "browse", "c
                "config", "copilot", "extension", "gist", "gpg-key", "help", "issue", "label", "org", "pr", "preview",
                "project", "release", "repo", "ruleset", "run", "search", "secret", "ssh-key", "status", "variable",
                "workflow"}
-PROTECTED_BRANCHES = {"main", "master"}
+# The protected branches of .claude/docs/git-commits.md ("Where commits go"); change them together.
+PROTECTED_BRANCHES = {"main", "master", "dev", "develop", "release"}
+PROTECTED_PREFIXES = ("release/",)
 GH_API_VALUE_OPTIONS = {"-X", "--method", "-f", "--raw-field", "-F", "--field", "-H", "--header", "--input", "-q",
                         "--jq", "-t", "--template", "--hostname", "--cache", "-p", "--preview"}
 GH_API_FIELD_OPTIONS = {"-f", "--raw-field", "-F", "--field", "--input"}
@@ -348,6 +359,69 @@ def protected_branches(repo, remote):
     return names
 
 
+def is_protected(name, protected):
+    return name in protected or name.startswith(PROTECTED_PREFIXES)
+
+
+def git_lines(piece, repo, *args, absent=False):
+    """git's non-empty output lines, read past replace refs; a failure denies, exit 1 is empty when absent."""
+    result = subprocess.run(["git", "--no-replace-objects", "-C", repo, *args], capture_output=True, text=True,
+                            errors="replace")
+    if result.returncode == 0 or (absent and result.returncode == 1):
+        return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    error = " ".join(result.stderr.split())[:200] or f"exit {result.returncode}"
+    deny(piece, f"git {' '.join(args)} failed ({error}), so the push cannot be checked; the user pushes "
+                f"(git-commits.md).")
+
+
+def author_email(piece, repo, commit):
+    """The author email the commit object records, before any mailmap."""
+    for line in git_lines(piece, repo, "cat-file", "commit", commit):
+        if line.startswith("author "):
+            return line.rpartition("<")[2].partition(">")[0].strip().lower()
+    return ""
+
+
+def check_remote(piece, repo, remote):
+    if not git_lines(piece, repo, "config", "--get", f"remote.{remote}.url", absent=True):
+        deny(piece, f"no push to {remote}: name a configured remote (git remote -v), not a URL or an unknown name; "
+                    f"the branch check reads its remote-tracking refs (git-commits.md).")
+
+
+def check_ownership(piece, repo, remote, names, protected):
+    """Denies an update of a remote branch the user neither started nor last committed to."""
+    prefix = f"refs/remotes/{remote}/"
+    tracking = {}
+    for line in git_lines(piece, repo, "for-each-ref", "--format=%(objectname) %(refname)", prefix):
+        commit, _, ref = line.partition(" ")
+        if ref.startswith(prefix):
+            tracking[ref[len(prefix):]] = commit
+    bases = [commit for name, commit in tracking.items() if is_protected(name, protected)]
+    mine = {email.lower() for key in ("user.email", "guard.email")
+            for email in git_lines(piece, repo, "config", "--get-all", key, absent=True)}
+    for name in names:
+        tip = tracking.get(name)
+        if tip is None or author_email(piece, repo, tip) in mine:
+            continue
+        first = []
+        if bases:
+            first = git_lines(piece, repo, "rev-list", "--reverse", "--first-parent", tip, "--not", *bases)[:1]
+        if not first:
+            if bases:
+                unmeasured = f"{remote}/{name} has no first-parent commits of its own past the protected branches"
+            else:
+                unmeasured = f"no remote-tracking ref of a protected branch of {remote} marks where it starts"
+            deny(piece, f"no push to {name}: the last commit on {remote}/{name} is not yours (git config user.email, "
+                        f"guard.email) and {unmeasured}, so who started the branch cannot be told; the user pushes "
+                        f"(git-commits.md).")
+        if author_email(piece, repo, first[0]) in mine:
+            continue
+        deny(piece, f"no push to {name}: {remote}/{name} is someone else's branch, neither its last commit nor "
+                    f"the first commit on its first-parent line after the protected branches is yours (git config "
+                    f"user.email, guard.email). If refs/remotes/{remote}/{name} is stale, run git fetch {remote} "
+                    f"and push again; otherwise the user pushes (git-commits.md).")
+
+
 def long_option(arg, options):
     """The long option git's parse-options reads arg as: the exact name, else the one option it abbreviates."""
     name = arg.partition("=")[0]
@@ -373,8 +447,11 @@ def mapped_destinations(source, source_ref, configured):
     return found
 
 
-def push_destinations(piece, repo, remote, refspecs):
-    """The remote refs these refspecs update, resolved the way git resolves them from the current config."""
+def push_destinations(piece, repo, remote, refspecs, delete):
+    """The remote refs these refspecs update, resolved the way git resolves them from the current config.
+
+    Under --delete each refspec already names the remote ref, as the destination of a :<dst> refspec does; a
+    refspec with a colon still counts by the part after it."""
     configured = git_output(repo, "config", "--get-all", f"remote.{remote}.push").split()
     if any(spec.startswith("+") for spec in configured):
         deny(piece, f"remote.{remote}.push forces the push; " + FORCED_PUSH)
@@ -387,6 +464,9 @@ def push_destinations(piece, repo, remote, refspecs):
     destinations = []
     for spec in refspecs:
         source, colon, target = spec.partition(":")
+        if delete and not colon:
+            destinations.append(spec)
+            continue
         if colon:
             destinations.append(target)
             continue
@@ -412,7 +492,7 @@ def check_push(piece, args, repo, role, alone):
         if re.search(r"[$`{}]", arg):
             deny(piece, "the arguments of git push are written out literally: no variable, substitution or brace "
                         "(git-commits.md).")
-    positional, pending, options_done = [], None, False
+    positional, pending, options_done, delete = [], None, False, False
     for arg in args:
         if pending:
             pending = None
@@ -430,14 +510,17 @@ def check_push(piece, args, repo, role, alone):
             if option in ("--receive-pack", "--exec"):
                 deny(piece, f"no git push {option}: it runs a command of its own on the remote side (git-commits.md).")
             if option in PUSH_EVERY_BRANCH_OPTIONS:
-                deny(piece, f"no git push {option}: it can update or delete main, master or the default branch; "
+                deny(piece, f"no git push {option}: it can update or delete a protected branch or someone else's; "
                             f"push one named feature branch (git-commits.md).")
+            if option in ("--delete", "--no-delete"):
+                delete = option == "--delete"
             if option in PUSH_VALUE_OPTIONS and "=" not in arg:
                 pending = option
             continue
         for position, letter in enumerate(arg[1:]):
             if letter == "f":
                 deny(piece, FORCED_PUSH)
+            delete = delete or letter == "d"
             if letter == "o":
                 pending = "-o" if position == len(arg) - 2 else None
                 break
@@ -454,15 +537,19 @@ def check_push(piece, args, repo, role, alone):
         if spec == ":":
             deny(piece, "a : refspec pushes every matching branch; name the branch (git-commits.md).")
     protected = protected_branches(repo, remote)
-    for destination in push_destinations(piece, repo, remote, refspecs):
-        name = branch_of(destination)
-        if name in protected:
-            deny(piece, f"no push to {name}: main, master and the remote's default branch change only through a "
-                        f"pull request the user merges; push a feature branch (git-commits.md).")
+    destinations = push_destinations(piece, repo, remote, refspecs, delete)
+    names = [name for name in dict.fromkeys(branch_of(destination) for destination in destinations) if name]
+    for name in names:
+        if is_protected(name, protected):
+            deny(piece, f"no push to {name}: main, master, dev, develop, release, release/* and the remote's "
+                        f"default branch change only through a pull request the user merges; push a feature "
+                        f"branch (git-commits.md).")
     _, pushes, who = role
     if not pushes:
         deny(piece, f"git push runs only in a pushing agent ({', '.join(PUSHING)}); otherwise the user pushes "
                     f"(git-commits.md). This call came from {who}.")
+    check_remote(piece, repo, remote)
+    check_ownership(piece, repo, remote, names, protected)
 
 
 def check_gh_api(piece, args):

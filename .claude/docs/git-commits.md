@@ -3,8 +3,9 @@
 **A task that changes files ends with a commit, without being asked.** This rule overrides any
 generic harness or tool defaults about whether to commit, branching, pushing, pull requests, and
 commit trailers. The user's answers to the `new-feature` skill's questions override the "When to
-commit" and "Where commits go" sections for that task, except the ban on forced pushes, pushes to
-`main`, `master` or the default branch, and merges of a pull request, which holds in every task.
+commit" and "Where commits go" sections for that task, except the ban on forced pushes, pushes to a
+protected branch or to a branch that is not the user's, and merges of a pull request, which holds in
+every task.
 
 The main thread never runs `git commit`. It gives a completed, validated batch of logical changes to
 `pr-creator`, which makes one commit per change; further batches may follow as they become ready. The
@@ -35,9 +36,20 @@ interrupted operation.
   switch, or rename a branch.
 * Never push, and never open a pull request: the user pushes. When the user asks for a pull
   request, the `pull-request` skill says how to push and how to write it.
-* No agent, a pushing agent included, force-pushes, pushes to `main`, `master` or the remote's
-  default branch, or merges a pull request: the user does these. The `git-guard.sh` hook denies
-  them to every caller; it knows the default branch from `refs/remotes/<remote>/HEAD`.
+* No agent, a pushing agent included, force-pushes, pushes to a protected branch (`main`,
+  `master`, `dev`, `develop`, `release`, `release/*` or the remote's default branch), or merges a
+  pull request: the user does these. The `git-guard.sh` hook denies them to every caller; it knows
+  the default branch from `refs/remotes/<remote>/HEAD`.
+* A pushing agent pushes to a configured remote only a branch that is the user's: new on the
+  remote, or with the last commit on the remote (its remote-tracking tip), or the first commit on
+  its first-parent line after the protected branches, authored by `git config user.email` or a
+  `guard.email` value (another address of the user, such as a noreply one). The agent's own new
+  commits carry the user's identity and do not count. When the branch has no first-parent commits
+  of its own past the protected branches, or no protected branch is fetched to measure from, only
+  the last commit counts. The hook reads the remote-tracking refs as the last `git fetch` left
+  them; any other branch is the user's push.
+* `user.email` and `guard.email` are set by the user only. An agent never adds or changes them,
+  in particular not after a refusal.
 * Never amend, rebase or reset a commit that existed before the task, unless asked. A commit the
   task made may be amended while it is the last one and not pushed.
 

@@ -49,9 +49,10 @@ The recommended option goes first, marked "(Recommended)":
   or carry unrelated commits. The second option is the current branch as it is locally, for a feature built on
   another feature or on commits not pushed yet.
 - "Yes" for commits. The pull request has no recommendation.
-- A pull request needs commits and a branch other than the default one, `main` and `master`. When the answers ask
-  for a pull request without commits, or from the current branch while it is one of these, name the conflict and
-  ask that question again.
+- A pull request needs commits and a branch an agent may push: not a protected one, and not one that is on the
+  remote but is not the user's (both by `git-commits.md`). When the answers ask for a pull request without
+  commits, name the conflict and ask that question again. When they ask for one from the current branch while it
+  is protected, or is on the remote and not the user's, name the conflict and ask the Where question again.
 - A base the user names is checked before the setup: `git ls-remote --exit-code --heads origin <name>` for a
   remote branch, `git rev-parse --verify --quiet <name>` for a local one. When neither finds it, say so and ask
   the Base question again.
