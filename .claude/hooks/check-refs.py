@@ -56,7 +56,7 @@ def scanned_files(extra: list[str]) -> list[Path]:
 
 
 def main() -> int:
-    known = {document.name: sections_of(document) for document in DOCS.glob("*.md")}
+    known = {document.name: sections_of(document) for document in DOCS.rglob("*.md")}
     problems: list[str] = []
     for file in scanned_files(sys.argv[1:]):
         text = file.read_text()

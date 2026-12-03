@@ -19,15 +19,6 @@ RULES = ROOT / ".claude" / "rules"
 HEADER = "# Generated from AGENTS.md by .claude/hooks/generate-rules.py; edit the index and rerun.\n"
 
 CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md", "region.md")
-# The linter checks these completely, so AGENTS.md lists them as Linter-enforced instead of path rules.
-LINTER_DOCS = (
-    "data-class-default-values.kt.md",
-    "imports.kt.md",
-    "no-it.kt.md",
-    "serial-name.kt.md",
-    "closure-naming.rs.md",
-    "imports.rs.md",
-)
 
 GROUPS = {
     "kotlin": (["**/*.{kt,kts}"], lambda p: p.name.endswith(".kt.md")),
@@ -69,7 +60,7 @@ def main() -> int:
             pointers[match.group(1)] = line
     RULES.mkdir(parents=True, exist_ok=True)
     for name, (paths, belongs) in GROUPS.items():
-        docs = sorted(p for p in DOCS.glob("*.md") if belongs(p) and p.name not in LINTER_DOCS)
+        docs = sorted(p for p in DOCS.glob("*.md") if belongs(p))
         if not docs:
             print(f"no documents for group {name}", file=sys.stderr)
             return 1

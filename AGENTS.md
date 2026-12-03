@@ -101,9 +101,11 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 The linter checks these completely. Read the relevant source when diagnosing a finding or when the
 applicable linter cannot cover the changed code. Reuse the runner's evidence for the reviewed revision.
 
-- [.claude/docs/data-class-default-values.kt.md](.claude/docs/data-class-default-values.kt.md)
-- [.claude/docs/imports.kt.md](.claude/docs/imports.kt.md)
-- [.claude/docs/no-it.kt.md](.claude/docs/no-it.kt.md)
-- [.claude/docs/serial-name.kt.md](.claude/docs/serial-name.kt.md)
-- [.claude/docs/closure-naming.rs.md](.claude/docs/closure-naming.rs.md)
-- [.claude/docs/imports.rs.md](.claude/docs/imports.rs.md)
+- [.claude/docs/lint/data-class-default-values.kt.md](.claude/docs/lint/data-class-default-values.kt.md)
+- [.claude/docs/lint/imports.kt.md](.claude/docs/lint/imports.kt.md)
+- [.claude/docs/lint/no-it.kt.md](.claude/docs/lint/no-it.kt.md)
+- [.claude/docs/lint/serial-name.kt.md](.claude/docs/lint/serial-name.kt.md)
+- [.claude/docs/lint/annotation-placement.kt.md](.claude/docs/lint/annotation-placement.kt.md)
+- [.claude/docs/lint/multiline-call-chain-wrapping.kt.md](.claude/docs/lint/multiline-call-chain-wrapping.kt.md)
+- [.claude/docs/lint/closure-naming.rs.md](.claude/docs/lint/closure-naming.rs.md)
+- [.claude/docs/lint/imports.rs.md](.claude/docs/lint/imports.rs.md)

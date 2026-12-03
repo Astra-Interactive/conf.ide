@@ -13,7 +13,7 @@ request for its tests (`testing.kt.md`).
 Steps:
 
 1. Read the document the rule implements (`.claude/docs/<rule>.md` in conf.ide or the copy in this
-   repository) in full. Quote the sentences the rule enforces. If the document is ambiguous, stop and
+   repository; the linter-enforced documents are in `.claude/docs/lint/`) in full. Quote the sentences the rule enforces. If the document is ambiguous, stop and
    ask one precise question; do not pick an interpretation silently.
 2. Read the existing rule and its tests. Existing tests are not edited or deleted: a change that breaks
    one is a behaviour change and needs the user's decision.
