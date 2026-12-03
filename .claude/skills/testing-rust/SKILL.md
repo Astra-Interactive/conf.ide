@@ -243,9 +243,9 @@ platform types are interfaces a test can fake.
   gives the Cargo setup.
 * Integration tests exist in two cases, each as one crate, `tests/it/main.rs`, whose nested blocks mirror `src/`
   (`tests/it/order/derive_order_test.rs`): the public API of a published crate (one that declares `version`),
-  reached through the crate's name beside its `# Examples` doctests (`rustdoc.rs.md`), and the macro expansion of a
-  procedural-macro crate, since a macro cannot be used in the crate that defines it. Every other test of a crate is
-  in its `test/` tree, the tests of the wired application in the entry-point crate's.
+  reached through the crate's name beside its `# Examples` doctests (the `docs-rust` skill, What to write), and the
+  macro expansion of a procedural-macro crate, since a macro cannot be used in the crate that defines it. Every
+  other test of a crate is in its `test/` tree, the tests of the wired application in the entry-point crate's.
 
 ### Frameworks and running
 

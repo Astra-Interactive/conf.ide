@@ -39,8 +39,8 @@ while IFS=$'\t' read -r path count; do
     TOTAL=$((TOTAL + count))
     NAMES="$NAMES, ${path##*/}"
     case "$path" in
-        *.rs) case "$RULES" in *rustdoc*) ;; *) RULES="$RULES; clean-code.rs.md, rustdoc.rs.md" ;; esac ;;
-        *)    case "$RULES" in *javadoc*) ;; *) RULES="$RULES; clean-code.kt.md section 8, javadoc.kt.md" ;; esac ;;
+        *.rs) case "$RULES" in *docs-rust*) ;; *) RULES="$RULES; clean-code.rs.md, .claude/docs/rules/comments.md, docs-rust skill" ;; esac ;;
+        *)    case "$RULES" in *docs-kotlin*) ;; *) RULES="$RULES; clean-code.kt.md section 8, .claude/docs/rules/comments.md, docs-kotlin skill" ;; esac ;;
     esac
 done <<EOF
 $FOUND

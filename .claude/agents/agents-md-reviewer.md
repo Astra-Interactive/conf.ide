@@ -46,7 +46,8 @@ Steps:
 
 The rules that past reviews missed most often, in case the documents have moved:
 
-- comments and KDoc in application code; `javadoc.kt.md`, `clean-code.kt.md` section 8;
+- comments and KDoc in application code; `.claude/docs/rules/comments.md`, the `docs-kotlin` skill,
+  `clean-code.kt.md` section 8;
 - `init {}` and member ordering; `code-ordering.kt.md`;
 - `Pair`/`Triple`, `it`, callbacks where a Flow or suspend function fits, `as?` casts;
 - `.dp`/`.sp` literals pulled into constants, several composables per file; `compose.kt.md`;

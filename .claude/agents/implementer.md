@@ -39,7 +39,7 @@ Rules:
   and file ownership. Hand off a file with colocated Rust tests before the test writer edits it. When the
   prompt does not ask for tests, "Left" lists the new behaviour that has none.
   **KDoc and comments** are written when requested, shaped by the language's rules. Without a request only
-  the two kinds `javadoc.kt.md` and `rustdoc.rs.md` name are written: the one comment `no-workarounds.md`
+  the two kinds `.claude/docs/rules/comments.md` names are written: the one comment `no-workarounds.md`
   requires on an approved workaround named in the prompt, and the documentation a linter configured in the
   project enforces.
 - **Cause, not workaround.** When the only fix you find is one that `no-workarounds.md` lists, the cause

@@ -1,29 +1,22 @@
-## Code documentation (rustdoc)
+---
+name: docs-rust
+description: rustdoc and Rust comments. Use it before writing or changing a doc comment (`///`, `//!`) or a code comment, and before deciding whether one is needed; docs and comments only when the task or user asks. Gives the self-check table per doc element, `# Safety`, what to write, what is forbidden, examples and the final review.
+version: 1.0.0
+---
+
+# Code documentation (rustdoc)
 
 This is a Rust project. Documentation is written as rustdoc comments: `///` on an item, `//!` at the top of a module or crate. The core principle: **a comment exists only if it adds information not already present in the signature**. If the signature says everything on its own — no comment at all.
 
-This document says when a doc comment or a code comment is written and how. It does not decide whether a function should panic or return `Result` — that is governed by the error-handling rules. The examples below are generic API signatures, not templates for domain code.
+This skill says how a doc comment or a code comment is written; `.claude/docs/rules/comments.md` says when. It does not decide whether a function should panic or return `Result` — that is governed by the error-handling rules. The examples below are generic API signatures, not templates for domain code.
 
-### When a doc comment or a comment is written
+## When a doc comment or a comment is written
 
-Doc comments (`///`, `//!`) and code comments (`//`) are written when the task or the user asks for them, in
-application code and in a published library crate alike. Without a request, exactly two kinds are written:
+Whether a doc comment or a comment is written at all is the rule of `.claude/docs/rules/comments.md`. The rest
+of this skill, the self-check table included, says how a doc comment is written once a request or a lint calls
+for one.
 
-- the comment `no-workarounds.md` requires on a workaround the user approved: it points at the external cause
-  (the issue, the platform bug) and says nothing else;
-- documentation a lint configured in the project enforces, and only the elements that lint demands. Wherever
-  the project runs clippy, its default `missing_safety_doc` lint demands `# Safety` on a public `unsafe fn` or
-  `unsafe trait`, listing every invariant its caller must uphold; `undocumented_unsafe_blocks`, where the
-  project enables it, demands a `// SAFETY:` comment on every `unsafe` block saying why those invariants hold;
-  `missing_errors_doc`, `missing_panics_doc` and rustc's `missing_docs` demand their elements where enabled.
-
-A doc comment or a comment in an old file stays; it is removed only in a refactoring the user asked for, never
-by a task that plugs new code in.
-
-The rest of this rule, the self-check table included, says how a doc comment is written once a request or a
-lint calls for one.
-
-### Mandatory self-check before writing
+## Mandatory self-check before writing
 
 Before writing each doc element, ask yourself the question and write the element only if the answer is "yes"; an element the enforcing lint demands is written regardless:
 
@@ -38,7 +31,7 @@ Before writing each doc element, ask yourself the question and write the element
 
 If the answer is "no" — the element is **not written**. A partially documented function (only `# Errors`, no summary) is normal and correct. `# Safety` is not in the table: it is written where a lint demands it or the request asks for documentation of an `unsafe fn` or `unsafe trait`, and then it lists every invariant the caller must uphold.
 
-### What to write
+## What to write
 
 - The first sentence — the essence in one line. rustdoc shows it alone in item lists, so it stands on its own. Beyond that — only the non-obvious: contract, side effects, invariants, thread safety, units of measurement, behavior on empty values.
 - **Why**, not **what**. The code shows "what"; the comment explains "why" and "under which conditions".
@@ -49,7 +42,7 @@ If the answer is "no" — the element is **not written**. A partially documented
 - An `# Examples` block is a doctest: `cargo test` compiles and runs it, so it is minimal and passes.
 - A `//!` comment says what the module or crate is for, not which items it holds: rustdoc lists them.
 
-### What is forbidden
+## What is forbidden
 
 - Filler and signature restatement: "This function is responsible for...", "This method allows you to...", "Returns the result of the operation".
 - A parameter description that restates the name: "`user_id` — the identifier of the user".
@@ -60,7 +53,7 @@ If the answer is "no" — the element is **not written**. A partially documented
 - `#[doc(hidden)]` anywhere but on an item one crate of the library needs from another and no consumer may use
   (`arch-package.rs.md`, Visibility): it never keeps an item out of the documentation to save a doc comment.
 
-### Examples
+## Examples
 
 **Bad** (verbose, zero information):
 
@@ -121,6 +114,6 @@ pub fn is_empty(&self) -> bool {
 }
 ```
 
-### Final review
+## Final review
 
 After writing a doc comment, reread it and delete every line for which you cannot answer "yes" to: "Will this line save the reader a trip into the function body or a debugging session?"

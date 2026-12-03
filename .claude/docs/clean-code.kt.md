@@ -318,7 +318,7 @@ Do not mix unrelated responsibilities in one class or function.
 
 * KDoc and code comments are written when the task or the user asks for them; without a request only the
   approved-workaround comment of `no-workarounds.md` and the documentation a configured linter enforces are
-  written (the KDoc rule, When a KDoc or a comment is written). A comment that is written explains “why”,
+  written (`comments.md`). A comment that is written explains “why”,
   not “what”.
 
 ### 9. Refactor before final answer

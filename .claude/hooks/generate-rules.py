@@ -21,7 +21,7 @@ DOC_RULES = DOCS / "rules"
 RULES = ROOT / ".claude" / "rules"
 HEADER = "# Generated from AGENTS.md by .claude/hooks/generate-rules.py; edit the index and rerun.\n"
 
-CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md", "tests.md")
+CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md", "tests.md", "comments.md")
 
 GROUPS = {
     "kotlin": (["**/*.{kt,kts}"], lambda p: p.name.endswith(".kt.md")),

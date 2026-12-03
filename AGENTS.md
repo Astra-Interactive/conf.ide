@@ -45,6 +45,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/arch-context.md](.claude/docs/arch-context.md) — changing dependencies, APIs or cross-unit data flow.
 - [.claude/docs/navigation/codebase-memory.md](.claude/docs/navigation/codebase-memory.md) — structural exploration and impact analysis.
 - [.claude/docs/rules/tests.md](.claude/docs/rules/tests.md) — deciding whether tests are written, and before writing or changing one.
+- [.claude/docs/rules/comments.md](.claude/docs/rules/comments.md) — deciding whether a doc comment or a comment is written, and before writing or changing one.
 
 ## Kotlin (`.kt`, `.kts`)
 
@@ -56,7 +57,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/decompose.kt.md](.claude/docs/decompose.kt.md) — changing Decompose components or their state holders.
 - [.claude/docs/di-manual.kt.md](.claude/docs/di-manual.kt.md) — changing dependency assembly or ownership.
 - [.claude/docs/di-manual-constructors.kt.md](.claude/docs/di-manual-constructors.kt.md) — changing dependency constructors.
-- [.claude/docs/javadoc.kt.md](.claude/docs/javadoc.kt.md) — changing public contracts or documentation.
 - [.claude/docs/navigation/ksrc.kt.md](.claude/docs/navigation/ksrc.kt.md) — inspecting dependency APIs or sources.
 - [.claude/docs/navigation/lsp.kt.md](.claude/docs/navigation/lsp.kt.md) — semantic navigation or diagnostics.
 - [.claude/docs/notes.kt.md](.claude/docs/notes.kt.md) — checking project exceptions for an affected rule.
@@ -72,7 +72,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/di-manual-constructors.rs.md](.claude/docs/di-manual-constructors.rs.md) — changing dependency constructors.
 - [.claude/docs/navigation/lsp.rs.md](.claude/docs/navigation/lsp.rs.md) — semantic navigation or diagnostics.
 - [.claude/docs/notes.rs.md](.claude/docs/notes.rs.md) — checking project exceptions for an affected rule.
-- [.claude/docs/rustdoc.rs.md](.claude/docs/rustdoc.rs.md) — changing public contracts or documentation.
 
 ## XML (`.xml`)
 

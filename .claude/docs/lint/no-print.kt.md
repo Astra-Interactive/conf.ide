@@ -22,5 +22,4 @@ result.onFailure { t -> logger.warn("Could not load order", t) }
 ```
 
 The one exception is a command-line entry point whose product is the console output; it suppresses the
-rule on that entry point only. A comment beside the suppression is written only on request (`javadoc.kt.md`,
-When a KDoc or a comment is written).
+rule on that entry point only. A comment beside the suppression is written only on request (`comments.md`).

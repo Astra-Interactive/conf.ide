@@ -265,7 +265,7 @@ Do not mix unrelated responsibilities in one type or function.
 
 * Doc comments and code comments are written when the task or the user asks for them; without a request only
   the approved-workaround comment of `no-workarounds.md` and the documentation a configured lint enforces are
-  written (the rustdoc rule, When a doc comment or a comment is written). A comment that is written explains
+  written (`comments.md`). A comment that is written explains
   “why”, not “what”.
 
 ### 9. Refactor before final answer
