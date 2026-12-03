@@ -86,7 +86,7 @@ with the prefix the repository's branches already use and `fix/` for a bug.
 ## 5. Build
 
 The task follows the project rules like any other: the package-layout skill before the first new file, the
-git-commits rule for commits. The brief is the scope: what the issue asks, in the way its comments settled it, and
+`git-commits` skill for commits. The brief is the scope: what the issue asks, in the way its comments settled it, and
 nothing from the linked issues that is their own work. An attachment is a source, not a file to copy into the
 repository, unless the task says to add it.
 

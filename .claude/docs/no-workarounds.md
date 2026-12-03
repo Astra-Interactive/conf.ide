@@ -13,8 +13,8 @@ Each of these has been written into this codebase by an agent and taken out agai
   mapping that carries any other `Throwable` as the cause of an unknown domain error is not one
   (`error-handling.kt.md`, Boundaries);
 * a suppression annotation, a lint baseline, a disabled rule, a lint error turned into a warning; an exception a
-  document prescribes, in its form and for its case, is not one (`testing.kt.md`'s `FunctionNaming`, the
-  `#[expect]`, `cfg_attr` and manifest exceptions of `notes.rs.md`);
+  document prescribes, in its form and for its case, is not one (the `testing-kotlin` skill's `FunctionNaming`,
+  the `#[expect]`, `cfg_attr` and manifest exceptions of `notes.rs.md`);
 * a keep-alive, a thread lock in multiplatform code, a blocking call inside suspending or `async` code (a
   coroutine `Mutex` with `withLock` in `suspend` code is not one: `coroutines.kt.md`; nor is a Rust lock whose
   guard no `.await` crosses: `async.rs.md`, Shared state and locks), a reflection call, a

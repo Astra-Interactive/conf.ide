@@ -1,5 +1,5 @@
 #!/bin/bash
-# PreToolUse on Bash (Claude Code and Codex): enforces git-commits.md on git and gh commands.
+# PreToolUse on Bash (Claude Code and Codex): enforces .claude/skills/git-commits/SKILL.md on git and gh commands.
 # Denied for everyone: git add -A, --all or .; git commit -a or --all; --author or a Co-authored-by
 # trailer on a commit; commit --amend when HEAD is already on a remote branch; a git alias defined with
 # -c or --config-env; git send-pack and git http-push; gh pr merge, gh repo sync, gh alias set or import,
@@ -87,7 +87,7 @@ GH_COMMANDS = {"agent-task", "alias", "api", "attestation", "auth", "browse", "c
                "config", "copilot", "extension", "gist", "gpg-key", "help", "issue", "label", "org", "pr", "preview",
                "project", "release", "repo", "ruleset", "run", "search", "secret", "ssh-key", "status", "variable",
                "workflow"}
-# The protected branches of .claude/docs/git-commits.md ("Where commits go"); change them together.
+# The protected branches of .claude/skills/git-commits/SKILL.md ("Where commits go"); change them together.
 PROTECTED_BRANCHES = {"main", "master", "dev", "develop", "release"}
 PROTECTED_PREFIXES = ("release/",)
 GH_API_VALUE_OPTIONS = {"-X", "--method", "-f", "--raw-field", "-F", "--field", "-H", "--header", "--input", "-q",
@@ -97,7 +97,7 @@ GH_API_WRITE_PATH = re.compile(r"(^|/)git/refs(/|$)|/merges/?$|/merge-upstream/?
                                re.IGNORECASE)
 GH_GRAPHQL_WRITE = re.compile(r"mergePullRequest|mergeBranch|updateRefs?\b|createCommitOnBranch|createRef|deleteRef|"
                               r"enablePullRequestAutoMerge|enqueuePullRequest")
-FORCED_PUSH = "no forced push; the user runs it (git-commits.md, pull-request skill)."
+FORCED_PUSH = "no forced push; the user runs it (git-commits skill, pull-request skill)."
 REDIRECTION = re.compile(r"^\d*(>>?|<|&>>?|>&|<&|>\|)(.*)$")
 PUSH_OR_MERGE = re.compile(r"\b(push|merge|send-pack|http-push)\b")
 DYNAMIC = re.compile(r"[$`{}*?\[\]~^]")
@@ -306,7 +306,7 @@ def is_pushed(repo):
 def check_add(piece, args):
     for arg in args:
         if arg in ("-A", "--all", ".", "./") or re.fullmatch(r"-[A-Za-z]*A[A-Za-z]*", arg):
-            deny(piece, "stage explicit paths with git add <paths>; never git add -A, --all or . (git-commits.md).")
+            deny(piece, "stage explicit paths with git add <paths>; never git add -A, --all or . (git-commits skill).")
 
 
 def check_commit(piece, args, repo, raw, role):
@@ -318,9 +318,9 @@ def check_commit(piece, args, repo, raw, role):
         if arg == "--":
             break
         if arg in ("-a", "--all"):
-            deny(piece, "never git commit -a or --all; stage explicit paths first (git-commits.md).")
+            deny(piece, "never git commit -a or --all; stage explicit paths first (git-commits skill).")
         if arg == "--author" or arg.startswith("--author="):
-            deny(piece, "no --author: the author is whoever git config resolves to (git-commits.md).")
+            deny(piece, "no --author: the author is whoever git config resolves to (git-commits skill).")
         if arg == "--amend":
             amend = True
         elif arg in COMMIT_VALUE_OPTIONS:
@@ -328,18 +328,18 @@ def check_commit(piece, args, repo, raw, role):
         elif re.fullmatch(r"-[A-Za-z]+", arg):
             for position, letter in enumerate(arg[1:]):
                 if letter == "a":
-                    deny(piece, "never git commit -a or --all; stage explicit paths first (git-commits.md).")
+                    deny(piece, "never git commit -a or --all; stage explicit paths first (git-commits skill).")
                 if letter in "mFCct":
                     skip = position == len(arg) - 2
                     break
     if re.search(r"co-authored-by", raw, re.IGNORECASE):
-        deny(piece, "no Co-authored-by trailer (git-commits.md).")
+        deny(piece, "no Co-authored-by trailer (git-commits skill).")
     if amend and is_pushed(repo):
-        deny(piece, "HEAD is already on a remote branch; amending it rewrites pushed history (git-commits.md).")
+        deny(piece, "HEAD is already on a remote branch; amending it rewrites pushed history (git-commits skill).")
     commits, _, who = role
     if not commits:
         deny(piece, f"git commit runs only in a committing agent ({', '.join(COMMITTING)}); everyone else "
-                    f"leaves the commit to pr-creator (git-commits.md, subagents.md). This call came from {who}.")
+                    f"leaves the commit to pr-creator (git-commits skill, subagents.md). This call came from {who}.")
 
 
 def branch_of(ref):
@@ -371,7 +371,7 @@ def git_lines(piece, repo, *args, absent=False):
         return [line.strip() for line in result.stdout.splitlines() if line.strip()]
     error = " ".join(result.stderr.split())[:200] or f"exit {result.returncode}"
     deny(piece, f"git {' '.join(args)} failed ({error}), so the push cannot be checked; the user pushes "
-                f"(git-commits.md).")
+                f"(git-commits skill).")
 
 
 def author_email(piece, repo, commit):
@@ -385,7 +385,7 @@ def author_email(piece, repo, commit):
 def check_remote(piece, repo, remote):
     if not git_lines(piece, repo, "config", "--get", f"remote.{remote}.url", absent=True):
         deny(piece, f"no push to {remote}: name a configured remote (git remote -v), not a URL or an unknown name; "
-                    f"the branch check reads its remote-tracking refs (git-commits.md).")
+                    f"the branch check reads its remote-tracking refs (git-commits skill).")
 
 
 def check_ownership(piece, repo, remote, names, protected):
@@ -413,13 +413,13 @@ def check_ownership(piece, repo, remote, names, protected):
                 unmeasured = f"no remote-tracking ref of a protected branch of {remote} marks where it starts"
             deny(piece, f"no push to {name}: the last commit on {remote}/{name} is not yours (git config user.email, "
                         f"guard.email) and {unmeasured}, so who started the branch cannot be told; the user pushes "
-                        f"(git-commits.md).")
+                        f"(git-commits skill).")
         if author_email(piece, repo, first[0]) in mine:
             continue
         deny(piece, f"no push to {name}: {remote}/{name} is someone else's branch, neither its last commit nor "
                     f"the first commit on its first-parent line after the protected branches is yours (git config "
                     f"user.email, guard.email). If refs/remotes/{remote}/{name} is stale, run git fetch {remote} "
-                    f"and push again; otherwise the user pushes (git-commits.md).")
+                    f"and push again; otherwise the user pushes (git-commits skill).")
 
 
 def long_option(arg, options):
@@ -457,9 +457,9 @@ def push_destinations(piece, repo, remote, refspecs, delete):
         deny(piece, f"remote.{remote}.push forces the push; " + FORCED_PUSH)
     if any(spec.lstrip("+").startswith(":") for spec in configured):
         deny(piece, f"remote.{remote}.push holds a matching refspec, which pushes every branch the remote has "
-                    f"(git-commits.md).")
+                    f"(git-commits skill).")
     if git_output(repo, "config", "--bool", "--get", f"remote.{remote}.mirror") == "true":
-        deny(piece, f"remote.{remote}.mirror makes every push a forced mirror (git-commits.md).")
+        deny(piece, f"remote.{remote}.mirror makes every push a forced mirror (git-commits skill).")
     upstream_mode = git_output(repo, "config", "--get", "push.default") in ("upstream", "tracking")
     destinations = []
     for spec in refspecs:
@@ -484,14 +484,14 @@ def check_push(piece, args, repo, role, alone):
     if not alone:
         deny(piece, "git push runs as a Bash call of its own, a plain git push with nothing before or after it "
                     "and no wrapper, alias script, variable or substitution: git push -u origin <branch> "
-                    "(git-commits.md).")
+                    "(git-commits skill).")
     if not os.path.isdir(repo):
         deny(piece, "git push from a directory that does not exist when the command is checked; push from the "
-                    "repository itself (git-commits.md).")
+                    "repository itself (git-commits skill).")
     for arg in args:
         if re.search(r"[$`{}]", arg):
             deny(piece, "the arguments of git push are written out literally: no variable, substitution or brace "
-                        "(git-commits.md).")
+                        "(git-commits skill).")
     positional, pending, options_done, delete = [], None, False, False
     for arg in args:
         if pending:
@@ -508,10 +508,10 @@ def check_push(piece, args, repo, role, alone):
             if option in ("--force", "--force-with-lease"):
                 deny(piece, FORCED_PUSH)
             if option in ("--receive-pack", "--exec"):
-                deny(piece, f"no git push {option}: it runs a command of its own on the remote side (git-commits.md).")
+                deny(piece, f"no git push {option}: it runs a command of its own on the remote side (git-commits skill).")
             if option in PUSH_EVERY_BRANCH_OPTIONS:
                 deny(piece, f"no git push {option}: it can update or delete a protected branch or someone else's; "
-                            f"push one named feature branch (git-commits.md).")
+                            f"push one named feature branch (git-commits skill).")
             if option in ("--delete", "--no-delete"):
                 delete = option == "--delete"
             if option in PUSH_VALUE_OPTIONS and "=" not in arg:
@@ -525,17 +525,17 @@ def check_push(piece, args, repo, role, alone):
                 pending = "-o" if position == len(arg) - 2 else None
                 break
     if len(positional) < 2:
-        deny(piece, "name the remote and the branch: git push -u origin <branch> (git-commits.md).")
+        deny(piece, "name the remote and the branch: git push -u origin <branch> (git-commits skill).")
     remote, refspecs = positional[0], positional[1:]
     for spec in positional:
         if re.search(r"[$`{}*?\[\]~^]", spec):
             deny(piece, "the remote and the refspec of git push are written out literally: no variable, "
-                        "substitution, brace, wildcard or revision expression (git-commits.md).")
+                        "substitution, brace, wildcard or revision expression (git-commits skill).")
     for spec in refspecs:
         if spec.startswith("+"):
             deny(piece, FORCED_PUSH)
         if spec == ":":
-            deny(piece, "a : refspec pushes every matching branch; name the branch (git-commits.md).")
+            deny(piece, "a : refspec pushes every matching branch; name the branch (git-commits skill).")
     protected = protected_branches(repo, remote)
     destinations = push_destinations(piece, repo, remote, refspecs, delete)
     names = [name for name in dict.fromkeys(branch_of(destination) for destination in destinations) if name]
@@ -543,11 +543,11 @@ def check_push(piece, args, repo, role, alone):
         if is_protected(name, protected):
             deny(piece, f"no push to {name}: main, master, dev, develop, release, release/* and the remote's "
                         f"default branch change only through a pull request the user merges; push a feature "
-                        f"branch (git-commits.md).")
+                        f"branch (git-commits skill).")
     _, pushes, who = role
     if not pushes:
         deny(piece, f"git push runs only in a pushing agent ({', '.join(PUSHING)}); otherwise the user pushes "
-                    f"(git-commits.md). This call came from {who}.")
+                    f"(git-commits skill). This call came from {who}.")
     check_remote(piece, repo, remote)
     check_ownership(piece, repo, remote, names, protected)
 
@@ -598,12 +598,12 @@ def check_gh_api(piece, args):
         hidden = has_input or any(query.startswith("@") or "{" not in query for query in queries)
         if hidden or GH_GRAPHQL_WRITE.search(" ".join(fields)):
             deny(piece, "no gh api graphql call that merges or moves a ref, or whose query comes from a file or "
-                        "a variable (git-commits.md).")
+                        "a variable (git-commits skill).")
         return
     writes = (method or ("POST" if fields or has_input else "GET")) != "GET"
     if writes and GH_API_WRITE_PATH.search(route):
         deny(piece, "no gh api call that moves a branch, merges or commits a file: a branch changes only by a "
-                    "push of a feature branch, and the user merges (git-commits.md).")
+                    "push of a feature branch, and the user merges (git-commits skill).")
 
 
 def gh_command(args):
@@ -644,15 +644,15 @@ def check_gh(piece, words, cwd, raw, role, level):
     path = gh_command(args)
     names = [name for _, name in path]
     if any(name.startswith(("$", "`")) for name in names):
-        deny(piece, "a gh command built at run time cannot be checked (git-commits.md).")
+        deny(piece, "a gh command built at run time cannot be checked (git-commits skill).")
     if names == ["pr", "merge"]:
-        deny(piece, "no gh pr merge: merging updates the base branch; the user merges (git-commits.md).")
+        deny(piece, "no gh pr merge: merging updates the base branch; the user merges (git-commits skill).")
     if names == ["repo", "sync"]:
         deny(piece, "no gh repo sync: it moves a branch, the default one unless --branch names another; the user "
-                    "runs it (git-commits.md).")
+                    "runs it (git-commits skill).")
     if names[:2] in (["alias", "set"], ["alias", "import"]):
         deny(piece, "no new gh alias: an alias can hide gh pr merge from this check; the user defines aliases "
-                    "(git-commits.md).")
+                    "(git-commits skill).")
     if names[:1] == ["api"]:
         check_gh_api(piece, args[path[0][0] + 1:])
     elif names and names[0] not in GH_COMMANDS and level < 3:
@@ -667,7 +667,7 @@ def check_gh(piece, words, cwd, raw, role, level):
 def check_git(piece, words, cwd, raw, role, alone, level=0, inherited=(), assigned=()):
     if any(name.startswith("GIT_CONFIG") for name in assigned):
         deny(piece, "no git config through the environment (GIT_CONFIG_*): it can define an alias or redirect a "
-                    "push past this check (git-commits.md).")
+                    "push past this check (git-commits skill).")
     repo, k, overrides = cwd, 1, list(inherited)
     while k < len(words) and words[k].startswith("-"):
         option = words[k]
@@ -687,17 +687,17 @@ def check_git(piece, words, cwd, raw, role, alone, level=0, inherited=(), assign
     if k >= len(words):
         if not alone and PUSH_OR_MERGE.search(raw):
             deny(piece, "git whose subcommand comes from its input (xargs) cannot be checked next to a push; run "
-                        "git push as a plain command (git-commits.md).")
+                        "git push as a plain command (git-commits skill).")
         return
     subcommand, args = words[k], words[k + 1:]
     if subcommand.startswith(("$", "`")):
         if PUSH_OR_MERGE.search(raw):
-            deny(piece, "a git subcommand built at run time cannot be checked next to a push (git-commits.md).")
+            deny(piece, "a git subcommand built at run time cannot be checked next to a push (git-commits skill).")
         return
     keys = [setting.partition("=")[0].lower() for name, setting in overrides if name in ("-c", "--config-env")]
     if any(key.startswith(("alias.", "include.", "includeif.")) for key in keys):
         deny(piece, "no git alias or include defined on the command line (-c, --config-env): it hides the command "
-                    "from this check (git-commits.md).")
+                    "from this check (git-commits skill).")
     if subcommand == "add":
         check_add(piece, args)
     elif subcommand == "commit":
@@ -705,7 +705,7 @@ def check_git(piece, words, cwd, raw, role, alone, level=0, inherited=(), assign
     elif subcommand == "push":
         if overrides:
             deny(piece, "no global option on git push other than -C (-c, --config-env, --git-dir, --work-tree, "
-                        "--namespace): it can force the push or change where it goes (git-commits.md).")
+                        "--namespace): it can force the push or change where it goes (git-commits skill).")
         check_push(piece, args, repo, role, alone)
     elif subcommand == "rebase" and level < 3:
         for index, arg in enumerate(args):
@@ -720,11 +720,11 @@ def check_git(piece, words, cwd, raw, role, alone, level=0, inherited=(), assign
             check(" ".join(rest) if subcommand == "submodule" else " ".join(shlex.quote(arg) for arg in rest),
                   repo, raw, role, level + 1)
     elif subcommand in ("send-pack", "http-push"):
-        deny(piece, f"no git {subcommand}: it is push plumbing; a pushing agent pushes with git push (git-commits.md).")
+        deny(piece, f"no git {subcommand}: it is push plumbing; a pushing agent pushes with git push (git-commits skill).")
     else:
         alias = git_output(repo, "config", "--get", f"alias.{subcommand}")
         if alias and level >= 3:
-            deny(piece, "git alias chain too deep to check; run the git command it stands for (git-commits.md).")
+            deny(piece, "git alias chain too deep to check; run the git command it stands for (git-commits skill).")
         if alias.startswith("!"):
             check(" ".join([alias[1:], *(shlex.quote(arg) for arg in args)]), repo, raw, role, level + 1)
         elif alias:
@@ -761,12 +761,12 @@ def check_command(piece, words, cwd, raw, role, level, alone, assigned, inputs, 
     if words[0].startswith(("$", "`", "-")):
         if PUSH_OR_MERGE.search(raw):
             deny(piece, "a command whose name is built at run time, or that a wrapper option hides (env -S), cannot be "
-                        "checked next to a push or a merge; run git push as a plain command (git-commits.md).")
+                        "checked next to a push or a merge; run git push as a plain command (git-commits skill).")
         return
     if name in SHELLS or name in ("eval", "trap"):
         if level >= 3:
             if PUSH_OR_MERGE.search(raw):
-                deny(piece, "shells nested too deep to check next to a push or a merge (git-commits.md).")
+                deny(piece, "shells nested too deep to check next to a push or a merge (git-commits skill).")
             return
         if name == "eval":
             scripts = [" ".join(words[1:])]
@@ -778,7 +778,7 @@ def check_command(piece, words, cwd, raw, role, level, alone, assigned, inputs, 
             scripts = [script] if script is not None else (inputs if reads_stdin else [])
             if reads_stdin and not inputs and PUSH_OR_MERGE.search(raw):
                 deny(piece, "a shell that reads its script from a pipe cannot be checked next to a push or a merge; "
-                            "run git push as a plain command (git-commits.md).")
+                            "run git push as a plain command (git-commits skill).")
         for script in scripts:
             check(script, cwd, raw, role, level + 1)
         return

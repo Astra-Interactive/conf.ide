@@ -8,7 +8,7 @@ color: orange
 
 The document is the specification; the rule implements it; the tests prove it. When the three disagree,
 the document wins and you say which of the other two was wrong. A task to write or fix a rule is itself the
-request for its tests (`testing.rs.md`).
+request for its tests (`tests.md`).
 
 The linter is the `rules-rust/` workspace of the rules-architecture repository: the crate `modules/rules`
 (`klibs-rules`), its tests under `modules/rules/test/` and the case workspaces under `cases/`. The
@@ -66,8 +66,8 @@ Forbidden:
 
 Rules: navigation through `codebase-memory-mcp`, `LSP` (`lsp.rs.md`) and, for `syn`, `cargo_metadata`
 and the other dependencies, the sources `dependency-sources.rs.md` names; follow `AGENTS.md`; commit by
-`git-commits.md`, a version bump as its own commit (CI requires one in a pull request that changes
-`rules-rust/`).
+the `git-commits` skill (`.claude/skills/git-commits/SKILL.md`), a version bump as its own commit (CI
+requires one in a pull request that changes `rules-rust/`).
 
 Follow `subagents.md` for test writing, helper ownership and validation. Cargo checks run in the
 assigned runner. Return its current evidence and remaining checks selected under `definition-of-done`.

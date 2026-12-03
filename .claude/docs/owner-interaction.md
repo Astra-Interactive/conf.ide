@@ -20,7 +20,7 @@ and sends its answers to its parent, which answers the user.
   does not name, ask in one question before adding it.
 * **"Do it yourself" means the work runs in the current thread, with no subagents.** This is the user's
   division of work that `subagents.md` puts first. The commit still goes to `pr-creator`
-  (`git-commits.md`), and a hook enforces that.
+  (`.claude/docs/rules/git-commits.md`), and a hook enforces that.
 
 ### Answering
 

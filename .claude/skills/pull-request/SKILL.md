@@ -7,7 +7,7 @@ version: 1.2.0
 # Pull request
 
 A pull request is opened only when the user asked for one, here or through the new-feature skill. It is the one
-case where pushing is allowed: the git-commits rule forbids pushing otherwise.
+case where pushing is allowed: the `git-commits` skill forbids pushing otherwise.
 
 ## 1. Check the branch
 
@@ -21,9 +21,9 @@ gh pr view --json number,url,baseRefName 2>/dev/null
   default branch. Its name differs between repositories, so it is read, never assumed: from the command above,
   from `git remote show origin` when `origin/HEAD` is not set, from the user when neither names it. When the user
   names a base that `git ls-remote --exit-code --heads origin <name>` does not find, say so and ask again.
-- A pull request needs its own branch. When the work is on the base branch or a protected one (`git-commits.md`),
-  stop and ask the user where to move it; never move commits off a branch yourself.
-- The task's uncommitted changes are committed first, by the git-commits rule; files that carried the user's work
+- A pull request needs its own branch. When the work is on the base branch or a protected one (the `git-commits`
+  skill, Where commits go), stop and ask the user where to move it; never move commits off a branch yourself.
+- The task's uncommitted changes are committed first, by the `git-commits` skill; files that carried the user's work
   before the task stay out.
 - When the branch already has a pull request, update that one (step 4) instead of opening a second.
 - When the branch has to be brought up to date with the base (it conflicts with the base, or the user asks), ask
@@ -37,11 +37,11 @@ Read the whole change before writing, not only the last commit: `git log --oneli
 
 Push the feature branch and nothing else, as a Bash call of its own: `git push -u origin <branch>`. Never push the
 base branch, never `--force`, never merge the pull request. The `git-guard.sh` hook denies every caller a forced
-push, a push to a protected branch (`git-commits.md`), and a merge of the pull request. It lets a pushing agent
-push only a branch that is the user's by `git-commits.md`; the last commit that counts there is the last
-commit on the remote (its remote-tracking tip), not the agent's own new commits. Only a pushing agent pushes (the
-list in `subagents.md`, enforced by the same hook); in the main thread, the whole skill, commits included, is one
-call to the `pr-creator` agent.
+push, a push to a protected branch (the `git-commits` skill, Where commits go), and a merge of the pull request.
+It lets a pushing agent push only a branch that is the user's by the same section; the last commit that counts
+there is the last commit on the remote (its remote-tracking tip), not the agent's own new commits. Only a
+pushing agent pushes (the list in `subagents.md`, enforced by the same hook); in the main thread, the whole skill,
+commits included, is one call to the `pr-creator` agent.
 
 When the push is blocked (a hook, a permission denial, an authentication error), the block is the user's to lift:
 stop at the first refusal and leave the hooks, the permissions and the git state as they are. A way around it is
@@ -81,9 +81,9 @@ does, never what changed since the last version of it.
 
 `[<kind>] [<ref>] Task name`, up to 72 characters:
 
-- `<kind>` is the tag of the git-commits rule, in square brackets: `[FEAT]`, `[FIX]`, `[CHORE]`, `[DOCS]`, `[TEST]`,
-  or one the change needs (`[PERF]`, `[REFACTOR]`, `[BUILD]`). The list is open, one word per meaning: never a
-  second spelling of a tag already in use;
+- `<kind>` is the tag of the `git-commits` skill (Title), in square brackets: `[FEAT]`, `[FIX]`, `[CHORE]`,
+  `[DOCS]`, `[TEST]`, or one the change needs (`[PERF]`, `[REFACTOR]`, `[BUILD]`). The list is open, one word
+  per meaning: never a second spelling of a tag already in use;
 - `<ref>` is what it belongs to, in square brackets: a GitHub issue (`[#34]`) or a Jira task (`[MOB-222]`). Left
   out, brackets included, when there is none;
 - the task name is an imperative summary of the change, capitalised, no trailing period. A squash merge turns the

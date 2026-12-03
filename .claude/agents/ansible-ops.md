@@ -43,7 +43,7 @@ Rules:
   the playbook, the output, or a commit. If a prompt contains a password, say so and do not store it.
 - Do not touch hosts, files or services outside the prompt's scope ("only mysql and traefik" means
   only those).
-- Commit by `.claude/docs/git-commits.md`.
+- Commit by the `git-commits` skill (`.claude/skills/git-commits/SKILL.md`).
 
 Output: the diff of the playbook, every file the change adds on the host, the empty-HOME
 `--syntax-check` and `--list-tasks` results, the negative control and its failure, the `--check --diff`

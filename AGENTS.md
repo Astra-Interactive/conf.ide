@@ -23,7 +23,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 ## General
 
-- [.claude/docs/git-commits.md](.claude/docs/git-commits.md) — changing files or publishing work.
+- [.claude/docs/rules/git-commits.md](.claude/docs/rules/git-commits.md) — changing files or publishing work.
 - [.claude/docs/secrets.md](.claude/docs/secrets.md) — all work.
 - [.claude/docs/no-workarounds.md](.claude/docs/no-workarounds.md) — diagnosing or correcting failures.
 - [.claude/docs/apply-patch.md](.claude/docs/apply-patch.md) — editing files.
@@ -44,6 +44,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/arch-domain.md](.claude/docs/arch-domain.md) — changing responsibilities, models, use cases or storage.
 - [.claude/docs/arch-context.md](.claude/docs/arch-context.md) — changing dependencies, APIs or cross-unit data flow.
 - [.claude/docs/navigation/codebase-memory.md](.claude/docs/navigation/codebase-memory.md) — structural exploration and impact analysis.
+- [.claude/docs/rules/tests.md](.claude/docs/rules/tests.md) — deciding whether tests are written, and before writing or changing one.
 
 ## Kotlin (`.kt`, `.kts`)
 
@@ -59,8 +60,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/navigation/ksrc.kt.md](.claude/docs/navigation/ksrc.kt.md) — inspecting dependency APIs or sources.
 - [.claude/docs/navigation/lsp.kt.md](.claude/docs/navigation/lsp.kt.md) — semantic navigation or diagnostics.
 - [.claude/docs/notes.kt.md](.claude/docs/notes.kt.md) — checking project exceptions for an affected rule.
-- [.claude/docs/testing.kt.md](.claude/docs/testing.kt.md) — changing tests or fixtures.
-- [.claude/docs/testing-no-useless.kt.md](.claude/docs/testing-no-useless.kt.md) — deciding which requested tests are worth writing.
 
 ## Rust (`.rs`, `Cargo.toml`)
 
@@ -75,8 +74,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/notes.rs.md](.claude/docs/notes.rs.md) — checking project exceptions for an affected rule.
 - [.claude/docs/rustdoc.rs.md](.claude/docs/rustdoc.rs.md) — changing public contracts or documentation.
 - [.claude/docs/struct-default-values.rs.md](.claude/docs/struct-default-values.rs.md) — changing struct initialization or defaults.
-- [.claude/docs/testing.rs.md](.claude/docs/testing.rs.md) — changing tests or fixtures.
-- [.claude/docs/testing-no-useless.rs.md](.claude/docs/testing-no-useless.rs.md) — deciding which requested tests are worth writing.
 
 ## XML (`.xml`)
 

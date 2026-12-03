@@ -27,7 +27,7 @@ Steps:
      and quote the server's reply;
    - when a visual result cannot be checked (holograms, prefixes, item colours), say exactly which check
      is left to the user.
-6. Commit by `.claude/docs/git-commits.md` when the config is tracked.
+6. Commit by the `git-commits` skill (`.claude/skills/git-commits/SKILL.md`) when the config is tracked.
 
 Rules:
 

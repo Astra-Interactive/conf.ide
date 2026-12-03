@@ -17,8 +17,8 @@ these rules is the reviewer's call.
   their names: a constructor (`new`, `with_<detail>`, `from_<source>`); the `invoke` of a use case or a factory
   (the domain rule); a method of an `impl Trait for` block (the trait names it); a method whose body only returns
   a field, named after that field (`fn total(&self) -> Money`); `get`, `get_mut`, `get_unchecked` and
-  `get_unchecked_mut` as the lookup of a collection type; a DI `provide_…`; a test, named by the testing rule.
-  The usual verbs; another verb is fine when it says what happens as plainly:
+  `get_unchecked_mut` as the lookup of a collection type; a DI `provide_…`; a test, named by the `testing-rust`
+  skill. The usual verbs; another verb is fine when it says what happens as plainly:
 
   | Verb | When | Example |
   |---|---|---|
@@ -100,7 +100,7 @@ Do not mix unrelated responsibilities in one type or function.
 * Inject dependencies where possible.
 * Keep pure logic separate from I/O.
 * Make functions deterministic when practical.
-* Tests are written when the task or the user asks for them, as the testing rule says; requested tests cover
+* Tests are written when the task or the user asks for them, as `tests.md` says; requested tests cover
   the important edge cases.
 
 ### 6. Handle errors properly

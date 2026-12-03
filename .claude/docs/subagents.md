@@ -120,7 +120,8 @@ the user's operation.
 
 Committing agents are `pr-creator`, `debugger`, `detekt-rule-author`, `rust-rule-author`,
 `linter-rollout`, `ansible-ops` and `paper-plugin-config`. Pushing agents are `pr-creator` and
-`linter-rollout`. They publish authorized feature branches under `git-commits.md` and `pull-request`.
+`linter-rollout`. They publish authorized feature branches under the `git-commits` and
+`pull-request` skills.
 These lists also live in `git-guard.sh` and the SubagentStart/SubagentStop matchers in
 `.codex/hooks.json`; change them together when changing roles.
 

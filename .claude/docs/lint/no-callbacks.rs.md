@@ -296,4 +296,4 @@ outcome, `Option` when absence is the only failure.
   callback on a thread of its own and that code must wait for async work, and in the `on_disable` of the DI module
   of a technology module, which runs after `main`'s `block_on` and waits for the shutdown of its own resource
   (`self.handle.block_on(self.<resource>.<shutdown>())`, `di-manual.rs.md`). `Handle::block_on` panics on a runtime
-  thread. A test runs async code under `#[tokio::test]` (`testing.rs.md`).
+  thread. A test runs async code under `#[tokio::test]` (the `testing-rust` skill).

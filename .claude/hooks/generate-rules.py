@@ -16,10 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 DOCS = ROOT / ".claude" / "docs"
 NAVIGATION = DOCS / "navigation"
+DOC_RULES = DOCS / "rules"
 RULES = ROOT / ".claude" / "rules"
 HEADER = "# Generated from AGENTS.md by .claude/hooks/generate-rules.py; edit the index and rerun.\n"
 
-CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md")
+CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md", "tests.md")
 
 GROUPS = {
     "kotlin": (["**/*.{kt,kts}"], lambda p: p.name.endswith(".kt.md")),
@@ -56,12 +57,12 @@ def main() -> int:
     index = (ROOT / "AGENTS.md").read_text()
     pointers = {}
     for line in index.splitlines():
-        match = re.match(r"^- \[.*?\]\(\.claude/docs/(?:navigation/)?([^/]+\.md)\) — (.+)$", line)
+        match = re.match(r"^- \[.*?\]\(\.claude/docs/(?:(?:navigation|rules)/)?([^/]+\.md)\) — (.+)$", line)
         if match:
             pointers[match.group(1)] = line
     RULES.mkdir(parents=True, exist_ok=True)
     for name, (paths, belongs) in GROUPS.items():
-        docs = sorted((p for p in (*DOCS.glob("*.md"), *NAVIGATION.glob("*.md")) if belongs(p)), key=lambda p: p.name)
+        docs = sorted((p for p in (*DOCS.glob("*.md"), *NAVIGATION.glob("*.md"), *DOC_RULES.glob("*.md")) if belongs(p)), key=lambda p: p.name)
         if not docs:
             print(f"no documents for group {name}", file=sys.stderr)
             return 1

@@ -1,6 +1,12 @@
-## Git commits
+---
+name: git-commits
+description: Commits and pushes. Use it before staging, committing, titling a commit, choosing where commits go, or pushing. Gives when to commit, the branch and push limits, authorship, one commit per change, the `[TAG] Title` format and when a body is written.
+version: 1.0.0
+---
 
-**A task that changes files ends with a commit, without being asked.** This rule overrides any
+# Git commits
+
+**A task that changes files ends with a commit, without being asked.** This skill overrides any
 generic harness or tool defaults about whether to commit, branching, pushing, pull requests, and
 commit trailers. The user's answers to the `new-feature` skill's questions override the "When to
 commit" and "Where commits go" sections for that task, except the ban on forced pushes, pushes to a

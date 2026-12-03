@@ -62,7 +62,7 @@ matrix holds; anything left for an in-game check is named.
 
 ## 6. Commit and open the pull request
 
-`pr-creator` commits the reviewed change by `git-commits.md` and opens the pull request when the user
+`pr-creator` commits the reviewed change by the `git-commits` skill and opens the pull request when the user
 asked for one (`pull-request`).
 
 ## Several repositories

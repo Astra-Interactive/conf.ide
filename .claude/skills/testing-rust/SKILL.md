@@ -1,8 +1,87 @@
-## Testing
+---
+name: testing-rust
+description: Rust tests. Use it before writing or changing a Rust test or fixture, and before deciding which requested tests are worth writing; tests only when the task or user asks. Gives what a test must prove, given_when_then names, host glue, tokio tests, fakes and fixtures, where tests live and frameworks.
+version: 1.0.0
+---
 
-Tests are written when the task or the user asks for them; a change that nobody asked to test gets no new
-test. A task that writes or fixes a linter rule is itself a request for that rule's tests. The rules below
-govern every test that is written.
+# Testing (Rust)
+
+## When tests are written
+
+Whether a test is written at all is the rule of `tests.md`; the sections below govern every test that is written.
+
+## Which requested tests are worth writing
+
+This section decides which of the requested scenarios are worth a test.
+
+Do not write tests that only verify language/library behavior or trivial data storage.
+
+Avoid tests like:
+
+```rust
+#[derive(Debug, Clone, PartialEq)]
+struct MyStruct {
+    value: i32,
+}
+
+let my_struct = MyStruct { value: 10 };
+assert_eq!(10, my_struct.value);
+```
+
+This only tests that Rust struct fields work.
+
+Write tests only when they verify meaningful project behavior, such as:
+
+* business logic
+* validation rules
+* edge cases
+* error handling
+* integration between components
+* regressions for known bugs
+
+Before adding a test, ask: **Would this test fail if our project logic were broken?**
+
+If the answer is no, do not write the test.
+
+* Generated code and trivial field storage need no test that merely repeats language or library behaviour.
+  Generated code is what a derive or a macro writes (`#[derive(Debug, Clone, PartialEq)]`, a `thiserror`
+  `Display`). Host glue (Writing a test, Host glue) needs no test either, by what it does: it only hands
+  values to and from the host, and it is checked on the host.
+* Requested tests cover the project behaviour the request names, through meaningful behaviour tests; this
+  section says what counts. The check of a type's invariant is project behaviour and needs valid and invalid
+  input scenarios (`Money::try_from` with a negative amount, `parse_money` with text that is not a number);
+  checking that a struct stored the value it was built with is not.
+* The distinction is by what the code does, never by its module: `model`, `di` and entry points may hold
+  validation, transformations and lifecycle ordering worth testing. Meaningful integration tests can cover wiring
+  and lifecycle ordering; a separate test file for every type is not required.
+* Within the requested scope, tests cover as many scenarios and edge cases as possible without duplicating
+  existing tests.
+* Focus on concurrency and race conditions corner cases. A race needs worker threads:
+  `#[tokio::test(flavor = "multi_thread", worker_threads = 2)]`.
+* Tests should verify expected behavior, not implementation details.
+* Do not write tests that simply mirror the current code structure.
+* You are testing the expected business logic, not the actual one.
+* The aim of the tests is to validate the intended behavior/contract and reveal bugs, not to lock in incidental
+  current behavior or implementation details.
+* If you're not sure what the business logic of the type is, ask the user.
+
+Good test focus:
+
+```rust
+#[tokio::test]
+async fn given_existing_active_customer_when_order_is_created_then_order_is_saved()
+```
+
+Bad test focus:
+
+```rust
+#[tokio::test]
+async fn given_create_order_when_invoke_called_then_repository_save_called_once()
+```
+
+The second test verifies an implementation detail. The first verifies the expected behavior of the use case.
+
+## Writing a test
 
 When writing a test, make sure that:
 
@@ -11,39 +90,15 @@ When writing a test, make sure that:
 * Test technology modules with integration tests where appropriate: against the real technology where it runs
   in a test (a database crate on a temporary database, a file store on a temporary directory, a client and a
   server joined by `tokio::io::duplex` in one process).
-* A platform that runs in no test (a host that loads the crate as a plugin and hands it handles no test can build)
-  is reached only by glue: the body of the method the host calls with the private functions only it calls, and the
-  implementation of a contract over that platform. Glue converts host values to model values, makes single contract
-  calls, logs a failure where it catches it and hands the result to the host. A decision it needs is a `util`
-  function, a use case, a job (`ScopedJob`) generic over the host handle, or a method of a contract that is
-  generic over the host handle (`InvoiceProjector<Host>`, where `Host` is a plain type parameter for the host's
-  handle type, not a contract trait), and is tested there; a branch a test could decide is moved out of the glue.
-  Glue gets no test and is checked on the running host. Kotlin needs no such line: its
-  platform types are interfaces a test can fake.
 * Avoid mocking value objects and simple data structs.
 * Prefer fakes over mocks for repositories and gateways when behavior matters.
-* Tests should verify expected behavior, not implementation details.
-* Do not write tests that simply mirror the current code structure.
 * Test names use `given_<state>_when_<action>_then_<outcome>`: the three keywords in lower case, everything
   between them in `snake_case`. Kotlin writes the keywords in upper case; in Rust that is a function name that
   is not snake case, which rustc's `non_snake_case` reports and `-D warnings` turns into an error, so the Rust
   name is all lower case and no lint is suppressed.
-* You are testing the expected business logic, not the actual one.
 * Prefer splitting code into testable functions if that doesn't affect the public API.
-* Requested tests cover the project behaviour the request names, through meaningful behaviour tests;
-  `testing-no-useless.rs.md` says what counts, and host glue (the bullet above) is checked on the host. The kind
-  of module decides nothing: `model`, `di` and entry points may hold validation, transformations and lifecycle
-  ordering worth testing. Integration tests may cover wiring; a separate test file for every type is not
-  required.
-* The aim of the tests is to validate the intended behavior/contract and reveal bugs, not to lock in incidental
-  current behavior or implementation details.
-* If you're not sure what the business logic of the type is, ask the user.
 * Feel free to modify base traits and types to improve their testability, but ask the user first about all
   changes in a base trait or type.
-* Within the requested scope, tests cover as many scenarios and edge cases as possible without duplicating
-  existing tests.
-* Focus on concurrency and race conditions corner cases. A race needs worker threads:
-  `#[tokio::test(flavor = "multi_thread", worker_threads = 2)]`.
 * For tests of tasks and channels, `tokio-test` (`task::spawn`, `assert_pending!`, `assert_ready!`) can be used
   if `#[tokio::test]` with paused time is not enough. Otherwise tests can be flaky.
 * An async test is an `async fn` under `#[tokio::test]`, never a runtime the test builds or blocks on
@@ -84,22 +139,6 @@ async fn given_empty_cart_when_order_is_created_then_returns_cart_is_empty() {
 }
 ```
 
-Good test focus:
-
-```rust
-#[tokio::test]
-async fn given_existing_active_customer_when_order_is_created_then_order_is_saved()
-```
-
-Bad test focus:
-
-```rust
-#[tokio::test]
-async fn given_create_order_when_invoke_called_then_repository_save_called_once()
-```
-
-The second test verifies an implementation detail. The first verifies the expected behavior of the use case.
-
 Example fake:
 
 ```rust
@@ -138,6 +177,18 @@ impl UserRepository for FakeUserRepository {
 
 The fake's locks are `parking_lot::Mutex`, as every lock no `.await` crosses (`async.rs.md`, Shared state and
 locks).
+
+### Host glue
+
+A platform that runs in no test (a host that loads the crate as a plugin and hands it handles no test can build)
+is reached only by glue: the body of the method the host calls with the private functions only it calls, and the
+implementation of a contract over that platform. Glue converts host values to model values, makes single contract
+calls, logs a failure where it catches it and hands the result to the host. A decision it needs is a `util`
+function, a use case, a job (`ScopedJob`) generic over the host handle, or a method of a contract that is
+generic over the host handle (`InvoiceProjector<Host>`, where `Host` is a plain type parameter for the host's
+handle type, not a contract trait), and is tested there; a branch a test could decide is moved out of the glue.
+Glue gets no test and is checked on the running host. Kotlin needs no such line: its
+platform types are interfaces a test can fake.
 
 ### Where tests live
 
@@ -195,6 +246,8 @@ locks).
   reached through the crate's name beside its `# Examples` doctests (`rustdoc.rs.md`), and the macro expansion of a
   procedural-macro crate, since a macro cannot be used in the crate that defines it. Every other test of a crate is
   in its `test/` tree, the tests of the wired application in the entry-point crate's.
+
+### Frameworks and running
 
 **Frameworks**: the built-in `#[test]` harness, `#[tokio::test]` with tokio's `test-util` feature in
 `[dev-dependencies]`.

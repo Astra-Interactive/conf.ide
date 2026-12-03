@@ -52,7 +52,7 @@ The rules that past reviews missed most often, in case the documents have moved:
 - `.dp`/`.sp` literals pulled into constants, several composables per file; `compose.kt.md`;
 - a technology name in an `api` module or package; `arch-package.kt.md`;
 - `Result` and error types; `error-handling.kt.md`; time values without a unit type; `time-api.kt.md`;
-- tests that only check language behaviour; `testing-no-useless.kt.md`;
+- tests that only check language behaviour; the `testing-kotlin` skill, Which requested tests are worth writing;
 - unrequested files: docs, tests, baselines, `@Suppress`, config changes the task did not need.
 
 Rules for you:

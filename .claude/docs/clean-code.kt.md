@@ -24,7 +24,8 @@ these rules is the reviewer's call.
   (`OrderSummaryComposable`, a screen `<Feature>ScreenComposable`, `compose.kt.md`), except a function of the
   preview block (`…Preview`, `OrderSummaryPreviewSheet`), the theme function (`AppTheme`) and a component's
   `Render()`; a `Modifier` extension is named like Compose's modifiers (`padding`, `background`); a test is
-  named by the testing rule. The usual verbs; another verb is fine when it says what happens as plainly:
+  named by the `testing-kotlin` skill. The usual verbs; another verb is fine when it says what happens as
+  plainly:
 
   | Verb | When | Example |
   |---|---|---|
@@ -154,7 +155,7 @@ Do not mix unrelated responsibilities in one class or function.
 * Inject dependencies where possible.
 * Keep pure logic separate from I/O.
 * Make functions deterministic when practical.
-* Tests are written when the task or the user asks for them, as the testing rule says; requested tests cover
+* Tests are written when the task or the user asks for them, as `tests.md` says; requested tests cover
   the important edge cases.
 
 ### 6. Handle errors properly

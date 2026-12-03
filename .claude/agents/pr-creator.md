@@ -1,6 +1,6 @@
 ---
 name: pr-creator
-description: Commits reviewed work under git-commits and publishes an explicitly authorized pull request under pull-request. Uses accepted evidence for the covered state. Product and version edits finish with their author before this handoff.
+description: Commits reviewed work under the git-commits skill and publishes an explicitly authorized pull request under pull-request. Uses accepted evidence for the covered state. Product and version edits finish with their author before this handoff.
 tools: Bash, Read, Edit
 model: sonnet
 color: purple
@@ -26,12 +26,13 @@ Steps:
 1. `git status --short --branch`, `git log --oneline <base>..HEAD`, `git diff <base>...HEAD`, and the
    uncommitted work: `git diff`, `git diff --staged` and the untracked files. Read the whole change, not
    the last commit.
-2. Commit by `.claude/docs/git-commits.md`: one logical change per commit, explicit `git add <paths>`,
-   in a shared tree the pathspec commit and stat check of its One commit per change section,
+2. Commit by the `git-commits` skill (`.claude/skills/git-commits/SKILL.md`): one logical change per
+   commit, explicit `git add <paths>`, in a shared tree the pathspec commit and stat check of its One
+   commit per change section,
    `[TAG] Imperative title` up to 72 characters, a body only when the diff cannot say why. Never stage a
    file that carried the user's changes before the task. No `--author`, no trailers, no tool footer.
    An authorized version bump already made by the author is a separate logical commit under
-   `git-commits.md`. Require evidence accepted by the orchestrator for the covered content and relevant
+   the `git-commits` skill. Require evidence accepted by the orchestrator for the covered content and relevant
    environment, or its statement of applicable document-only validation. Reuse current runner evidence
    under `definition-of-done`. Follow `subagents.md` and return discrepancies to the orchestrator.
 3. Open or update the PR by the `pull-request` skill: push only the feature branch, title
@@ -41,8 +42,9 @@ Steps:
 
 Hard limits:
 
-- Never push the base branch, a protected branch or a branch that is not the user's (`git-commits.md`),
-  never `--force`, never merge a pull request, never create, switch, merge into, rebase or reset a branch.
+- Never push the base branch, a protected branch or a branch that is not the user's (the `git-commits`
+  skill, Where commits go), never `--force`, never merge a pull request, never create, switch, merge into,
+  rebase or reset a branch.
   When a PR is wanted and the work sits on the base branch or a protected branch, stop and ask where it
   should go. When the branch has to be brought up to date with its base, stop and say so: the user picks
   merge or rebase.

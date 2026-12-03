@@ -46,7 +46,7 @@ Each item below removes a part of it.
 - `includeGitInstructions: false`: drops the commit and PR steps from the Bash
   description, the attribution reminder and the git status snapshot taken at session
   start and after each compaction (355 tokens, more inside a repository). The project's
-  git-commits rule runs `git status` itself, so the snapshot was redundant.
+  `git-commits` skill runs `git status` itself, so the snapshot was redundant.
 - `promptSuggestionEnabled: false`: the greyed-out next prompt is a side request that
   re-reads the whole conversation (up to 4.6% of usage).
 - `awaySummaryEnabled: false` was already set: the session recap written when the

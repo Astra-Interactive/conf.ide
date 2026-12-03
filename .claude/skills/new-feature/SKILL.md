@@ -8,8 +8,9 @@ version: 1.0.0
 
 Where a feature lives and who sees it (a branch, a worktree, commits, a pull request) is the user's decision.
 This skill asks at most once, before the first edit, and follows the answers to the end of the task. For this task the
-answers replace the defaults of the git-commits rule (commit without being asked, stay on the current branch, never
-push, never open a pull request); its message format still holds.
+answers replace the defaults of `.claude/docs/rules/git-commits.md` and the `git-commits` skill (commit without
+being asked, stay on the current branch, never push, never open a pull request); the skill's message format still
+holds.
 
 ## 1. Read the repository
 
@@ -50,9 +51,10 @@ The recommended option goes first, marked "(Recommended)":
   another feature or on commits not pushed yet.
 - "Yes" for commits. The pull request has no recommendation.
 - A pull request needs commits and a branch an agent may push: not a protected one, and not one that is on the
-  remote but is not the user's (both by `git-commits.md`). When the answers ask for a pull request without
-  commits, name the conflict and ask that question again. When they ask for one from the current branch while it
-  is protected, or is on the remote and not the user's, name the conflict and ask the Where question again.
+  remote but is not the user's (both by the `git-commits` skill, Where commits go). When the answers ask for a
+  pull request without commits, name the conflict and ask that question again. When they ask for one from the
+  current branch while it is protected, or is on the remote and not the user's, name the conflict and ask the
+  Where question again.
 - A base the user names is checked before the setup: `git ls-remote --exit-code --heads origin <name>` for a
   remote branch, `git rev-parse --verify --quiet <name>` for a local one. When neither finds it, say so and ask
   the Base question again.
@@ -116,7 +118,7 @@ The current branch needs no setup.
 
 ## 4. Build
 
-The feature follows the project rules like any other task. With commits, commit by the git-commits rule: one
+The feature follows the project rules like any other task. With commits, commit by the `git-commits` skill: one
 commit per logical change, made by `pr-creator` for each completed, validated batch. Serialize Git ownership
 as required by `subagents.md`; a batch does not need to wait for unrelated work. Without commits, commit nothing, and
 record the answer for the Stop hook right away, before the first edit:

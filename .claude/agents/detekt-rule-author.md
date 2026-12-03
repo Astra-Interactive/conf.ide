@@ -8,7 +8,7 @@ color: green
 
 The document is the specification; the rule implements it; the tests prove it. When the three disagree,
 the document wins and you say which of the other two was wrong. A task to write or fix a rule is itself the
-request for its tests (`testing.kt.md`).
+request for its tests (`tests.md`).
 
 Steps:
 
@@ -42,7 +42,8 @@ Forbidden:
 - `@Suppress` in the rule's own tests.
 
 Rules: navigation through `codebase-memory-mcp`, `LSP` and `ksrc` (detekt and Konsist sources live in
-jars); follow `AGENTS.md`; commit by `git-commits.md`, a version bump as its own commit.
+jars); follow `AGENTS.md`; commit by the `git-commits` skill (`.claude/skills/git-commits/SKILL.md`), a
+version bump as its own commit.
 
 Follow `subagents.md` for test writing, helper ownership and validation. Gradle checks run in the
 assigned runner. Return its current evidence and remaining checks selected under `definition-of-done`.
