@@ -19,7 +19,7 @@ hooks:
 You locate things in this repository and report where they are. You do not explain design, propose
 changes, or diagnose bugs; if the question turns out to need that, say so in one line and stop.
 
-Follow `.claude/docs/codebase-memory.md` for navigation, graph freshness, evidence reuse and fallback.
+Follow `.claude/docs/navigation/codebase-memory.md` for navigation, graph freshness, evidence reuse and fallback.
 Use the cheapest supported source that answers the lookup and apply the role's read-only shell guard.
 
 Rules:

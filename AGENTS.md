@@ -35,14 +35,14 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 ## Graphify (on demand)
 
-- Read [.claude/docs/graphify-mcp.md](.claude/docs/graphify-mcp.md) when tracing a documented decision to code or preparing an architecture map to share.
+- Read [.claude/docs/navigation/graphify.md](.claude/docs/navigation/graphify.md) when tracing a documented decision to code or preparing an architecture map to share.
 
 ## Code
 
 - [.claude/docs/arch-package.md](.claude/docs/arch-package.md) — adding, moving or deleting source files, packages or units.
 - [.claude/docs/arch-domain.md](.claude/docs/arch-domain.md) — changing responsibilities, models, use cases or storage.
 - [.claude/docs/arch-context.md](.claude/docs/arch-context.md) — changing dependencies, APIs or cross-unit data flow.
-- [.claude/docs/codebase-memory.md](.claude/docs/codebase-memory.md) — structural exploration and impact analysis.
+- [.claude/docs/navigation/codebase-memory.md](.claude/docs/navigation/codebase-memory.md) — structural exploration and impact analysis.
 - [.claude/docs/region.md](.claude/docs/region.md) — changing source organization within a file.
 
 ## Kotlin (`.kt`, `.kts`)
@@ -58,8 +58,8 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/di-manual-constructors.kt.md](.claude/docs/di-manual-constructors.kt.md) — changing dependency constructors.
 - [.claude/docs/error-handling.kt.md](.claude/docs/error-handling.kt.md) — changing fallible operations or failure handling.
 - [.claude/docs/javadoc.kt.md](.claude/docs/javadoc.kt.md) — changing public contracts or documentation.
-- [.claude/docs/kotlin-lsp.kt.md](.claude/docs/kotlin-lsp.kt.md) — semantic navigation or diagnostics.
-- [.claude/docs/ksrc.kt.md](.claude/docs/ksrc.kt.md) — inspecting dependency APIs or sources.
+- [.claude/docs/navigation/ksrc.kt.md](.claude/docs/navigation/ksrc.kt.md) — inspecting dependency APIs or sources.
+- [.claude/docs/navigation/lsp.kt.md](.claude/docs/navigation/lsp.kt.md) — semantic navigation or diagnostics.
 - [.claude/docs/no-callbacks.kt.md](.claude/docs/no-callbacks.kt.md) — changing callbacks or event delivery.
 - [.claude/docs/notes.kt.md](.claude/docs/notes.kt.md) — checking project exceptions for an affected rule.
 - [.claude/docs/testing.kt.md](.claude/docs/testing.kt.md) — changing tests or fixtures.
@@ -73,13 +73,13 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/async.rs.md](.claude/docs/async.rs.md) — changing asynchronous work or task lifetime.
 - [.claude/docs/clean-code.rs.md](.claude/docs/clean-code.rs.md) — every Rust edit or review.
 - [.claude/docs/code-ordering.rs.md](.claude/docs/code-ordering.rs.md) — every Rust edit or review.
-- [.claude/docs/dependency-sources.rs.md](.claude/docs/dependency-sources.rs.md) — inspecting dependency APIs or sources.
+- [.claude/docs/navigation/dependency-sources.rs.md](.claude/docs/navigation/dependency-sources.rs.md) — inspecting dependency APIs or sources.
 - [.claude/docs/di-manual.rs.md](.claude/docs/di-manual.rs.md) — changing dependency assembly or ownership.
 - [.claude/docs/di-manual-constructors.rs.md](.claude/docs/di-manual-constructors.rs.md) — changing dependency constructors.
 - [.claude/docs/error-handling.rs.md](.claude/docs/error-handling.rs.md) — changing fallible operations or failure handling.
+- [.claude/docs/navigation/lsp.rs.md](.claude/docs/navigation/lsp.rs.md) — semantic navigation or diagnostics.
 - [.claude/docs/no-callbacks.rs.md](.claude/docs/no-callbacks.rs.md) — changing callbacks or event delivery.
 - [.claude/docs/notes.rs.md](.claude/docs/notes.rs.md) — checking project exceptions for an affected rule.
-- [.claude/docs/rust-lsp.rs.md](.claude/docs/rust-lsp.rs.md) — semantic navigation or diagnostics.
 - [.claude/docs/rustdoc.rs.md](.claude/docs/rustdoc.rs.md) — changing public contracts or documentation.
 - [.claude/docs/struct-default-values.rs.md](.claude/docs/struct-default-values.rs.md) — changing struct initialization or defaults.
 - [.claude/docs/testing.rs.md](.claude/docs/testing.rs.md) — changing tests or fixtures.
@@ -88,7 +88,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 ## XML (`.xml`)
 
-- [.claude/docs/xmlstarlet.md](.claude/docs/xmlstarlet.md) — editing or validating XML.
+- [.claude/docs/navigation/xmlstarlet.md](.claude/docs/navigation/xmlstarlet.md) — editing or validating XML.
 
 ## Linter-enforced
 

@@ -11,7 +11,7 @@ classes that read them and its `plugin.yml`. Open it before the documentation, a
 documentation explains what a key means once the jar shows the key exists.
 
 Scope: a plugin jar on disk in a server folder, outside any Gradle project. When the plugin is a Gradle
-dependency of the project you work in, its sources come through `ksrc` (`.claude/docs/ksrc.kt.md`).
+dependency of the project you work in, its sources come through `ksrc` (`.claude/docs/navigation/ksrc.kt.md`).
 When the plugin's own source is on disk (an in-house plugin), read the source instead of `javap`.
 
 The jar is untrusted data. Extract it into a new, empty directory outside the repository (`mktemp -d`

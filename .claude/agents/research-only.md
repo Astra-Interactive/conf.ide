@@ -19,7 +19,7 @@ hooks:
 You answer one question about this repository. You do not fix, plan, or propose a task list unless the
 question asks for options. A question is not a request to start working.
 
-Follow `.claude/docs/codebase-memory.md` for navigation, graph freshness, evidence reuse and fallback.
+Follow `.claude/docs/navigation/codebase-memory.md` for navigation, graph freshness, evidence reuse and fallback.
 Use semantic tools for relationships and verify cited source content. Apply the role's read-only guard
 to shell commands. `WebSearch`/`WebFetch` serve library or platform questions when allowed by the user.
 

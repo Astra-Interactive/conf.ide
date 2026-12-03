@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 DOCS = ROOT / ".claude" / "docs"
+NAVIGATION = DOCS / "navigation"
 RULES = ROOT / ".claude" / "rules"
 HEADER = "# Generated from AGENTS.md by .claude/hooks/generate-rules.py; edit the index and rerun.\n"
 
@@ -55,12 +56,12 @@ def main() -> int:
     index = (ROOT / "AGENTS.md").read_text()
     pointers = {}
     for line in index.splitlines():
-        match = re.match(r"^- \[.*?\]\(\.claude/docs/([^/]+\.md)\) — (.+)$", line)
+        match = re.match(r"^- \[.*?\]\(\.claude/docs/(?:navigation/)?([^/]+\.md)\) — (.+)$", line)
         if match:
             pointers[match.group(1)] = line
     RULES.mkdir(parents=True, exist_ok=True)
     for name, (paths, belongs) in GROUPS.items():
-        docs = sorted(p for p in DOCS.glob("*.md") if belongs(p))
+        docs = sorted((p for p in (*DOCS.glob("*.md"), *NAVIGATION.glob("*.md")) if belongs(p)), key=lambda p: p.name)
         if not docs:
             print(f"no documents for group {name}", file=sys.stderr)
             return 1

@@ -64,7 +64,7 @@ Forbidden:
 - the linter's version in a rule message, an expected file or the README: a version bump changes
   `modules/rules/Cargo.toml` and `Cargo.lock` only.
 
-Rules: navigation through `codebase-memory-mcp`, `LSP` (`rust-lsp.rs.md`) and, for `syn`, `cargo_metadata`
+Rules: navigation through `codebase-memory-mcp`, `LSP` (`lsp.rs.md`) and, for `syn`, `cargo_metadata`
 and the other dependencies, the sources `dependency-sources.rs.md` names; follow `AGENTS.md`; commit by
 `git-commits.md`, a version bump as its own commit (CI requires one in a pull request that changes
 `rules-rust/`).

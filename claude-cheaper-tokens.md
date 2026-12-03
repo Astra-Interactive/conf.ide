@@ -79,7 +79,7 @@ Without `--hidden`, searches inside `.claude/` find nothing and cost extra turns
 (`codebase-memory-mcp hook-augment`) into `~/.claude/settings.json`. It ran for 0.5 s
 after every read; across 10 sessions 35 of 20,804 reads got a note an agent could act
 on. The entry is removed and the tool's other hooks stay; graph freshness stays with
-the steps of `.claude/docs/codebase-memory.md`. `codebase-memory-mcp install` or
+the steps of `.claude/docs/navigation/codebase-memory.md`. `codebase-memory-mcp install` or
 `update` may write the entry back.
 
 ## Subagent status summaries (unofficial preload)

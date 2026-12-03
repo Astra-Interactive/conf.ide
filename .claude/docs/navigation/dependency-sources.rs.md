@@ -30,4 +30,4 @@ When you need to understand an external crate's API:
 4. Fall back to `cargo doc -p <crate> --no-deps` or docs.rs for the exact resolved version only when the sources
    do not answer the question.
 
-Project source files are covered by the rust-lsp rule, not by this one.
+Project source files are covered by `lsp.rs.md`, not by this one.
