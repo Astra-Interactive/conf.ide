@@ -32,7 +32,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 ## Agents (always)
 
-- [.claude/docs/subagents.md](.claude/docs/subagents.md)
+- [.claude/docs/rules/subagents.md](.claude/docs/rules/subagents.md)
 
 ## Graphify (on demand)
 
@@ -71,7 +71,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/di-manual.rs.md](.claude/docs/di-manual.rs.md) — changing dependency assembly or ownership.
 - [.claude/docs/di-manual-constructors.rs.md](.claude/docs/di-manual-constructors.rs.md) — changing dependency constructors.
 - [.claude/docs/navigation/lsp.rs.md](.claude/docs/navigation/lsp.rs.md) — semantic navigation or diagnostics.
-- [.claude/docs/notes.rs.md](.claude/docs/notes.rs.md) — checking project exceptions for an affected rule.
 
 ## XML (`.xml`)
 
@@ -106,4 +105,6 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/no-callbacks.rs.md](.claude/docs/lint/no-callbacks.rs.md)
 - [.claude/docs/lint/time-api.rs.md](.claude/docs/lint/time-api.rs.md)
 - [.claude/docs/lint/struct-default-values.rs.md](.claude/docs/lint/struct-default-values.rs.md)
+- [.claude/docs/lint/exceptions.rs.md](.claude/docs/lint/exceptions.rs.md)
+- [.claude/docs/lint/toolchain.rs.md](.claude/docs/lint/toolchain.rs.md)
 - [.claude/docs/lint/region.md](.claude/docs/lint/region.md)

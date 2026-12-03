@@ -13,7 +13,7 @@
   goes above the block.
 - When the project's `rustfmt.toml` sets another import order (`reorder_imports = false`), that order wins.
   Kotlin's layout groups (`java`, `javax`, `kotlin`) have no stable rustfmt counterpart: `group_imports` is
-  nightly-only, and the notes rule keeps the project on stable.
+  nightly-only, and the toolchain rule (`toolchain.rs.md`) keeps the project on stable.
 
 ```rust
 use crate::invoice::model::Invoice;

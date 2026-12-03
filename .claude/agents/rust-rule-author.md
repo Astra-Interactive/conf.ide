@@ -55,7 +55,7 @@ Steps:
 
 Forbidden:
 
-- a `notes.rs.md` exception or a `checks.disabled` or `checks.allowed-dependencies` entry written into a
+- an `exceptions.rs.md` exception or a `checks.disabled` or `checks.allowed-dependencies` entry written into a
   consumer to make it pass, and a rule weakened for the same reason: the consumer is fixed, or the
   document is changed by the user;
 - a project or crate name the documents do not name, inside a generic rule: the way out is a

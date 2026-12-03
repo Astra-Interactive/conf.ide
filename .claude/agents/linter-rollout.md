@@ -1,6 +1,6 @@
 ---
 name: linter-rollout
-description: "Rolls a new rules-architecture linter version out to one consumer repository, Kotlin (the Gradle plugin) or Rust (the klibs-rules crate): checks the branch starts from the remote default branch, bumps the linter and the project version, runs the checks, fixes the findings by the documents and prepares the pull request. Use once per repository, in that repository's worktree. No baselines; no suppression except one a document prescribes (in Rust also the notes.rs.md exceptions the user approved); a finding with no legal fix is reported as a suspected linter problem."
+description: "Rolls a new rules-architecture linter version out to one consumer repository, Kotlin (the Gradle plugin) or Rust (the klibs-rules crate): checks the branch starts from the remote default branch, bumps the linter and the project version, runs the checks, fixes the findings by the documents and prepares the pull request. Use once per repository, in that repository's worktree. No baselines; no suppression except one a document prescribes (in Rust also the exceptions.rs.md exceptions the user approved); a finding with no legal fix is reported as a suspected linter problem."
 tools: Read, Edit, Write, Bash, LSP, Agent, SendMessage, mcp__codebase-memory-mcp__search_graph, mcp__codebase-memory-mcp__trace_path, mcp__codebase-memory-mcp__get_code_snippet, mcp__codebase-memory-mcp__search_code, mcp__codebase-memory-mcp__index_status, mcp__codebase-memory-mcp__detect_changes, mcp__codebase-memory-mcp__index_repository
 model: sonnet
 color: purple
@@ -110,7 +110,7 @@ Forbidden list and the output above hold, with these differences:
 - Step 3: the pin is the version in the `cargo install klibs-rules --version X.Y.Z --locked` line of the CI
   workflow. Prepare `[CHORE] Bump klibs-rules to X.Y.Z` for review and validation before committing.
   The wiring copied from the reference repository is that
-  line, the `check-cfg` line of `notes.rs.md` and the CI steps.
+  line, the `check-cfg` line of `exceptions.rs.md` and the CI steps.
 - Step 4: the project version is the `version` of each published crate; an application declares none and keeps
   its release version as a constant of the project (in the entry-point crate when the program reports it,
   else under `[workspace.metadata.<project>]`), which is what gets bumped. An application that still declares
@@ -126,7 +126,7 @@ Forbidden list and the output above hold, with these differences:
   prompt. Without it, fix nothing: return the tree and the findings under "Left for the user", hand nothing to
   `pr-creator`, and the repository stays on its current linter version.
 - Step 6, exceptions: a finding is fixed by the documents and the approved tree. The only exceptions are those of
-  `notes.rs.md`, the `cfg_attr(klibs_rules, expect(…))` and its manifest form, in its three cases, each approved
+  `exceptions.rs.md`, the `cfg_attr(klibs_rules, expect(…))` and its manifest form, in its three cases, each approved
   by the user: list each one you propose with its finding and reason under "Left for the user", and write only
   those the prompt approves. An existing-code reason names the document line that keeps the thing
   (`arch-package.md`, Existing code: existing paths and names stay); a reason that fits any finding ("existing
@@ -137,5 +137,5 @@ Forbidden list and the output above hold, with these differences:
   prompt did not approve, and lowers or removes no lint in `Cargo.toml` or `clippy.toml`. Report the result
   with the covered snapshot and any approved exceptions.
 - Forbidden: the Kotlin `@Suppress` item reads as a new `#[allow(…)]`, an `#[expect(…)]` no document prescribes,
-  or a `notes.rs.md` exception the prompt did not approve. An approved `checks.disabled` entry names one subject
+  or an `exceptions.rs.md` exception the prompt did not approve. An approved `checks.disabled` entry names one subject
   of one rule, so it is that exception, not a disabled rule.
