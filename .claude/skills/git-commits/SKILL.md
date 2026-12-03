@@ -22,7 +22,9 @@ interrupted operation.
 
 ### When to commit
 
-* Run `git status` before the first edit, so you know which files already carry the user's work.
+`git status` before the first edit, the `no-commit` marker for files left uncommitted and the final message's
+list of commits are in `.claude/docs/rules/git-commits.md`.
+
 * Commit each logical change as soon as it is complete and builds. The last commit is made before
   the final message.
 * Do not commit when the user said not to, or when the build or the tests the change touches fail.
@@ -30,11 +32,6 @@ interrupted operation.
   with yours. When the change cannot be committed without such a file, commit nothing.
 * Stage only the reviewed product or instruction changes. Task progress, audit transcripts and working
   reports stay outside the repository unless the user explicitly requests them as committed deliverables.
-* When the task's files stay uncommitted for one of these reasons, write the reason into the
-  `no-commit` marker before the final message, or the Stop hook keeps the turn open:
-  `echo "<reason>" > "$("$(git rev-parse --show-toplevel)/.claude/hooks/scratch.sh")/no-commit"`.
-* The final message lists the task's commits, `<hash> <title>` one per line, and every file left
-  uncommitted with the reason.
 
 ### Where commits go
 
@@ -119,15 +116,11 @@ A body, because a reader would otherwise put the tests back:
 The pull request already ran them on the same commit.
 ```
 
-Too long: the rule the diff adds already gives the reason, and the count comes from the session
-that wrote it. The title alone was the message.
+Too long: the rule the diff adds already gives the reason. The title alone was the message.
 
 ```
 [FIX] Name the Rust impl kind imp
 
 impl is a keyword, so a module named after the kind has to be written r#impl in
-every path; the NanoLimbo refactor needed it 92 times. imp is the name Rust
-crates already use for implementation modules.
+every path. imp is the name Rust crates already use for implementation modules.
 ```
-
-**Before the final message: commit, then list the commits.**

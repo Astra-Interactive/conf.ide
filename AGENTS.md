@@ -73,7 +73,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/navigation/lsp.rs.md](.claude/docs/navigation/lsp.rs.md) — semantic navigation or diagnostics.
 - [.claude/docs/notes.rs.md](.claude/docs/notes.rs.md) — checking project exceptions for an affected rule.
 - [.claude/docs/rustdoc.rs.md](.claude/docs/rustdoc.rs.md) — changing public contracts or documentation.
-- [.claude/docs/struct-default-values.rs.md](.claude/docs/struct-default-values.rs.md) — changing struct initialization or defaults.
 
 ## XML (`.xml`)
 
@@ -107,4 +106,5 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/error-handling.rs.md](.claude/docs/lint/error-handling.rs.md)
 - [.claude/docs/lint/no-callbacks.rs.md](.claude/docs/lint/no-callbacks.rs.md)
 - [.claude/docs/lint/time-api.rs.md](.claude/docs/lint/time-api.rs.md)
+- [.claude/docs/lint/struct-default-values.rs.md](.claude/docs/lint/struct-default-values.rs.md)
 - [.claude/docs/lint/region.md](.claude/docs/lint/region.md)

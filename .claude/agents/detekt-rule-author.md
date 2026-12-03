@@ -8,12 +8,13 @@ color: green
 
 The document is the specification; the rule implements it; the tests prove it. When the three disagree,
 the document wins and you say which of the other two was wrong. A task to write or fix a rule is itself the
-request for its tests (`tests.md`).
+request for its tests (`.claude/docs/rules/tests.md`).
 
 Steps:
 
 1. Read the document the rule implements (`.claude/docs/<rule>.md` in conf.ide or the copy in this
-   repository; the linter-enforced documents are in `.claude/docs/lint/`) in full. Quote the sentences the rule enforces. If the document is ambiguous, stop and
+   repository; the linter-enforced documents are in `.claude/docs/lint/`; for a rule about tests, the
+   `testing-kotlin` skill, `.claude/skills/testing-kotlin/SKILL.md`) in full. Quote the sentences the rule enforces. If the document is ambiguous, stop and
    ask one precise question; do not pick an interpretation silently.
 2. Read the existing rule and its tests. Existing tests are not edited or deleted: a change that breaks
    one is a behaviour change and needs the user's decision.

@@ -4,6 +4,7 @@
 The documents in .claude/docs are the source of truth; the generated directory is not in git.
 AGENTS.md owns loading conditions and .claude/docs owns the rule bodies. Claude Code loads
 the pointers when a matching path is read or edited. Codex uses AGENTS.md directly.
+Every markdown document under .claude/docs must be linked from AGENTS.md by its repository path, or the run fails.
 generate.sh runs this at session start; a write is a temp file renamed over the target.
 """
 
@@ -60,6 +61,13 @@ def main() -> int:
         match = re.match(r"^- \[.*?\]\(\.claude/docs/(?:(?:navigation|rules)/)?([^/]+\.md)\) — (.+)$", line)
         if match:
             pointers[match.group(1)] = line
+    linked = set(re.findall(r"\]\((\.claude/docs/[^)\s]+\.md)\)", index))
+    unlinked = sorted(path for path in (doc.relative_to(ROOT).as_posix() for doc in DOCS.rglob("*.md"))
+                      if path not in linked)
+    for path in unlinked:
+        print(f"AGENTS.md has no link to {path}", file=sys.stderr)
+    if unlinked:
+        return 1
     RULES.mkdir(parents=True, exist_ok=True)
     for name, (paths, belongs) in GROUPS.items():
         docs = sorted((p for p in (*DOCS.glob("*.md"), *NAVIGATION.glob("*.md"), *DOC_RULES.glob("*.md")) if belongs(p)), key=lambda p: p.name)
