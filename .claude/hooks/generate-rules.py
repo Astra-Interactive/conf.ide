@@ -19,7 +19,7 @@ NAVIGATION = DOCS / "navigation"
 RULES = ROOT / ".claude" / "rules"
 HEADER = "# Generated from AGENTS.md by .claude/hooks/generate-rules.py; edit the index and rerun.\n"
 
-CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md", "region.md")
+CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md")
 
 GROUPS = {
     "kotlin": (["**/*.{kt,kts}"], lambda p: p.name.endswith(".kt.md")),
