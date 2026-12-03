@@ -7,7 +7,7 @@ version: 1.0.0
 # String resources
 
 One key, one meaning, every platform. The file format differs per platform; the key does not.
-A composable reads the key through the project's extension (`.claude/docs/compose.kt.md`, Resources);
+A composable reads the key through the project's extension (`.claude/docs/lint/compose.kt.md`, Resources);
 this skill is about the key and the XML, not the call site.
 
 ## The rule

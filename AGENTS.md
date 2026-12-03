@@ -52,7 +52,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/arch-package.kt.md](.claude/docs/arch-package.kt.md) — adding, moving or deleting Kotlin files, packages or modules.
 - [.claude/docs/arch-domain.kt.md](.claude/docs/arch-domain.kt.md) — changing model, use-case or storage responsibilities.
 - [.claude/docs/clean-code.kt.md](.claude/docs/clean-code.kt.md) — every Kotlin edit or review.
-- [.claude/docs/compose.kt.md](.claude/docs/compose.kt.md) — changing Compose code or resources it displays.
 - [.claude/docs/coroutines.kt.md](.claude/docs/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
 - [.claude/docs/decompose.kt.md](.claude/docs/decompose.kt.md) — changing Decompose components or their state holders.
 - [.claude/docs/di-manual.kt.md](.claude/docs/di-manual.kt.md) — changing dependency assembly or ownership.
@@ -64,7 +63,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 - [.claude/docs/arch-package.rs.md](.claude/docs/arch-package.rs.md) — adding, moving or deleting Rust files, packages or crates.
 - [.claude/docs/arch-domain.rs.md](.claude/docs/arch-domain.rs.md) — changing model, use-case or storage responsibilities.
-- [.claude/docs/async.rs.md](.claude/docs/async.rs.md) — changing asynchronous work or task lifetime.
 - [.claude/docs/clean-code.rs.md](.claude/docs/clean-code.rs.md) — every Rust edit or review.
 - [.claude/docs/navigation/dependency-sources.rs.md](.claude/docs/navigation/dependency-sources.rs.md) — inspecting dependency APIs or sources.
 - [.claude/docs/di-manual.rs.md](.claude/docs/di-manual.rs.md) — changing dependency assembly or ownership.
@@ -94,6 +92,7 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/error-handling.kt.md](.claude/docs/lint/error-handling.kt.md)
 - [.claude/docs/lint/no-callbacks.kt.md](.claude/docs/lint/no-callbacks.kt.md)
 - [.claude/docs/lint/time-api.kt.md](.claude/docs/lint/time-api.kt.md)
+- [.claude/docs/lint/compose.kt.md](.claude/docs/lint/compose.kt.md)
 - [.claude/docs/lint/closure-naming.rs.md](.claude/docs/lint/closure-naming.rs.md)
 - [.claude/docs/lint/imports.rs.md](.claude/docs/lint/imports.rs.md)
 - [.claude/docs/lint/function-reference.rs.md](.claude/docs/lint/function-reference.rs.md)
@@ -103,6 +102,7 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/error-handling.rs.md](.claude/docs/lint/error-handling.rs.md)
 - [.claude/docs/lint/no-callbacks.rs.md](.claude/docs/lint/no-callbacks.rs.md)
 - [.claude/docs/lint/time-api.rs.md](.claude/docs/lint/time-api.rs.md)
+- [.claude/docs/lint/async.rs.md](.claude/docs/lint/async.rs.md)
 - [.claude/docs/lint/struct-default-values.rs.md](.claude/docs/lint/struct-default-values.rs.md)
 - [.claude/docs/lint/exceptions.rs.md](.claude/docs/lint/exceptions.rs.md)
 - [.claude/docs/lint/toolchain.rs.md](.claude/docs/lint/toolchain.rs.md)
