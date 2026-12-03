@@ -45,7 +45,7 @@ Rules:
 
 - A compile or load error is fixed where it comes from. Reflection into removed internals, a caught and
   ignored error, a suppressed warning or a feature flag that turns the code off are not fixes
-  (`.claude/docs/no-workarounds.md`).
+  (`.claude/docs/rules/no-workarounds.md`).
 - Only the containers the server check starts and the test server the prompt names; never a production
   server, and never its `plugins/` folder.
 - Configuring a plugin that already runs is `paper-plugin-config`'s job.

@@ -24,11 +24,11 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 ## General
 
 - [.claude/docs/rules/git-commits.md](.claude/docs/rules/git-commits.md) — changing files or publishing work.
-- [.claude/docs/secrets.md](.claude/docs/secrets.md) — all work.
-- [.claude/docs/no-workarounds.md](.claude/docs/no-workarounds.md) — diagnosing or correcting failures.
-- [.claude/docs/apply-patch.md](.claude/docs/apply-patch.md) — editing files.
-- [.claude/docs/owner-interaction.md](.claude/docs/owner-interaction.md) — reading or answering a user request.
-- [.claude/docs/verify-sources.md](.claude/docs/verify-sources.md) — stating facts or following an instruction that evidence contradicts.
+- [.claude/docs/rules/secrets.md](.claude/docs/rules/secrets.md) — all work.
+- [.claude/docs/rules/no-workarounds.md](.claude/docs/rules/no-workarounds.md) — diagnosing or correcting failures.
+- [.claude/docs/rules/apply-patch.md](.claude/docs/rules/apply-patch.md) — editing files.
+- [.claude/docs/rules/owner-interaction.md](.claude/docs/rules/owner-interaction.md) — reading or answering a user request.
+- [.claude/docs/rules/verify-sources.md](.claude/docs/rules/verify-sources.md) — stating facts or following an instruction that evidence contradicts.
 
 ## Agents (always)
 
