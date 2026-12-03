@@ -59,7 +59,6 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/di-manual-constructors.kt.md](.claude/docs/di-manual-constructors.kt.md) — changing dependency constructors.
 - [.claude/docs/navigation/ksrc.kt.md](.claude/docs/navigation/ksrc.kt.md) — inspecting dependency APIs or sources.
 - [.claude/docs/navigation/lsp.kt.md](.claude/docs/navigation/lsp.kt.md) — semantic navigation or diagnostics.
-- [.claude/docs/notes.kt.md](.claude/docs/notes.kt.md) — checking project exceptions for an affected rule.
 
 ## Rust (`.rs`, `Cargo.toml`)
 
