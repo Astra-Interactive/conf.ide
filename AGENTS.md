@@ -57,13 +57,10 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/di-manual.kt.md](.claude/docs/di-manual.kt.md) — changing dependency assembly or ownership.
 - [.claude/docs/di-manual-constructors.kt.md](.claude/docs/di-manual-constructors.kt.md) — changing dependency constructors.
 - [.claude/docs/error-handling.kt.md](.claude/docs/error-handling.kt.md) — changing fallible operations or failure handling.
-- [.claude/docs/function-reference.kt.md](.claude/docs/function-reference.kt.md) — changing function references or lambdas.
 - [.claude/docs/javadoc.kt.md](.claude/docs/javadoc.kt.md) — changing public contracts or documentation.
 - [.claude/docs/kotlin-lsp.kt.md](.claude/docs/kotlin-lsp.kt.md) — semantic navigation or diagnostics.
 - [.claude/docs/ksrc.kt.md](.claude/docs/ksrc.kt.md) — inspecting dependency APIs or sources.
 - [.claude/docs/no-callbacks.kt.md](.claude/docs/no-callbacks.kt.md) — changing callbacks or event delivery.
-- [.claude/docs/no-pair.kt.md](.claude/docs/no-pair.kt.md) — changing returned or stored tuples.
-- [.claude/docs/no-print.kt.md](.claude/docs/no-print.kt.md) — changing diagnostic output or logging.
 - [.claude/docs/notes.kt.md](.claude/docs/notes.kt.md) — checking project exceptions for an affected rule.
 - [.claude/docs/testing.kt.md](.claude/docs/testing.kt.md) — changing tests or fixtures.
 - [.claude/docs/testing-no-useless.kt.md](.claude/docs/testing-no-useless.kt.md) — deciding which requested tests are worth writing.
@@ -80,10 +77,7 @@ condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 - [.claude/docs/di-manual.rs.md](.claude/docs/di-manual.rs.md) — changing dependency assembly or ownership.
 - [.claude/docs/di-manual-constructors.rs.md](.claude/docs/di-manual-constructors.rs.md) — changing dependency constructors.
 - [.claude/docs/error-handling.rs.md](.claude/docs/error-handling.rs.md) — changing fallible operations or failure handling.
-- [.claude/docs/function-reference.rs.md](.claude/docs/function-reference.rs.md) — changing function references or closures.
 - [.claude/docs/no-callbacks.rs.md](.claude/docs/no-callbacks.rs.md) — changing callbacks or event delivery.
-- [.claude/docs/no-print.rs.md](.claude/docs/no-print.rs.md) — changing diagnostic output or logging.
-- [.claude/docs/no-tuples.rs.md](.claude/docs/no-tuples.rs.md) — changing returned or stored tuples.
 - [.claude/docs/notes.rs.md](.claude/docs/notes.rs.md) — checking project exceptions for an affected rule.
 - [.claude/docs/rust-lsp.rs.md](.claude/docs/rust-lsp.rs.md) — semantic navigation or diagnostics.
 - [.claude/docs/rustdoc.rs.md](.claude/docs/rustdoc.rs.md) — changing public contracts or documentation.
@@ -107,5 +101,11 @@ applicable linter cannot cover the changed code. Reuse the runner's evidence for
 - [.claude/docs/lint/serial-name.kt.md](.claude/docs/lint/serial-name.kt.md)
 - [.claude/docs/lint/annotation-placement.kt.md](.claude/docs/lint/annotation-placement.kt.md)
 - [.claude/docs/lint/multiline-call-chain-wrapping.kt.md](.claude/docs/lint/multiline-call-chain-wrapping.kt.md)
+- [.claude/docs/lint/function-reference.kt.md](.claude/docs/lint/function-reference.kt.md)
+- [.claude/docs/lint/no-pair.kt.md](.claude/docs/lint/no-pair.kt.md)
+- [.claude/docs/lint/no-print.kt.md](.claude/docs/lint/no-print.kt.md)
 - [.claude/docs/lint/closure-naming.rs.md](.claude/docs/lint/closure-naming.rs.md)
 - [.claude/docs/lint/imports.rs.md](.claude/docs/lint/imports.rs.md)
+- [.claude/docs/lint/function-reference.rs.md](.claude/docs/lint/function-reference.rs.md)
+- [.claude/docs/lint/no-print.rs.md](.claude/docs/lint/no-print.rs.md)
+- [.claude/docs/lint/no-tuples.rs.md](.claude/docs/lint/no-tuples.rs.md)
