@@ -95,6 +95,8 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/coroutines.kt.md](.claude/docs/lint/coroutines.kt.md)
 - [.claude/docs/lint/time-api.kt.md](.claude/docs/lint/time-api.kt.md)
 - [.claude/docs/lint/compose.kt.md](.claude/docs/lint/compose.kt.md)
+- [.claude/docs/lint/function-naming.kt.md](.claude/docs/lint/function-naming.kt.md)
+- [.claude/docs/lint/expression-layout.kt.md](.claude/docs/lint/expression-layout.kt.md)
 - [.claude/docs/lint/closure-naming.rs.md](.claude/docs/lint/closure-naming.rs.md)
 - [.claude/docs/lint/imports.rs.md](.claude/docs/lint/imports.rs.md)
 - [.claude/docs/lint/function-reference.rs.md](.claude/docs/lint/function-reference.rs.md)

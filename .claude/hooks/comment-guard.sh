@@ -40,7 +40,7 @@ while IFS=$'\t' read -r path count; do
     NAMES="$NAMES, ${path##*/}"
     case "$path" in
         *.rs) case "$RULES" in *docs-rust*) ;; *) RULES="$RULES; clean-code.rs.md, .claude/docs/rules/comments.md, docs-rust skill" ;; esac ;;
-        *)    case "$RULES" in *docs-kotlin*) ;; *) RULES="$RULES; clean-code.kt.md section 8, .claude/docs/rules/comments.md, docs-kotlin skill" ;; esac ;;
+        *)    case "$RULES" in *docs-kotlin*) ;; *) RULES="$RULES; .claude/docs/rules/comments.md, docs-kotlin skill" ;; esac ;;
     esac
 done <<EOF
 $FOUND

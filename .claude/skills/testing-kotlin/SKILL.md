@@ -78,7 +78,7 @@ When writing a test, make sure that:
 * Prefer fakes over mocks for repositories and gateways when behavior matters.
 * Test names use `GIVEN_<state>_WHEN_<action>_THEN_<outcome>`: the three keywords in upper case, everything between them in `snake_case`.
 * These names break detekt's `FunctionNaming` rule on purpose. Suppress it once per test file with `@file:Suppress("FunctionNaming")` at the top of the file; never rename the tests to satisfy the linter and never disable the rule in the detekt config.
-* Production code is not reshaped for a test: no function, parameter or visibility change exists only so a test can reach or replace something (`clean-code.kt.md`, section 1). When a requested test cannot be written without such a change, including a change to a base class, ask the user.
+* Production code is not reshaped for a test: no function, parameter or visibility change exists only so a test can reach or replace something (`di-manual-constructors.kt.md`). When a requested test cannot be written without such a change, including a change to a base class, ask the user.
 * For tests involving coroutines/reactivity, `cashapp/turbine` can be used, if `kotlinx.coroutines.test` is not enough. Otherwise tests can be flaky.
 * A coroutine test runs in `runTest` from `kotlinx.coroutines.test`, never in `runBlocking`: `runTest` skips `delay` and reports coroutines that leak from the test. The test returns it, `fun GIVEN_…(): TestResult { return runTest { … } }`: on JS a test must return what `runTest` returns.
 

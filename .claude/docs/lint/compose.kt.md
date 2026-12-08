@@ -244,6 +244,7 @@ private fun OrderSummaryCenterPreview() { ... }
   `<Feature>ScreenComposable` (`CheckoutScreenComposable`), and its file carries the same name. Three keep
   other names: a function of the preview block (Previews), the theme function (`AppTheme`) and a component's
   `Render()`.
+- A `Modifier` extension is named like Compose's modifiers (`padding`, `background`).
 - `remember` in a name means `remember` in the body. A `@Composable` that builds a list of content on every
   composition is not `rememberX`; it remembers the list, and then the prefix is earned.
 
@@ -272,7 +273,7 @@ private fun OrderSummaryCenterPreview() { ... }
 
 A `when` branch in a composable is one line: the call of one function. A branch that needs a layout
 (`Column` with a `Spacer`) becomes its own `@Composable`, so the `when` reads as a dispatch table. A call
-with three or more arguments, which the argument rule wraps, stays the branch's only statement inside braces
+with three or more arguments, which `expression-layout.kt.md`, Arguments, wraps, stays the branch's only statement inside braces
 `-> { }`; otherwise braces only around several statements that cannot be extracted.
 
 ```kotlin

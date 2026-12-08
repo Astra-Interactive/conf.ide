@@ -37,6 +37,9 @@ class LivePredictor(
 )
 ```
 
+A dependency is injected for the behaviour it provides, never as a test seam: no function-typed constructor
+parameter, wider visibility or `@VisibleForTesting` member exists only so a test can replace or reach something.
+
 When adding a new dependency, update the root wiring instead of adding `= SomeImplementation()` in the class.
 
 A value derived from the class's own lifecycle, such as a scope built on `viewModelScope`

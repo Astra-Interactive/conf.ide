@@ -313,6 +313,8 @@ which holds the classes the platform constructs beside its `di`.
   new line of wiring, a new variant or property of an old type.
 - New files follow this rule next to old packages named otherwise, except that the project's own word for a
   kind wins (Concepts and kinds 5). A new error goes to `model/`, not to an old `exception/`.
+- No backward-compatibility shim unless the task asks for one: no migration of a renamed file or an old table, no
+  deprecated alias, no overload kept for old callers.
 - The final message lists the old files the rule would move, and where.
 
 ### Enforcement
