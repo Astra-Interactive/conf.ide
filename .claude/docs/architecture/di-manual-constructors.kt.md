@@ -40,6 +40,12 @@ class LivePredictor(
 A dependency is injected for the behaviour it provides, never as a test seam: no function-typed constructor
 parameter, wider visibility or `@VisibleForTesting` member exists only so a test can replace or reach something.
 
+`TestSeam` of the architecture detekt rule set reports, outside test sources (`test`, `testFixtures`,
+`<name>Test` source sets), every function-typed constructor parameter, whatever it exists for (a `suspend` one, a
+nullable one and one with a receiver included), and every `@VisibleForTesting`. It skips a `@Composable` slot and
+an `on…` parameter, which `no-callbacks.kt.md` governs. It misses a function type behind a `typealias` and a
+member made `internal` or `public` without the annotation; those are the reviewer's.
+
 When adding a new dependency, update the root wiring instead of adding `= SomeImplementation()` in the class.
 
 A value derived from the class's own lifecycle, such as a scope built on `viewModelScope`

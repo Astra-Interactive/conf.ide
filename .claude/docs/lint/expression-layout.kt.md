@@ -1,9 +1,9 @@
 ## Kotlin: Expression layout
 
-How a declaration, a guard, a condition and a call are laid out across lines. Each section ends with the rule of
-the architecture detekt rule set that enforces it and what that rule reports; what it does not report is the
-reviewer's call. The points no rule checks (a declaration that fits is one line, shortening before wrapping, the
-order for splitting a long condition, one or two arguments on one line) are `clean-code.kt.md`, Layout.
+How a declaration, a guard, a condition and a call are laid out across lines, and how a call chain reads. Each
+section ends with the rule of the architecture detekt rule set that enforces it and what that rule reports; what
+it does not report is the reviewer's call. The points no rule checks (shortening before wrapping, the order for
+splitting a long condition) are `clean-code.kt.md`, Layout.
 
 ### Expression bodies
 
@@ -50,6 +50,17 @@ whose initializer starts on a later line than its `=`, a comment that ends the l
 only where the initializer starts: one that starts on the line of `=` and then spans several lines passes,
 whether or not it would fit on one line. A delegate (`by lazy {`), an accessor body (`get() = …`) and a
 parameter's default value are not initializers.
+
+A property whose declaration fits the project's detekt `MaxLineLength` (120 when none is set) is one line, with
+its initializer. A call with three or more arguments still wraps (Arguments).
+
+`PropertyDeclarationOnOneLine` reports a property whose initializer starts on the line of its `=` and then wraps (a
+chain split one call per line, wrapped arguments, a lambda with one statement) although the declaration written
+on one line fits `MaxLineLength`, measured with its indentation and what follows on the last line. It does not
+report an initializer that holds a comment, a multi-line string, a `when`, a `try`, an object literal, a braced
+block other than a one-statement lambda (an `if` with braces included), or a call with three or more arguments,
+trailing lambdas counted; nor a declaration whose head before the initializer spans lines, a delegate or a
+destructuring declaration.
 
 ### Guards
 
@@ -136,6 +147,14 @@ or more arguments, trailing lambdas counted, where an argument inside the parent
 line (a comment before it is skipped). Annotation arguments and the place of the closing parenthesis are not
 checked.
 
+A call with one or two arguments keeps them on one line when the call fits `MaxLineLength`.
+
+`CallFitsOnOneLine` reports a call, a constructor call or a supertype constructor call with one or two arguments,
+a trailing lambda counted, whose parenthesized argument list holds a line break although the line, with the list
+written as `(a, b)`, fits `MaxLineLength`: the line is measured whole, with its indentation, what precedes the
+parenthesis and what follows the closing one. It does not report a call where an argument spans lines or a
+comment sits in the argument list, nor annotation arguments.
+
 ### Calls on values
 
 A call on a property or a parameter is written with `.invoke()`, so the reader sees a value being called, not a
@@ -176,3 +195,25 @@ lineHeight.isEm -> fontSize.value.times(lineHeight.value).sp
 (`(a * b).sp`), nested parentheses counted, and a chain of two or more `plus`, `minus`, `times`, `div` and `rem`
 calls. String concatenation is left alone; telling it apart takes the expression's type, so the rule needs type
 resolution (`RequiresAnalysisApi`).
+
+### Safe casts
+
+Where mikro-core (`ru.astrainteractive.klibs.mikro.core`) is on the unit's classpath, or in the project's version
+catalog (added as `error-handling.kt.md`, Coroutines, says), a safe cast is `value.tryCast<T>()`
+(`ru.astrainteractive.klibs.mikro.core.util.tryCast`), never `value as? T`: the chain reads left to right without
+parentheses. Its receiver is a non-null `Any`, so a nullable value takes `?.tryCast<T>()`. `tryCast` is `inline`
+with a `reified` type, so a cast to a type built from a type parameter that is not `reified` keeps `as?`. A
+project without mikro keeps `as?`.
+
+```kotlin
+// Bad
+val items = (state as? CheckoutState.Content)?.items
+
+// Good
+val items = state.tryCast<CheckoutState.Content>()?.items
+```
+
+`TryCastOverSafeCast` reports an `as?`, and speaks only when mikro-core is in the project's version catalog: the
+Gradle plugin then sets its `mikroCore` option and switches detekt's own `SafeCast`, which asks for `as?`, off. A unit
+that has mikro-core on its classpath while the catalog has none is the reviewer's. It does not report a cast to
+a type that names a type parameter that is not `reified`.

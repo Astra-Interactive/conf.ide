@@ -180,3 +180,11 @@ exception to the descriptive names of `no-it.kt.md`. A name keeps its role inste
 - a second throwable in the same scope (`cause` in a cause chain, `ioException` beside `t`);
 - a parameter of an `override`, which keeps its supertype's name (`no-it.kt.md`);
 - a field or a lambda parameter of a domain type that is not a `Throwable` (`failure: PaymentFailure`).
+
+`ThrowableName` of the architecture detekt rule set reports a `catch` parameter, a lambda parameter and a function
+parameter whose type is `Throwable` or a subtype, nullable included, and whose name is neither `t` nor `_`. It
+skips a parameter of an `override` function, and one inside a `catch`, a function or a lambda that already has a
+parameter named `t`; a second throwable declared another way is the reviewer's. It needs type resolution, so it
+reports only in `architectureLint`, and a lambda parameter whose type does not resolve is not reported. A
+constructor parameter, a property and a local `val`, the test local holding an exception included, are not
+checked.

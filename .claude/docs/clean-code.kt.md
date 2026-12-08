@@ -2,8 +2,8 @@
 
 Follow the principles of **Clean Code** by Robert C. Martin, and use a design pattern where it makes the solution
 simpler. A checker checks what a rule states as a fixed name, number or shape; everything else in these rules is
-the reviewer's call. The checked naming rules are `function-naming.kt.md`, the checked layout rules
-`expression-layout.kt.md`.
+the reviewer's call. The checked naming rules are `function-naming.kt.md`, the checked layout rules and the safe
+cast `expression-layout.kt.md`, the checked local result and inlining `function-body.kt.md`.
 
 ### Names
 
@@ -41,31 +41,12 @@ the reviewer's call. The checked naming rules are `function-naming.kt.md`, the c
 * Early returns and guard clauses come before nesting.
 * Logic is not duplicated. A short call chain repeated at each use is not duplication: it is written out at each
   use, never shared through a private generic helper.
-* A private function called from one place is written inline at its call site; reading the steps in place is
-  easier than following a name. It stays a function only where a rule extracts it: a body over the `LongMethod`
-  or `NestedBlockDepth` limit above, a `when` branch that is its own `@Composable` (`compose.kt.md`,
-  Branches), a screen-level composable (the `compose-hoisting` skill), a pure transition in `util`
-  (`arch-domain.md`, Rules live in `util`).
 * A path that needs a running platform is checked on that platform. A dependency that exists only as a test seam
   is ruled out by `di-manual-constructors.kt.md`.
 * No class or function wraps a setup step or a call the project or its libraries already provide: a folder is a
   path passed inline (`dataFolder.resolve("cache")`), a library's own factory is called directly. A convenience
   abstraction that one call site uses is not written; that call site passes the value. An Adapter or a Decorator
   is not a wrapper in this sense: it changes an interface or adds behaviour.
-* A local result is one expression (`map`, `fold`, `sumOf`, `buildList`, `joinToString`), never a `var` that a
-  loop or a chain of `if`s reassigns.
-
-  ```kotlin
-  // Bad
-  var total = Money.ZERO
-  for (line in cart.lines) {
-      total += line.price
-  }
-
-  // Good
-  val total = cart.lines.fold(Money.ZERO) { sum, line -> sum + line.price }
-  ```
-
 * A function asks in its signature for the exact type it needs. It never accepts a broader type and then checks
   or casts it inside (`as?`, `tryCast`, `is`) to pick a behaviour or fall back to a default.
 
@@ -88,20 +69,6 @@ the reviewer's call. The checked naming rules are `function-naming.kt.md`, the c
 * Before writing a helper, look for one that exists in the project or in a library the project already depends
   on, and use it: an extension the project has over `stringResource(…)`, mikro's
   `Result.propagateCancellationException()`. A helper that duplicates one that exists is dead weight.
-* Where mikro-core (`ru.astrainteractive.klibs.mikro.core`) is on the unit's classpath, or in the project's version
-  catalog (added as `error-handling.kt.md`, Coroutines, says), a safe cast is `value.tryCast<T>()`
-  (`ru.astrainteractive.klibs.mikro.core.util.tryCast`), never `value as? T`: the chain reads left to right without
-  parentheses. Its receiver is a non-null `Any`, so a nullable value takes `?.tryCast<T>()`. A project without
-  mikro keeps `as?`.
-
-  ```kotlin
-  // Bad
-  val items = (state as? CheckoutState.Content)?.items
-
-  // Good
-  val items = state.tryCast<CheckoutState.Content>()?.items
-  ```
-
 * Functions are deterministic when practical, and pure logic is kept separate from I/O.
 * New code has no dead code or unused variables; in an old file they are removed only in a refactoring the user
   asked for, never by a task that plugs new code in.
@@ -110,11 +77,9 @@ the reviewer's call. The checked naming rules are `function-naming.kt.md`, the c
 
 The shapes a checker enforces are `expression-layout.kt.md`. These points around them are the reviewer's:
 
-* A declaration that fits the project's detekt `MaxLineLength` (120 when none is set) is one line: an
-  expression-body function with its signature and body, a property with its initializer. A call with three or more
-  arguments still wraps (`expression-layout.kt.md`, Arguments).
-* A declaration that does not fit is shortened before it is wrapped: a call that changes nothing goes (`asStateFlow()`
-  on a `StateFlow`), and so does a name that repeats the class. A long receiver is named as its own `val`.
+* A declaration that does not fit the project's detekt `MaxLineLength` (120 when none is set) is shortened before
+  it is wrapped: a call that changes nothing goes (`asStateFlow()` on a `StateFlow`), and so does a name that
+  repeats the class. A long receiver is named as its own `val`.
 * A condition that does not fit on one line is split, in this order (example: `expression-layout.kt.md`, Boolean
   operators):
   1. a guard clause (`if (current !is CheckoutState.Content) return current`) for a clause that a later one
@@ -124,7 +89,6 @@ The shapes a checker enforces are `expression-layout.kt.md`. These points around
   3. only when the named values still do not fit on one line, a chain joined with `.and(…)` and `.or(…)`, one
      step per line. The chain evaluates both sides, so it holds only values that are already named or single
      calls.
-* A call with one or two arguments keeps them on one line when they fit `MaxLineLength`.
 
 ### SOLID
 
