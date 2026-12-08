@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.rs"
+---
 ## Rust: Clean code
 
 The judgment of a Rust edit that no checker makes; the shared rules are `clean-code.md`.

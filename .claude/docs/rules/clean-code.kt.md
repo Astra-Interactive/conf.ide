@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.{kt,kts}"
+---
 ## Kotlin: Clean code
 
 The judgment of a Kotlin edit that no checker makes; the shared rules are `clean-code.md`.

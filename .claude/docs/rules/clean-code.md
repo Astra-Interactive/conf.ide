@@ -1,3 +1,8 @@
+---
+paths:
+  - "**/*.{kt,kts}"
+  - "**/*.rs"
+---
 ## Clean code
 
 Every source edit follows the principles of **Clean Code** by Robert C. Martin. These are the points shared by all
