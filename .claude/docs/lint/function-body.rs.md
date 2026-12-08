@@ -6,8 +6,9 @@ reports; what it does not report is the reviewer's call.
 
 ### Size
 
-"Small" and "deeply nested" are the project's clippy thresholds, which its `clippy.toml` sets:
-`too-many-lines-threshold = 60` and `excessive-nesting-threshold = 5`, unless the project chose other values;
+A function is small and keeps its logic shallowly nested. The limits are the project's clippy thresholds, which its
+`clippy.toml` sets: `too-many-lines-threshold = 60` (`too_many_lines`) and `excessive-nesting-threshold = 5`
+(`excessive_nesting`), unless the project chose other values;
 `[workspace.lints.clippy]` switches `too_many_lines` on. Both are written out because clippy's own defaults differ:
 100 lines with `too_many_lines` off, and no nesting check. Clippy counts the body's lines of code, and it counts an
 `impl` block and the function body as levels, so 5 leaves three nested blocks inside a method.

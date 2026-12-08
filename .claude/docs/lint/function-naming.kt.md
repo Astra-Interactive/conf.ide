@@ -1,7 +1,7 @@
 ## Kotlin: Function naming
 
 A function is named with a verb that says what happens; the usual verbs are the table of `clean-code.kt.md`,
-Names. Two rules of the architecture detekt rule set enforce the parts with a fixed shape. Whether a verb says
+Names. Three rules of the architecture detekt rule set enforce the parts with a fixed shape. Whether a verb says
 what happens as plainly as the table's, and whether a name is a bare noun (`titleStyle()`), stay the reviewer's
 call.
 
@@ -45,6 +45,29 @@ fun findUser(id: UserId): User?
 
 `FunctionVerb` reports every named function, a local one included, whose first word is banned, unless Names that keep
 their own 1–5 applies.
+
+### Verb return types
+
+A verb of the table that fixes the return type keeps it: `create…` and `parse…` return `Result`, `find…` returns a
+nullable type, `is…`, `has…`, `can…` and `should…` return `Boolean`, `format…` returns text. A function that
+returns something else takes another verb.
+
+```kotlin
+// Bad
+fun findPlan(id: PlanId): Plan
+fun parseOrder(raw: String): Order
+
+// Good
+fun findPlan(id: PlanId): Plan?
+fun parseOrder(raw: String): Result<Order>
+```
+
+`VerbReturnType` reports a function whose first word is one of these verbs and whose return type, declared or
+inferred from an expression body, does not match: a `find…` may also return a collection, a sequence, a map or an
+array, text is a `String` or another `CharSequence`, and a nullable `Result`, `Boolean` or text is a mismatch. It
+does not report a return type it cannot resolve (an unresolved type, a type parameter, a platform type), an
+`override`, a `@Composable` or `@Test` function, a test source, nor a `create…` function of a companion object,
+which `CompanionFactoryFunction` reports.
 
 ### A stored value is a `val`
 

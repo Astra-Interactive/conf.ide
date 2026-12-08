@@ -8,9 +8,9 @@ Neither document grants tool permissions or overrides the execution environment 
 An absent project file is not a blocker and is not a request to create one.
 
 On first use, read the General documents that govern your actions and the Agents document for delegation.
-Before a source edit or review, load its language's clean-code rules, then the entries whose conditions
-match the changed mechanisms. A review of source changes also loads the Linter-enforced documents of that
-language. Follow a loaded rule's references when they govern a decision you are making. An unchanged
+Before a source edit or review, load the shared and its language's clean-code rules, then the entries whose
+conditions match the changed mechanisms. A review of source changes also loads the Linter-enforced documents of
+that language. Follow a loaded rule's references when they govern a decision you are making. An unchanged
 adjacent mechanism alone does not require its documents.
 
 The coordinator passes the goal, acceptance conditions, paths, revision and applicable rule references.
@@ -41,6 +41,7 @@ Keep each new document in its section with a condition for loading it and its gr
 
 ## Code
 
+- [.claude/docs/clean-code.md](.claude/docs/clean-code.md) — every source edit or review.
 - [.claude/docs/arch-package.md](.claude/docs/arch-package.md) — adding, moving or deleting source files, packages or units.
 - [.claude/docs/arch-domain.md](.claude/docs/arch-domain.md) — changing responsibilities, models, use cases or storage.
 - [.claude/docs/arch-context.md](.claude/docs/arch-context.md) — changing dependencies, APIs or cross-unit data flow.

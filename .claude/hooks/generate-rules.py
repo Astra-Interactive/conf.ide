@@ -28,7 +28,8 @@ GENERATOR = ".claude/hooks/generate-rules.py"
 HEADER = f"# Generated from AGENTS.md by {GENERATOR}; edit the index and rerun.\n"
 FRONTMATTER = re.compile(r'\A---\npaths:\n((?:  - "[^"\n]+"\n)+)---\n')
 
-CODE_DOCS = ("arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md", "tests.md", "comments.md")
+CODE_DOCS = ("clean-code.md", "arch-package.md", "arch-domain.md", "arch-context.md", "codebase-memory.md", "tests.md",
+             "comments.md")
 
 GROUPS = {
     "kotlin": (["**/*.{kt,kts}"], lambda p: p.name.endswith(".kt.md")),

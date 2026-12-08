@@ -150,8 +150,7 @@ Failure follows the error-handling rule: `Result<T>`, a sealed result when the c
   anti-corruption boundary of `arch-context.md`.
 - Before writing a bridge, use the adapter that exists: the library's own (`Task.await()`,
   `CompletableFuture.await()`, Firebase `snapshots()`, RevenueCat `awaitCustomerInfo()`) or the project's
-  (AstraLibs `flowEvent<T>()` for platform events). The "find the helper that exists" bullet of
-  `clean-code.kt.md`.
+  (AstraLibs `flowEvent<T>()` for platform events), as `clean-code.kt.md`, Functions, says of a helper.
 - **One result:** `suspendCancellableCoroutine`. The callback removes itself before it resumes, so a second
   call cannot resume twice; `invokeOnCancellation` removes it when the caller is cancelled; the continuation
   resumes with the `Result` the contract returns, the library's error translated right there. The bridge never

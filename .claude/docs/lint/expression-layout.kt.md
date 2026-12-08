@@ -2,8 +2,7 @@
 
 How a declaration, a guard, a condition and a call are laid out across lines, and how a call chain reads. Each
 section ends with the rule of the architecture detekt rule set that enforces it and what that rule reports; what
-it does not report is the reviewer's call. The points no rule checks (shortening before wrapping, the order for
-splitting a long condition) are `clean-code.kt.md`, Layout.
+it does not report is the reviewer's call.
 
 ### Expression bodies
 
@@ -71,6 +70,32 @@ project's detekt `MaxLineLength` (120 when none is set): `if (!isVisible) return
 `if (condition) return …` has no line break and fits `style.MaxLineLength.maxLineLength` from the column of the
 `if`. A condition or a returned value that spans lines is not reported.
 
+### Guards in functions
+
+Early returns and guard clauses come before nesting. A function whose block body is one `if` without `else` around
+two or more statements is a guard: the condition is inverted, `if (!condition) return`, and the body follows it.
+An `if` around one statement stays as it is: the guard would only add lines.
+
+```kotlin
+// Bad
+fun restoreSession(session: Session) {
+    if (session.isActive) {
+        cache.warm(session.userId)
+        analytics.trackRestore()
+    }
+}
+
+// Good
+fun restoreSession(session: Session) {
+    if (!session.isActive) return
+    cache.warm(session.userId)
+    analytics.trackRestore()
+}
+```
+
+`FunctionSingleIfGuard` reports a function, a local, an anonymous or an overriding one included, whose block body
+holds only an `if` without `else` whose braces hold two or more statements. An expression body is not a block.
+
 ### Guards in lambdas
 
 A lambda whose whole body is one `if` without `else` around two or more statements is a guard with a labelled
@@ -95,7 +120,7 @@ LaunchedEffect(isVisible) {
 ```
 
 `LambdaSingleIfGuard` reports a lambda whose only statement is an `if` without `else` whose braces hold two or
-more statements.
+more statements. A function body is `FunctionSingleIfGuard`'s.
 
 ### Boolean operators
 

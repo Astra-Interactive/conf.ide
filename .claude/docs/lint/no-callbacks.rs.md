@@ -136,7 +136,7 @@ outcome, `Option` when absence is the only failure.
   and the entry points never see the library's callback or listener type. This is the anti-corruption boundary of
   `arch-context.md`.
 - Before writing a bridge, use the adapter that exists: the library's own `async` API or stream, or the project's
-  (the "find the helper that exists" bullet of `clean-code.rs.md`).
+  (the helper bullet of `clean-code.rs.md`, Functions).
 - **One result:** a `oneshot` channel. The callback sends on the `oneshot::Sender`, and `send` consumes the
   sender, so a second call cannot complete the request twice (a callback typed `Fn` keeps the sender in a
   `parking_lot::Mutex<Option<…>>` and `take()`s it). A registration guard bound to a named variable

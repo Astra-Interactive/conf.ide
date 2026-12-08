@@ -2,8 +2,7 @@
 
 How a declaration, a guard, a condition and a call are laid out across lines, and how a call chain reads. Each
 section ends with the `klibs-rules` rule that enforces it and what that rule reports; what it does not report is the
-reviewer's call. The points no rule checks (how a declaration is shortened, the order for splitting a long
-condition) are `clean-code.rs.md`, Layout.
+reviewer's call.
 
 Line breaks belong to `cargo fmt`: where a body, an initializer, an argument list or a long expression breaks is
 what rustfmt prints by the Rust Style Guide, and that output stays (`cargo fmt --check`). The rules below change
@@ -55,6 +54,35 @@ whose text from `type` to `;` spans several lines, also inside an item-bodied ma
 is reported only when its type or its header (generic parameters and bounds) spans several lines. Generated files
 are skipped.
 
+### Guards in functions
+
+Early returns and guards come before nesting: `?`, `let … else { return …; }` and `if … { return …; }`. A function
+whose body is one `if` without `else` around two or more statements is a guard with an early `return`. An `if`
+around one statement stays as it is: the guard would only add lines.
+
+```rust
+// Bad
+fn restore_session(session: &Session, cache: &SessionCache) {
+    if session.is_active {
+        cache.warm(session.user_id);
+        cache.mark_restored(session.user_id);
+    }
+}
+
+// Good
+fn restore_session(session: &Session, cache: &SessionCache) {
+    if !session.is_active {
+        return;
+    }
+    cache.warm(session.user_id);
+    cache.mark_restored(session.user_id);
+}
+```
+
+`FunctionSingleIfGuard` reports the body of a free function, an inherent or trait-impl method, a trait default
+method or an `async fn` that is one `if` without `else` (an `if let` included) whose block holds two or more
+statements. A closure or an `async` block is `ClosureSingleIfGuard`'s.
+
 ### Guards in closures
 
 A closure or `async` block whose whole body is one `if` without `else` around two or more statements is a guard
@@ -81,7 +109,7 @@ self.task_scope.spawn(async move {
 ```
 
 `ClosureSingleIfGuard` reports a closure or `async` block whose body is one `if` without `else` (an `if let`
-included) whose block holds two or more statements. A function body is not checked.
+included) whose block holds two or more statements. A function body is `FunctionSingleIfGuard`'s.
 
 ### Conditions
 

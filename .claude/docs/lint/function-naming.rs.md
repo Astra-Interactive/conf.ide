@@ -1,8 +1,9 @@
 ## Rust: Function naming
 
 A function is named with a verb that says what happens; the usual verbs are the table of `clean-code.rs.md`,
-Names. The `klibs-rules` rule `FunctionVerb` enforces the banned first words. Whether a verb says what happens as
-plainly as the table's, and whether a name is a bare noun (`title_style()`), stay the reviewer's call.
+Names. The `klibs-rules` rules `FunctionVerb` and `VerbReturnType` enforce the banned first words and the verb
+return types. Whether a verb says what happens as plainly as the table's, and whether a name is a bare noun
+(`title_style()`), stay the reviewer's call.
 
 ### Names that keep their own
 
@@ -32,3 +33,31 @@ The first word is the name up to its first `_`; the same letters later in the na
 `FunctionVerb` reports every function, a nested one and a method declared in a trait body included, whose first
 word is banned, unless Names that keep their own 1–4 applies. A bare `get` or `get_mut` without a receiver, or
 with no parameter besides it, is reported.
+
+### Verb return types
+
+A verb of the table that fixes the return type keeps it: `create_` and `parse_` return `Result`, `find_` returns
+`Option` or `Result<Option<_>, _>`, `is_`, `has_`, `can_` and `should_` return `bool`; a `Result<bool, _>` is not a
+`bool`. A function that returns something else takes another verb.
+
+```rust
+// Bad
+trait PlanRepository {
+    fn find_plan(&self, id: PlanId) -> Plan;
+    fn is_active(&self, id: PlanId) -> Result<bool, PlanError>;
+}
+
+// Good
+trait PlanRepository {
+    fn find_plan(&self, id: PlanId) -> Option<Plan>;
+    fn load_activity(&self, id: PlanId) -> Result<bool, PlanError>;
+}
+```
+
+`VerbReturnType` reports a free function, an inherent method or a trait method declaration whose first word is one
+of these and whose return type does not match, also behind `impl Future<Output = …>`,
+`Pin<Box<dyn Future<Output = …>>>` and `BoxFuture<…>`. `Result` and `Option` are resolved through `use` and local
+aliases, so another crate's alias counts when it is named `Result`. It does not report a method of an
+`impl Trait for` block, a test (`#[test]`, `#[tokio::test]`), an item under `cfg(test)`, the `test` and `fixture`
+trees, a nested `fn`, an associated function of a model type and a free `create_*` that `AssociatedFactoryFunction`
+reports, nor a `parse_<type>` that `ValueObjectShape` reports. `format_` is not checked.
