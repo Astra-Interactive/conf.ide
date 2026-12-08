@@ -55,8 +55,8 @@ Keep each new document in its section with a condition for loading it and its gr
 - [.claude/docs/clean-code.kt.md](.claude/docs/clean-code.kt.md) — every Kotlin edit or review.
 - [.claude/docs/coroutines.kt.md](.claude/docs/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
 - [.claude/docs/decompose.kt.md](.claude/docs/decompose.kt.md) — changing Decompose components or their state holders.
-- [.claude/docs/di-manual.kt.md](.claude/docs/di-manual.kt.md) — changing dependency assembly or ownership.
-- [.claude/docs/di-manual-constructors.kt.md](.claude/docs/di-manual-constructors.kt.md) — changing dependency constructors.
+- [.claude/docs/architecture/di-manual.kt.md](.claude/docs/architecture/di-manual.kt.md) — changing dependency assembly or ownership.
+- [.claude/docs/architecture/di-manual-constructors.kt.md](.claude/docs/architecture/di-manual-constructors.kt.md) — changing dependency constructors.
 - [.claude/docs/navigation/ksrc.kt.md](.claude/docs/navigation/ksrc.kt.md) — inspecting dependency APIs or sources.
 - [.claude/docs/navigation/lsp.kt.md](.claude/docs/navigation/lsp.kt.md) — semantic navigation or diagnostics.
 
@@ -66,8 +66,8 @@ Keep each new document in its section with a condition for loading it and its gr
 - [.claude/docs/arch-domain.rs.md](.claude/docs/arch-domain.rs.md) — changing model, use-case or storage responsibilities.
 - [.claude/docs/clean-code.rs.md](.claude/docs/clean-code.rs.md) — every Rust edit or review.
 - [.claude/docs/navigation/dependency-sources.rs.md](.claude/docs/navigation/dependency-sources.rs.md) — inspecting dependency APIs or sources.
-- [.claude/docs/di-manual.rs.md](.claude/docs/di-manual.rs.md) — changing dependency assembly or ownership.
-- [.claude/docs/di-manual-constructors.rs.md](.claude/docs/di-manual-constructors.rs.md) — changing dependency constructors.
+- [.claude/docs/architecture/di-manual.rs.md](.claude/docs/architecture/di-manual.rs.md) — changing dependency assembly or ownership.
+- [.claude/docs/architecture/di-manual-constructors.rs.md](.claude/docs/architecture/di-manual-constructors.rs.md) — changing dependency constructors.
 - [.claude/docs/navigation/lsp.rs.md](.claude/docs/navigation/lsp.rs.md) — semantic navigation or diagnostics.
 
 ## XML (`.xml`)

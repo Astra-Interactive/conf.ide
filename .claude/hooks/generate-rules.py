@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 DOCS = ROOT / ".claude" / "docs"
 NAVIGATION = DOCS / "navigation"
 DOC_RULES = DOCS / "rules"
+ARCHITECTURE = DOCS / "architecture"
 RULES = ROOT / ".claude" / "rules"
 GENERATOR = ".claude/hooks/generate-rules.py"
 HEADER = f"# Generated from AGENTS.md by {GENERATOR}; edit the index and rerun.\n"
@@ -96,7 +97,7 @@ def main() -> int:
     index = (ROOT / "AGENTS.md").read_text()
     pointers = {}
     for line in index.splitlines():
-        match = re.match(r"^- \[.*?\]\(\.claude/docs/(?:(?:navigation|rules)/)?([^/]+\.md)\) — (.+)$", line)
+        match = re.match(r"^- \[.*?\]\(\.claude/docs/(?:(?:navigation|rules|architecture)/)?([^/]+\.md)\) — (.+)$", line)
         if match:
             pointers[match.group(1)] = line
     linked = set(re.findall(r"\]\((\.claude/docs/[^)\s]+\.md)\)", index))
@@ -128,7 +129,7 @@ def main() -> int:
         if write_atomic(target, own_rule(doc, paths)):
             print(f"wrote {target.relative_to(ROOT)}")
     for name, (paths, belongs) in GROUPS.items():
-        docs = sorted((p for p in (*DOCS.glob("*.md"), *NAVIGATION.glob("*.md"), *DOC_RULES.glob("*.md")) if belongs(p)), key=lambda p: p.name)
+        docs = sorted((p for p in (*DOCS.glob("*.md"), *NAVIGATION.glob("*.md"), *DOC_RULES.glob("*.md"), *ARCHITECTURE.glob("*.md")) if belongs(p)), key=lambda p: p.name)
         if not docs:
             print(f"no documents for group {name}", file=sys.stderr)
             return 1
