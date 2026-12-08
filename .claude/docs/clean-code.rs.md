@@ -52,6 +52,10 @@ these rules is the reviewer's call.
   body's lines of code, and it counts an `impl` block and the function body as levels, so 5 leaves three nested
   blocks inside a method.
 * Prefer early returns and guard clauses: `?`, `let … else { return …; }` and `if … { return …; }`.
+* A private free function called from one place is written inline at its call site; reading the steps in place is
+  easier than following a name. It stays a function where inlining would pass the `too_many_lines` or
+  `excessive_nesting` limit above, or where a document extracts it. A private method called once stays a method
+  (the Good examples of `code-ordering.rs.md` and `error-handling.rs.md`).
 * Avoid duplicated code.
 * Before writing a helper, look for one that exists in the project, in `std` or in a crate the project already
   depends on, and use it: `Option::is_some_and`, `Result::inspect_err`, `Iterator::partition`. A helper that
@@ -114,6 +118,20 @@ Do not mix unrelated responsibilities in one type or function.
 ### 7. Prefer clarity over cleverness
 
 * Do not write overly complex one-liners.
+* A local result is one expression (`sum`, `fold`, `collect`, an `if` or `match` value), never a `let mut` that a
+  loop or a chain of `if`s reassigns.
+
+  ```rust
+  // Bad
+  let mut total = Money::ZERO;
+  for line in &cart.lines {
+      total += line.price;
+  }
+
+  // Good
+  let total = cart.lines.iter().fold(Money::ZERO, |sum, line| sum + line.price);
+  ```
+
 * Line breaks belong to `cargo fmt`: where a body, an initializer, an argument list or a long expression breaks
   is what rustfmt prints by the Rust Style Guide, and that output stays. The rules below change the code, never
   rustfmt's layout of it.
