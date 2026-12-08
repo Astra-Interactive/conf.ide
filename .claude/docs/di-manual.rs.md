@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/di/**/*.rs"
+  - "**/*_module.rs"
+  - "**/src/main.rs"
+---
 ## Dependency Injection
 
 Manual constructor injection: no DI framework crate and no service locator.

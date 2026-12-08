@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/di/**/*.kt"
+  - "**/*Module.kt"
+  - "**/RootModule*.kt"
+---
 ## Dependency Injection
 
 Use the project's existing dependency-injection mechanism for new dependencies and new feature modules.

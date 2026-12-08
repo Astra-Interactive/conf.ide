@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.kt"
+---
 ## Constructors Dependency Injection Rule
 
 Never instantiate concrete dependencies inside class constructors, constructor default parameters, fields, or methods.

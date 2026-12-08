@@ -17,9 +17,10 @@ The coordinator passes the goal, acceptance conditions, paths, revision and appl
 Each agent reads those sources once. On resume, load changed instructions and newly affected mechanisms.
 Use the existing source and evidence when their revision and scope still match.
 
-Claude Code receives path-conditioned pointers generated from this index. Codex reads the applicable entries
-here directly. Both load the same rule sources on demand. Keep each new document in its section with a
-condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
+Claude Code receives path-conditioned pointers generated from this index. A document that opens with a
+`paths:` frontmatter keeps its pointer and also gets a generated rule of its own, which loads it whole on
+those paths. Codex reads the applicable entries here directly. Both load the same rule sources on demand.
+Keep each new document in its section with a condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 ## General
 

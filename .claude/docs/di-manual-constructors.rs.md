@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*.rs"
+---
 ## Constructors Dependency Injection Rule
 
 Never instantiate concrete dependencies inside a type's `new`, its other constructors (`with_…`, `from_…`), a
