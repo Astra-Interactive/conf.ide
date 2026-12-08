@@ -79,14 +79,14 @@ git worktree add --no-track -b feat/<name> .claude/worktrees/<name> origin/<defa
 ```
 
 When the main checkout, the first path `git worktree list` prints, is linked to the shared rules (its `AGENTS.md`
-links to an absolute path in a checkout that holds `link-consumer.sh`), give the worktree the same links while the
+links to an absolute path in a checkout that holds `scripts/link-consumer.sh`), give the worktree the same links while the
 session can still write outside it:
 
 ```bash
 main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 conf=$(dirname "$(readlink "$main/AGENTS.md")")
 case "$conf" in
-    /*) if [ -f "$conf/link-consumer.sh" ]; then bash "$conf/link-consumer.sh" .claude/worktrees/<name>; fi ;;
+    /*) if [ -f "$conf/scripts/link-consumer.sh" ]; then bash "$conf/scripts/link-consumer.sh" .claude/worktrees/<name>; fi ;;
 esac
 ```
 

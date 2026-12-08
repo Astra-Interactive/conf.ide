@@ -137,7 +137,7 @@ same agent while unchanged. Keep reports proportional to the assignment. A hando
 paths and covered state, behaviour delivered, evidence and remaining blockers. Use a requirement table
 for several independent requirements. Keep full command logs at their report paths.
 
-`.codex/agents/*.toml` is generated from `.claude/agents/*.md` by `.codex/generate-agents.py` and is
+`.codex/agents/*.toml` is generated from `.claude/agents/*.md` by `scripts/generate-agents.py` and is
 ignored by Git. The `generate.sh` session hook refreshes it. Codex guards are instructions in generated
 `developer_instructions`, and bind agents even where hooks are unavailable. New or changed hooks need
 the harness's normal trust activation. Editing an instruction source alone does not establish activation.

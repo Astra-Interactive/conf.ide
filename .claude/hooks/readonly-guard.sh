@@ -9,7 +9,7 @@
 # <project root>/gradlew when the call's working directory is in that root's working tree; gradle and cargo allow
 # "cd <project root> && ./gradlew|cargo ..." with the root written out. A project root is the git top level of
 # any working tree: this repository, a worktree or another repository. The allowlist is repeated as text in
-# .codex/generate-agents.py; change both together.
+# scripts/generate-agents.py; change both together.
 
 MODE="${1:-research}"
 INPUT=$(cat)

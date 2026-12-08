@@ -1,6 +1,6 @@
 #!/bin/bash
 # Links every consumer repository under the given directories to this conf.ide checkout:
-#   link-consumer.sh <directory> [<directory> ...]
+#   scripts/link-consumer.sh <directory> [<directory> ...]
 #
 # A directory with .git is a repository; the search does not go inside a repository, nor into a
 # symlinked directory, node_modules, build, target or vendor. A main checkout (.git is a directory)
@@ -20,7 +20,7 @@
 
 set -u
 
-CONF=$(cd "$(dirname "$0")" && pwd)
+CONF=$(cd "$(dirname "$0")/.." && pwd)
 CONF_PHYSICAL=$(cd "$CONF" && pwd -P)
 LINKS="CLAUDE.md AGENTS.md .claude/agents .claude/docs .claude/hooks .claude/rules .claude/skills .claude/settings.json .codex/agents .codex/hooks.json"
 STALE="AGENTS.kt.md AGENTS.rs.md"
