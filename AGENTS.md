@@ -53,7 +53,7 @@ Keep each new document in its section with a condition for loading it and its gr
 - [.claude/docs/arch-package.kt.md](.claude/docs/arch-package.kt.md) — adding, moving or deleting Kotlin files, packages or modules.
 - [.claude/docs/arch-domain.kt.md](.claude/docs/arch-domain.kt.md) — changing model, use-case or storage responsibilities.
 - [.claude/docs/clean-code.kt.md](.claude/docs/clean-code.kt.md) — every Kotlin edit or review.
-- [.claude/docs/coroutines.kt.md](.claude/docs/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
+- [.claude/docs/architecture/coroutines.kt.md](.claude/docs/architecture/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
 - [.claude/docs/architecture/decompose.kt.md](.claude/docs/architecture/decompose.kt.md) — changing Decompose components or their state holders.
 - [.claude/docs/architecture/di-manual.kt.md](.claude/docs/architecture/di-manual.kt.md) — changing dependency assembly or ownership.
 - [.claude/docs/architecture/di-manual-constructors.kt.md](.claude/docs/architecture/di-manual-constructors.kt.md) — changing dependency constructors.
@@ -92,6 +92,7 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/code-ordering.kt.md](.claude/docs/lint/code-ordering.kt.md)
 - [.claude/docs/lint/error-handling.kt.md](.claude/docs/lint/error-handling.kt.md)
 - [.claude/docs/lint/no-callbacks.kt.md](.claude/docs/lint/no-callbacks.kt.md)
+- [.claude/docs/lint/coroutines.kt.md](.claude/docs/lint/coroutines.kt.md)
 - [.claude/docs/lint/time-api.kt.md](.claude/docs/lint/time-api.kt.md)
 - [.claude/docs/lint/compose.kt.md](.claude/docs/lint/compose.kt.md)
 - [.claude/docs/lint/closure-naming.rs.md](.claude/docs/lint/closure-naming.rs.md)
