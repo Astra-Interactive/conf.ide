@@ -54,7 +54,7 @@ Keep each new document in its section with a condition for loading it and its gr
 - [.claude/docs/arch-domain.kt.md](.claude/docs/arch-domain.kt.md) — changing model, use-case or storage responsibilities.
 - [.claude/docs/clean-code.kt.md](.claude/docs/clean-code.kt.md) — every Kotlin edit or review.
 - [.claude/docs/coroutines.kt.md](.claude/docs/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
-- [.claude/docs/decompose.kt.md](.claude/docs/decompose.kt.md) — changing Decompose components or their state holders.
+- [.claude/docs/architecture/decompose.kt.md](.claude/docs/architecture/decompose.kt.md) — changing Decompose components or their state holders.
 - [.claude/docs/architecture/di-manual.kt.md](.claude/docs/architecture/di-manual.kt.md) — changing dependency assembly or ownership.
 - [.claude/docs/architecture/di-manual-constructors.kt.md](.claude/docs/architecture/di-manual-constructors.kt.md) — changing dependency constructors.
 - [.claude/docs/navigation/ksrc.kt.md](.claude/docs/navigation/ksrc.kt.md) — inspecting dependency APIs or sources.

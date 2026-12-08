@@ -1,3 +1,7 @@
+---
+paths:
+  - "**/*Component.kt"
+---
 ## Kotlin: Decompose components
 
 How a screen built on Decompose divides its work between the component and its state holder. The kinds and
