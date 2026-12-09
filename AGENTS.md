@@ -20,6 +20,9 @@ Use the existing source and evidence when their revision and scope still match.
 Claude Code receives path-conditioned pointers generated from this index. A document that opens with a
 `paths:` frontmatter keeps its pointer and also gets a generated rule of its own, which loads it whole on
 those paths. Codex reads the applicable entries here directly. Both load the same rule sources on demand.
+Claude Code also denies, once per agent, the first Write of a new file that a `paths:` document in
+`.claude/docs/architecture` governs and that the agent has not loaded, naming the documents to read
+(`.claude/hooks/doc-gate.sh`).
 Keep each new document in its section with a condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 ## General
@@ -43,7 +46,7 @@ Keep each new document in its section with a condition for loading it and its gr
 
 - [.claude/docs/rules/clean-code.md](.claude/docs/rules/clean-code.md) — every source edit or review.
 - [.claude/docs/architecture/arch-package.md](.claude/docs/architecture/arch-package.md) — adding, moving or deleting source files, packages or units.
-- [.claude/docs/architecture/arch-domain.md](.claude/docs/architecture/arch-domain.md) — changing responsibilities, models, use cases or storage.
+- [.claude/docs/architecture/arch-domain.md](.claude/docs/architecture/arch-domain.md) — writing or editing an entity, value object, repository or its storage implementation, use case, factory, input validation or a rule in `model`, `usecase`, `api` or `util`.
 - [.claude/docs/architecture/arch-context.md](.claude/docs/architecture/arch-context.md) — changing dependencies, APIs or cross-unit data flow.
 - [.claude/docs/navigation/codebase-memory.md](.claude/docs/navigation/codebase-memory.md) — structural exploration and impact analysis.
 - [.claude/docs/rules/tests.md](.claude/docs/rules/tests.md) — deciding whether tests are written, and before writing or changing one.
@@ -52,7 +55,7 @@ Keep each new document in its section with a condition for loading it and its gr
 ## Kotlin (`.kt`, `.kts`)
 
 - [.claude/docs/architecture/arch-package.kt.md](.claude/docs/architecture/arch-package.kt.md) — adding, moving or deleting Kotlin files, packages or modules.
-- [.claude/docs/architecture/arch-domain.kt.md](.claude/docs/architecture/arch-domain.kt.md) — changing model, use-case or storage responsibilities.
+- [.claude/docs/architecture/arch-domain.kt.md](.claude/docs/architecture/arch-domain.kt.md) — writing or editing a Kotlin entity, value object, repository or its storage implementation, use case, factory, input validation or a rule in `model`, `usecase`, `api` or `util`.
 - [.claude/docs/rules/clean-code.kt.md](.claude/docs/rules/clean-code.kt.md) — every Kotlin edit or review.
 - [.claude/docs/architecture/coroutines.kt.md](.claude/docs/architecture/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
 - [.claude/docs/architecture/decompose.kt.md](.claude/docs/architecture/decompose.kt.md) — changing Decompose components or their state holders.
@@ -64,7 +67,7 @@ Keep each new document in its section with a condition for loading it and its gr
 ## Rust (`.rs`, `Cargo.toml`)
 
 - [.claude/docs/architecture/arch-package.rs.md](.claude/docs/architecture/arch-package.rs.md) — adding, moving or deleting Rust files, packages or crates.
-- [.claude/docs/architecture/arch-domain.rs.md](.claude/docs/architecture/arch-domain.rs.md) — changing model, use-case or storage responsibilities.
+- [.claude/docs/architecture/arch-domain.rs.md](.claude/docs/architecture/arch-domain.rs.md) — writing or editing a Rust entity, value object, repository or its storage implementation, use case, factory, input validation or a rule in `model`, `usecase`, `api` or `util`.
 - [.claude/docs/rules/clean-code.rs.md](.claude/docs/rules/clean-code.rs.md) — every Rust edit or review.
 - [.claude/docs/navigation/dependency-sources.rs.md](.claude/docs/navigation/dependency-sources.rs.md) — inspecting dependency APIs or sources.
 - [.claude/docs/architecture/di-manual.rs.md](.claude/docs/architecture/di-manual.rs.md) — changing dependency assembly or ownership.

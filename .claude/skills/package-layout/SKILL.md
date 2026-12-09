@@ -23,6 +23,9 @@ rows above it.
 | a new unit, a dependency between units, or a move of existing code | + `arch-package.md`: Units, Existing code; `arch-context.md`; `unit-dependencies.md`; the build files: `package-layout.kt.md`, Units and Gradle (Rust: `package-layout.rs.md`, Units and Cargo) | the full procedure below |
 | a type with rules, a repository, a use case | + `arch-domain.md` and its language companion | as the row above that matches its files |
 
+A task that creates no file but changes a type with rules, a repository or a use case still reads
+`arch-domain.md` and its language companion.
+
 The full procedure:
 
 1. Record `BASE=$(git rev-parse HEAD)`. The review at the end lists the files added since it.

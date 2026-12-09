@@ -1,3 +1,12 @@
+---
+paths:
+  - "**/model/**/*.rs"
+  - "**/usecase/**/*.rs"
+  - "**/util/**/*.rs"
+  - "**/api/**/*.rs"
+  - "**/*_repository.rs"
+  - "**/*_use_case.rs"
+---
 ## Rust: domain building blocks
 
 How the domain rule is written in Rust. The Kotlin companion is the reference: a line here differs from it only

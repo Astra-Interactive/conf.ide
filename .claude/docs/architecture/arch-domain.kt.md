@@ -1,3 +1,12 @@
+---
+paths:
+  - "**/model/**/*.kt"
+  - "**/usecase/**/*.kt"
+  - "**/util/**/*.kt"
+  - "**/api/**/*.kt"
+  - "**/*Repository*.kt"
+  - "**/*UseCase.kt"
+---
 ## Kotlin: domain building blocks
 
 How the domain rule is written in Kotlin. The names and shapes the linter reports: `domain-shape.kt.md`.

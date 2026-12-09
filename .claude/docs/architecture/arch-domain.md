@@ -1,3 +1,18 @@
+---
+paths:
+  - "**/model/**/*.kt"
+  - "**/usecase/**/*.kt"
+  - "**/util/**/*.kt"
+  - "**/api/**/*.kt"
+  - "**/*Repository*.kt"
+  - "**/*UseCase.kt"
+  - "**/model/**/*.rs"
+  - "**/usecase/**/*.rs"
+  - "**/util/**/*.rs"
+  - "**/api/**/*.rs"
+  - "**/*_repository.rs"
+  - "**/*_use_case.rs"
+---
 ## Domain building blocks
 
 This rule says what the types of a context are and where their rules live. `arch-package.md` says
