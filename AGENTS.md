@@ -42,7 +42,7 @@ Keep each new document in its section with a condition for loading it and its gr
 ## Code
 
 - [.claude/docs/rules/clean-code.md](.claude/docs/rules/clean-code.md) — every source edit or review.
-- [.claude/docs/arch-package.md](.claude/docs/arch-package.md) — adding, moving or deleting source files, packages or units.
+- [.claude/docs/architecture/arch-package.md](.claude/docs/architecture/arch-package.md) — adding, moving or deleting source files, packages or units.
 - [.claude/docs/arch-domain.md](.claude/docs/arch-domain.md) — changing responsibilities, models, use cases or storage.
 - [.claude/docs/architecture/arch-context.md](.claude/docs/architecture/arch-context.md) — changing dependencies, APIs or cross-unit data flow.
 - [.claude/docs/navigation/codebase-memory.md](.claude/docs/navigation/codebase-memory.md) — structural exploration and impact analysis.
@@ -51,7 +51,7 @@ Keep each new document in its section with a condition for loading it and its gr
 
 ## Kotlin (`.kt`, `.kts`)
 
-- [.claude/docs/arch-package.kt.md](.claude/docs/arch-package.kt.md) — adding, moving or deleting Kotlin files, packages or modules.
+- [.claude/docs/architecture/arch-package.kt.md](.claude/docs/architecture/arch-package.kt.md) — adding, moving or deleting Kotlin files, packages or modules.
 - [.claude/docs/arch-domain.kt.md](.claude/docs/arch-domain.kt.md) — changing model, use-case or storage responsibilities.
 - [.claude/docs/rules/clean-code.kt.md](.claude/docs/rules/clean-code.kt.md) — every Kotlin edit or review.
 - [.claude/docs/architecture/coroutines.kt.md](.claude/docs/architecture/coroutines.kt.md) — changing asynchronous work, flow or coroutine lifetime.
@@ -63,7 +63,7 @@ Keep each new document in its section with a condition for loading it and its gr
 
 ## Rust (`.rs`, `Cargo.toml`)
 
-- [.claude/docs/arch-package.rs.md](.claude/docs/arch-package.rs.md) — adding, moving or deleting Rust files, packages or crates.
+- [.claude/docs/architecture/arch-package.rs.md](.claude/docs/architecture/arch-package.rs.md) — adding, moving or deleting Rust files, packages or crates.
 - [.claude/docs/arch-domain.rs.md](.claude/docs/arch-domain.rs.md) — changing model, use-case or storage responsibilities.
 - [.claude/docs/rules/clean-code.rs.md](.claude/docs/rules/clean-code.rs.md) — every Rust edit or review.
 - [.claude/docs/navigation/dependency-sources.rs.md](.claude/docs/navigation/dependency-sources.rs.md) — inspecting dependency APIs or sources.
@@ -99,6 +99,7 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/function-naming.kt.md](.claude/docs/lint/function-naming.kt.md)
 - [.claude/docs/lint/expression-layout.kt.md](.claude/docs/lint/expression-layout.kt.md)
 - [.claude/docs/lint/function-body.kt.md](.claude/docs/lint/function-body.kt.md)
+- [.claude/docs/lint/package-layout.kt.md](.claude/docs/lint/package-layout.kt.md)
 - [.claude/docs/lint/closure-naming.rs.md](.claude/docs/lint/closure-naming.rs.md)
 - [.claude/docs/lint/imports.rs.md](.claude/docs/lint/imports.rs.md)
 - [.claude/docs/lint/function-reference.rs.md](.claude/docs/lint/function-reference.rs.md)
@@ -115,5 +116,7 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/function-naming.rs.md](.claude/docs/lint/function-naming.rs.md)
 - [.claude/docs/lint/expression-layout.rs.md](.claude/docs/lint/expression-layout.rs.md)
 - [.claude/docs/lint/function-body.rs.md](.claude/docs/lint/function-body.rs.md)
+- [.claude/docs/lint/package-layout.rs.md](.claude/docs/lint/package-layout.rs.md)
 - [.claude/docs/lint/region.md](.claude/docs/lint/region.md)
 - [.claude/docs/lint/unit-dependencies.md](.claude/docs/lint/unit-dependencies.md)
+- [.claude/docs/lint/package-layout.md](.claude/docs/lint/package-layout.md)

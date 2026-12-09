@@ -32,7 +32,7 @@ How the domain rule is written in Kotlin.
   abstractions or a contract of its sub-context.
 - A repository's functions are `suspend` where they do I/O; its implementations are `internal` classes in the
   technology unit or package, under the same concept (`data.exposed.rating.ExposedRatingRepository`); which
-  are public: `arch-package.kt.md`, Visibility.
+  are public: `package-layout.kt.md`, Visibility.
 - A domain event is a `data class`.
 - `@Serializable` on a model type is allowed. The imports that count as platform or framework types are the
   linter's built-in framework list (`org.jetbrains.exposed`, `org.bukkit`, `android.*` among them) and the

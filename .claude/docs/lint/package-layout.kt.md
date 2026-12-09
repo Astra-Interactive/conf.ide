@@ -1,25 +1,8 @@
 ## Kotlin: package layout mechanics
 
-The package-layout rule says which package a file goes to. This rule says how Kotlin and Gradle express it.
-
-### Packages and directories
-
-- The directory is the package:
-  `modules/data/dao/src/main/kotlin/com/example/plugin/data/dao/rating/api/RatingRepository.kt`
-  declares `package com.example.plugin.data.dao.rating.api`.
-- A unit's root package follows the project's existing convention, and a new unit takes the root package its
-  neighbours would give it: one project keeps the container in the singular (`modules/jail` →
-  `com.example.plugin.module.jail`), an app keeps the path after its container
-  (`components/shop/payment/impl` → `com.example.shop.payment.impl`), another drops the platform suffix
-  (`modules/event-bukkit` → `com.example.plugin.event`). A new project uses the base package followed by the
-  unit path with hyphens removed and the container dropped. An Android unit's `namespace` is its root package.
-- `api` is both a unit name (`gui/api`) and a kind package (`rating/api`).
-- Platform code of a Multiplatform unit goes to its source set (`androidMain`, `iosMain`, `jvmMain`) at the
-  same package path, never to a package named after the platform. `expect` sits in `commonMain` in the kind
-  that owns the concept; each `actual` sits at the same path in its source set, in a file with the platform
-  suffix (`Clipboard.android.kt`). A platform source set may hold types that exist only for that platform. The
-  shared code is a library; each platform's application is an entry-point unit of its own; there is no
-  `sharedLogic` or `sharedUI` unit.
+This rule lists the Kotlin and Gradle forms of the package layout that the linter reports; a finding names its
+section. Where a file goes is `arch-package.md` with `arch-package.kt.md`; the shared names are
+`package-layout.md`.
 
 ### Visibility
 
@@ -67,35 +50,11 @@ internal class FileJailRepository(
   `libs.a.b` into a group, and every build script that uses `libs.a.b` as a dependency stops compiling. The
   distinguishing segment comes before the shared prefix ends: `a-c-b` (the linter's `CatalogAliasPrefix`).
 
-### Entry points, use cases and the platform
-
-- The kinds of `arch-package.md`, Concepts and kinds 3 and 4, take their Kotlin words from the framework:
-  `service` (a periodic task), `route` (a Ktor route), `composable` only with Compose, the state holder by its
-  class (`viewmodel` for an Android-style view model, `feature` for a mikro `CoroutineFeature`), and the Decompose
-  proxy by its class (`component`); when a component holds a view model, each has its kind beside the other in
-  the concept: `component` for the component (with its interface when another unit opens it), `viewmodel` for the
-  view model it holds (`offer/component/DefaultOfferComponent`, `offer/viewmodel/OfferViewModel`), and `feature`
-  for a `CoroutineFeature` state holder (`offer/feature/DefaultOfferFeature`).
-- A framework registration interface: `fun interface RouteRegistry { fun register(routing: Routing) }` may stay
-  in `core/route` (`arch-package.md`, Contracts and implementations).
-- In a plugin built on AstraLibs, a use case, and a `warmup` or `migration` in a platform-free unit, reach the
-  server through AstraLibs' `PlatformServer` and its `server/*` abstractions (`server/player`,
-  `server/location`, `server/permission`) or the sub-context's own contract.
-- A state holder or a component of a menu or screen (`viewmodel` or `feature` for a state holder, `component`
-  for a Decompose component) holds no rule and calls use cases and contracts.
-
-### DI modules
-
-Which unit has a DI module, who owns each `lifecycle` and what `RootModule` lists: `di-manual.kt.md`.
-
 ### What goes in one file
 
-The file rules are in `arch-package.md`, Files; Kotlin adds:
+The file rules are in `arch-package.md`, Files, and `arch-package.kt.md`, What goes in one file; the linter also
+reports:
 
-- The state type of a screen or a menu (`CheckoutState`) is its own file in `model/`: the view or the menu
-  reads it, so it is returned to another class. It is never nested in the view model or state holder, and never
-  a second declaration in that file.
-- An `enum` created for one type is nested in it; otherwise it is a top-level family of its own.
 - Same file as the type: its companion object and, for a sealed type, its variants; nothing else. Never a
   named class inside a function body, never an `inner class`. An anonymous `object :` inside a function only
   implements a type the project does not declare (a library's listener in a bridge, `no-callbacks.kt.md`).
@@ -112,9 +71,7 @@ The file rules are in `arch-package.md`, Files; Kotlin adds:
   under another name is not written. A same-unit fake lives in the test tree in `fake/` inside the concept of the
   contract it replaces (`src/test/kotlin/…/data/dao/rating/fake/FakeRatingRepository.kt`). A double that only
   stores values in memory is not a fake but an in-memory implementation, `InMemory<Contract>` in a `memory`
-  package of its concept: in production code when production code constructs it (a DI module, a demo instance),
-  in the test tree at the same path when only the unit's own tests do, in `testFixtures` (KMP: `<feature>/fake`)
-  when other units' tests do.
+  package of its concept, in the source set `arch-package.kt.md`, Tests names, at the same path.
 - A fake that tests of other units need lives in the `testFixtures` source set of the owning unit at the same
   path (`java-test-fixtures` for JVM units, `android { testFixtures { enable = true } }` for Android units),
   consumed with `testImplementation(testFixtures(projects.modules.jail.api))`. A Multiplatform unit has no
@@ -122,7 +79,4 @@ The file rules are in `arch-package.md`, Files; Kotlin adds:
   `<unit root>/<concept>/fake/` (`payment/fake`: `offer/fake/FakePaymentApi.kt`). They are public and are
   consumed through a test source set's dependencies, never a production source set's. This is the exception
   to `fake` being confined to a test tree; the fake unit still depends on the `api` it fakes, not its `impl`.
-- Three suites: in each sub-context's unit, model rules tested directly, use cases with fakes or in-memory
-  implementations, technology packages against the real technology where it runs in a test (Exposed on an
-  embedded database, a krate on a temporary directory); in the entry-point unit, integration tests of the
-  wired application; architecture tests as their own suite.
+- Which suites exist: `arch-package.kt.md`, Tests.

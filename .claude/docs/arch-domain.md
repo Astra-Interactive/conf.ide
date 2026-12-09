@@ -1,6 +1,6 @@
 ## Domain building blocks
 
-This rule says what the types of a context are and where their rules live. The package-layout rule says
+This rule says what the types of a context are and where their rules live. `arch-package.md` says
 where the files go; this rule decides what is in them. The building blocks (entity, value object, aggregate,
 use case, domain event, factory) apply only inside a context that has business rules, one of whose operations
 branches on a value of its model; a CRUD context is model, storage and command, and none of them is forced on
@@ -113,8 +113,8 @@ which lives in `service/`.
   publisher contract there (`val events: Flow<PlayerJailed>`; Rust: a `BoxStream`, `arch-domain.rs.md`); it
   depends on no platform.
   A platform event type (a Bukkit `Event` subclass, `PlayerJailedEvent`) is declared only for other plugins:
-  it keeps the platform's `Event` suffix, wraps the model event in the `event` kind of the platform unit, and
-  no unit of the project listens to it.
+  it keeps the platform's `Event` suffix, wraps the model event in the `event` kind of the platform unit (or of
+  the unsplit unit that holds the platform, `arch-package.md`, Units 4), and no unit of the project listens to it.
 - Listeners sit in the `event` kind of the sub-context that reacts. A class there that listens to events is
   named `<Subject>Listener` (`SitListener`); the `Event` suffix is kept for event types.
 

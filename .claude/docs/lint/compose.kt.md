@@ -1,7 +1,7 @@
 ## Kotlin: Compose screens
 
-How a UI unit built on Compose is laid out and written. The package-layout rule gives the shape (the source
-path of Concepts and kinds); the `compose-hoisting` skill gives state hoisting, `Render()` and previews; this
+How a UI unit built on Compose is laid out and written. `arch-package.md` gives the shape (the source path of
+Concepts and kinds); the `compose-hoisting` skill gives state hoisting, `Render()` and previews; this
 rule fills what is specific to Compose. The verb table of `clean-code.kt.md` and the flow rules of
 `.claude/docs/lint/coroutines.kt.md` and `.claude/docs/architecture/coroutines.kt.md` apply unchanged. A UI unit is one whose build already depends on Compose: the `impl` unit
 of a screen feature or its `impl-ui` unit, an `api` unit whose component declares `Render()`, the
@@ -25,8 +25,10 @@ design-system unit (`core/ui`: a unit path, which may keep its word, not a packa
 
   The input of a composable is `<Thing>Content`; the state of a screen is `<Screen>State`. `<Thing>Content`
   names a data class made to feed composables, in the UI unit's `model`; primitives, enums, lambdas, `Modifier`,
-  a screen's `<Screen>State` and domain types passed as they are keep their names.
-- `composable` is the one kind that may hold sub-packages, named from Compose's vocabulary and the project's
+  a screen's `<Screen>State` and domain types passed as they are keep their names. A `<Screen>State` that a
+  state holder builds carries no Compose UI type, since the state holder imports none (`arch-package.kt.md`,
+  Entry points, use cases and the platform); only a `<Thing>Content` built in composables may carry one.
+- `composable` is the one UI kind that may hold sub-packages, named from Compose's vocabulary and the project's
   existing words, in the singular: `screen` (the screen-level composables: what a component's `Render()` or a
   parent composable calls, and the screen content it delegates to), `component` (a reusable part with content:
   a button, a card, an app bar, an icon; a UI part, not the Decompose `component` of an app),
@@ -34,7 +36,7 @@ design-system unit (`core/ui`: a unit path, which may keep its word, not a packa
   scaffold, a grid, a fade frame), and a project's own words such as `sheet`, `dialog`, `appbar`; never
   `components`. `composable` holds either files only or sub-packages only, never both. When a new file would
   make it hold a second screen or an eighth file, the agent proposes the split; moving the old files needs the
-  approval the package-layout rule asks for.
+  approval `arch-package.md`, Existing code asks for.
 
   ```
   impl/checkout/composable/screen/CheckoutScreenComposable.kt

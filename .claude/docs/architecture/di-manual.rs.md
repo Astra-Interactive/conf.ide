@@ -56,7 +56,7 @@ impl InvoiceModule {
   its own DI module in the unit that owns it. Several DI modules in one unit are normal, and existing ones are
   never merged.
 - Declaring a constructible type or allocating its own state is not dependency assembly. Tests may construct
-  fakes directly; the fixture tree of shared fakes (`arch-package.rs.md`, Tests) needs no DI module. A type
+  fakes directly; the fixture tree of shared fakes (`package-layout.rs.md`, Tests) needs no DI module. A type
   named `…Module` in the test or fixture tree is a fake of a DI-module trait, not wiring: the rule that a DI module
   sits in `di` reads `src/` only.
 - A DI module that starts or stops something implements the project's `Lifecycle` trait (`on_enable`,

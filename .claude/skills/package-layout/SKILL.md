@@ -6,8 +6,8 @@ version: 3.3.0
 
 # Package layout
 
-The rules `arch-package.md`, `arch-domain.md`, `arch-context.md` and `unit-dependencies.md` (the first two with
-their `.kt.md` and `.rs.md` companions) say what a finished tree looks like. This skill is the order of steps for
+The rules `arch-package.md`, `arch-domain.md` and `package-layout.md` with their `.kt.md` and `.rs.md` companions,
+`arch-context.md` and `unit-dependencies.md` say what a finished tree looks like. This skill is the order of steps for
 getting there and the checklist for proving it; it states no rule. Read the rules it points to.
 
 ## 1. Before the first new file
@@ -18,9 +18,9 @@ rows above it.
 | The task creates | Read | Procedure |
 |---|---|---|
 | no new file | nothing here | none |
-| files in existing kind packages | `arch-package.md`: the kind table and names | place by the kind table |
+| files in existing kind packages | `arch-package.md`: the kind table; `package-layout.md`: names | place by the kind table |
 | a new package | + `arch-package.md`: Concepts and kinds (the path of a source file) | the planned tree in the final message |
-| a new unit, a dependency between units, or a move of existing code | + `arch-package.md`: Units, Existing code; `arch-context.md`; `unit-dependencies.md` | the full procedure below |
+| a new unit, a dependency between units, or a move of existing code | + `arch-package.md`: Units, Existing code; `arch-context.md`; `unit-dependencies.md`; the build files: `package-layout.kt.md`, Units and Gradle (Rust: `package-layout.rs.md`, Units and Cargo) | the full procedure below |
 | a type with rules, a repository, a use case | + `arch-domain.md` and its language companion | as the row above that matches its files |
 
 The full procedure:
@@ -86,12 +86,14 @@ kind, asked in this order:
 **T5. Does this need an interface?** One of the five triggers of `arch-package.md`, Contracts and
 implementations.
 
-**T6. One file or several?** `arch-package.md`, Files.
+**T6. One file or several?** `arch-package.md`, Files, and `arch-package.kt.md`, What goes in one file (Rust:
+`arch-package.rs.md`, What goes in one file).
 
 **T7. Which DI module?** `di-manual.kt.md` (Rust: `di-manual.rs.md`); existing wiring stays
 (`arch-package.md`, Existing code).
 
-**T8. Where is it tested?** `arch-package.kt.md`, Tests (Rust: `arch-package.rs.md`, Tests).
+**T8. Where is it tested?** The suite: `arch-package.kt.md`, Tests; the file, its fakes and in-memory doubles:
+`package-layout.kt.md`, Tests (Rust: the same sections of `arch-package.rs.md` and `package-layout.rs.md`).
 
 ## 3. When no kind fits
 
@@ -203,7 +205,7 @@ Dependencies: `shop/impl` → `payment/api` (calls `CheckSubscriptionUseCase`); 
 
 ### A Rust workspace
 
-`arch-package.rs.md` translates the kinds: a unit is a crate under `modules/` (an entry point under
+`arch-package.rs.md` and `package-layout.rs.md` translate the kinds: a unit is a crate under `modules/` (an entry point under
 `instances/`), a package is a module block of the root file, a source set is code under a
 target `cfg`, shared test fakes are the `fixture/` tree of the crate that owns the trait behind its `fake`
 feature, and procedural macros are a `proc-macro` crate.

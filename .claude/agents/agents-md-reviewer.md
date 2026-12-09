@@ -50,7 +50,7 @@ The rules that past reviews missed most often, in case the documents have moved:
 - `init {}` and member ordering; `code-ordering.kt.md`;
 - `Pair`/`Triple`, `it`, callbacks where a Flow or suspend function fits, `as?` casts;
 - `.dp`/`.sp` literals pulled into constants, several composables per file; `compose.kt.md`;
-- a technology name in an `api` module or package; `arch-package.kt.md`;
+- a technology name in an `api` module or package; `package-layout.kt.md`;
 - `Result` and error types; `error-handling.kt.md`; time values without a unit type; `time-api.kt.md`;
 - tests that only check language behaviour; the `testing-kotlin` skill, Which requested tests are worth writing;
 - unrequested files: docs, tests, baselines, `@Suppress`, config changes the task did not need.

@@ -9,8 +9,8 @@ The judgment of a Rust edit that no checker makes; the shared rules are `clean-c
 ### Names
 
 * A variable, function, type, trait, file or module has a name that says what it means. A vague name (`data`,
-  `temp`, `foo`, `manager`, `handler`) is used only where the meaning is obvious. A kind module that the
-  package-layout rule names is not a vague name.
+  `temp`, `foo`, `manager`, `handler`) is used only where the meaning is obvious. A kind module that
+  `arch-package.md` names is not a vague name.
 * A function is named with a verb that says what happens; one that returns a value is never a bare noun
   (`card_segments()`, `featured_shortcuts()`, `title_style()` mislead). The usual verbs; another verb is fine when
   it says what happens as plainly:

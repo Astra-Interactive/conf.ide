@@ -51,7 +51,7 @@ If the answer is "no" — the element is **not written**. A partially documented
 - Summaries longer than 3–4 sentences. If it doesn't fit — that's a signal the function does too much, not that a longer comment is needed.
 - HTML tags (`<p>`, `<code>`, `<br>`). Use Markdown and intra-doc links.
 - `#[doc(hidden)]` anywhere but on an item one crate of the library needs from another and no consumer may use
-  (`arch-package.rs.md`, Visibility): it never keeps an item out of the documentation to save a doc comment.
+  (`package-layout.rs.md`, Visibility): it never keeps an item out of the documentation to save a doc comment.
 
 ## Examples
 

@@ -13,7 +13,8 @@ scope functions or chained calls. The limits are the project's detekt values, th
 - `NestedBlockDepth` reports a function nested deeper than 4 levels;
 - `ComplexInterface` reports an interface with more than 10 non-private members, its companion's not counted;
 - `NestedScopeFunctions` reports `apply`, `run`, `with`, `let` or `also` called inside another of them;
-- `MaxChainedCallsOnSameLine` reports more than 5 chained calls on one line.
+- `MaxChainedCallsOnSameLine` reports more than 5 chained calls on one line;
+- `LargeClass` reports a class over 600 lines.
 
 ### A function asks for the exact type
 

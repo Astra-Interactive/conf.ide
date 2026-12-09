@@ -15,7 +15,7 @@ crosses an allowed edge, the anti-corruption layer and `core` are `arch-context.
   A public interface in an `api` unit of a state-holder or component kind (`viewmodel`, `feature`, `component`)
   is a contract.
   Test source sets (in Rust, a crate's `test/` tree) may also use exported fake implementations, as the test
-  source set row of Between units says (`arch-package.kt.md`, `arch-package.rs.md`, Tests).
+  source set row of Between units says (`package-layout.kt.md`, `package-layout.rs.md`, Tests).
   Nothing else crosses: no other implementation is called across units, no table, and no platform type into
   a platform-free unit (a plugin's `api` unit, `core/api`, the storage contracts unit). An app's UI `api`
   may expose its component's UI framework and the Compose model types allowed by `compose.kt.md`;
@@ -30,10 +30,12 @@ crosses an allowed edge, the anti-corruption layer and `core` are `arch-context.
 
 ### Direction and enforcement
 
-Run the project's configured linter: it checks every row of the two tables below, the package names and the naming of
-implementations. The platform and framework imports of `model`, `api` and `usecase` are those of the linter's
-built-in framework list and the project's technology words (Kotlin `technologyWords`; Rust `platform-words` and
-`technology-words`). Whether a declaration crosses a unit boundary follows `arch-package.md`, Units 6.
+Run the project's configured linter: it checks every row of the two tables below, the package names, the
+concept/kind shape and the naming of implementations. The platform and framework imports of `model`, `api` and
+`usecase` are those of the linter's built-in framework list and the project's technology words (Kotlin
+`technologyWords`; Rust `platform-words` and `technology-words`). Whether a declaration crosses a unit boundary
+follows `arch-package.md`, Units 6. What no check covers is answered by the checklist of the `package-layout`
+skill.
 
 #### Inside a unit
 
@@ -112,7 +114,9 @@ No cycles between production units or between packages. Test-only dependencies n
 edges; each compilation's dependency graph must remain acyclic. Only test source sets consume a
 `<feature>/fake` unit or a Rust `fake` feature. These two tables are the whole list, plus the per-unit exceptions
 the user approved in the linter configuration (Kotlin `allowedDependencies`; Rust
-`[package.metadata.klibs-rules.checks.allowed-dependencies]`, `exceptions.rs.md`).
+`[package.metadata.klibs-rules.checks.allowed-dependencies]`, `exceptions.rs.md`). Rust's `extension-kinds`, the
+kinds besides `util` that may hold an inherent `impl` of a type declared in another file, is a per-project setting
+the user approves in the same way (`exceptions.rs.md`).
 
 #### Fixed kinds
 

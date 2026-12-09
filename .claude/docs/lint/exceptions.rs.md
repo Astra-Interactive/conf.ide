@@ -33,3 +33,7 @@
   [package.metadata.klibs-rules.checks.allowed-dependencies]
   "shop-ledger-sqlx" = "suspected false positive, reported to klibs-rules as #14"
   ```
+- `extension-kinds` in `[workspace.metadata.klibs-rules]` or `[package.metadata.klibs-rules]` lists the kinds
+  that may hold an inherent `impl <Type>` of a type declared in another file, besides `util`
+  (`package-layout.rs.md`, What goes in one file). It is a per-project setting, not one of the three cases above:
+  the user approves each kind before it is listed.

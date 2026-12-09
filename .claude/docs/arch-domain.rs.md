@@ -4,7 +4,7 @@ How the domain rule is written in Rust. The Kotlin companion is the reference: a
 where Rust cannot say the Kotlin form, and then it gives the Rust reason.
 
 The examples sit in an unsplit sub-context crate, `modules/invoice`, so their items are `pub(crate)`, as Kotlin's
-`internal JailInmate` is; in an `api` crate the same items are `pub` (`arch-package.rs.md`, Visibility).
+`internal JailInmate` is; in an `api` crate the same items are `pub` (`package-layout.rs.md`, Visibility).
 
 - An entity and a value object are immutable `struct`s holding what the domain rule lists. They derive `Debug`,
   `Clone` and `PartialEq` (Kotlin's generated `toString`, `copy` and `equals`), and also `Eq` and `Hash` when every
@@ -196,7 +196,7 @@ The examples sit in an unsplit sub-context crate, `modules/invoice`, so their it
   `dyn` type (Reference, Dyn compatibility; E0038 on 1.93 and 1.99), and the Rust Async Working Group names the
   `async-trait` crate for dynamic dispatch (Rust blog, 2023-12-21); `Send + Sync` lets one `Arc<dyn …>` serve
   several threads (std, `Arc`). Implementations are `pub(crate)` structs in the technology module under the same
-  concept (`invoice/file/file_invoice_repository.rs`); which are `pub`: `arch-package.rs.md`, Visibility.
+  concept (`invoice/file/file_invoice_repository.rs`); which are `pub`: `package-layout.rs.md`, Visibility.
 
   ```rust
   // invoice/api/invoice_repository.rs

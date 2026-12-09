@@ -1,8 +1,11 @@
 ## Package layout
 
-This file says where a file goes. `arch-domain.md` says what a type is and what it holds. `arch-context.md`
-says what crosses a unit boundary. A `.kt.md` or `.rs.md` file says how the language writes a rule of its shared
-file and states no rule of its own. The skill is the order of steps and states no rule.
+This file says where a file goes: the decisions made before a file is written. `arch-domain.md` says what a type
+is and what it holds. `arch-context.md` says what crosses a unit boundary. `arch-package.kt.md` and
+`arch-package.rs.md` say how Kotlin and Rust write these decisions and state the placement rules only that
+language has. The names and shapes the linter reports (forbidden and plural package names, implementation names,
+visibility, build files and manifests, the test tree) are `package-layout.md` and its `.kt.md` and `.rs.md`
+companions. The skill is the order of steps and states no rule.
 
 **Load the `package-layout` skill before the first new file of a task.**
 
@@ -26,22 +29,24 @@ Terms used below:
    - **sub-context units** of a context (`modules/command`, `modules/gui/api`, `modules/data/exposed`);
    - an **entry-point unit** (`instances/bukkit`, `androidApp`): the classes the platform constructs (a
      plugin's main class; an Android `Application` and its `Activity`), `RootModule` and the `model` and `error`
-     kinds of its framework failure type, nothing else. Nothing depends on it. An application may have several,
-     one per platform or a debug instance;
+     kinds of its framework failure type at its root, nothing else. Nothing depends on it. An application may
+     have several, one per platform or a debug instance;
    - **`core`**: the product-wide configuration, translation and permission models (a configuration a single unit
      loads from its own file is that unit's model), coroutine scopes (Rust: a `TaskScope`, `async.rs.md`), platform
      pieces as packages named for what they are (`core/coroutine`), never as tiny units, generic classes (no model
      type of the project in their signatures), `util` functions over platform and library types, framework
      registration interfaces. It holds no use case and no repository, depends on no feature unit, and takes nothing
-     before its second consumer. It may be split by platform (`core/api`, `core/bukkit`) and, in an app with
-     Compose, into a design-system unit (`core/ui`);
+     before its second consumer. It may be split by platform (`core/api`, `core/bukkit`). A mixed `core`, one unit
+     not split into `core/api` and a platform unit (`unit-dependencies.md`, Between units), exists only in an app; a
+     plugin's `core` is a platform-free `core/api` plus, for platform code, a platform unit, as a split sub-context
+     of a plugin is (Units 4). An app with Compose adds a design-system unit (`core/ui`);
    - a **`<context>/contract`** unit for the wire types a server and its client share, and a **`<context>/server`**
      unit beside it for what serves the routes;
    - a **tooling unit** with no product code: Kotlin's `build-logic` and `<feature>/fake` unit. A Rust
-     workspace has none (`arch-package.rs.md`, Units and Cargo).
+     workspace has none (`package-layout.rs.md`, Units and Cargo).
    A published library is a project of its own: a capability in it is a package in the unit of its platform scope
    (`core`, `core-bukkit`), and a unit only when it brings dependencies the others must not inherit; its units
-   switch explicit API mode on (`arch-package.kt.md`) and have no `api`/`impl` split.
+   switch explicit API mode on (`package-layout.kt.md`, Visibility) and have no `api`/`impl` split.
 2. A context is cut into sub-context units. The author decides the cut; the sub-context kinds in Terms are
    examples, not a closed list. New code is a new capability when no unit of the project names its concept yet and
    it brings a stored concept, a use case or entry points of its own; code for a concept the project has goes where
@@ -58,8 +63,8 @@ Terms used below:
    `modules/<capability>/api` (other units may depend only on an `api` unit) and its own platform code, if any,
    in `modules/<capability>/<platform>`; a capability nothing else calls is one unit, `modules/<capability>`,
    split only as Units 4 says. In an app a new capability is a feature laid out by Units 5. A unit's root
-   package (in Rust, its crate name) follows the unit path in the project's existing convention (the language
-   companions give the mechanics).
+   package follows the unit path: a Kotlin unit in the project's existing convention (`arch-package.kt.md`,
+   Packages and directories), a Rust crate by the fixed name of `package-layout.rs.md`, Units and Cargo.
 4. **Plugin** (a separate build per platform: Gradle JVM builds, or Rust crates per host framework): a sub-context
    with code for two or more platforms, or with platform code beside platform-free code that other units call,
    becomes an `api` unit and one unit per platform (`gui/api`, `gui/bukkit`, `gui/forge`). The `api` unit holds
@@ -67,9 +72,12 @@ Terms used below:
    The platform unit holds everything that imports the platform, and platform-free code that only it uses (a local
    use case or a model of its own). There is no `impl` unit: in a plugin it would add modules and make nothing
    easier. A sub-context that is not split is one unit, platform imports included (`modules/command`,
-   `modules/event-bukkit`). Storage that several sub-contexts use, or a technology heavy enough for its own build
-   (Exposed, Room), is a contracts unit plus one unit per technology (`data/dao`, `data/exposed`). Storage of one
-   sub-context in files or in memory is a technology package of that sub-context (`jail/file`).
+   `modules/event-bukkit`). Such a unit that depends on its platform is a platform unit for its `event` kind and
+   its entry points: it keeps the platform's event types in `event`, and its entry points take a platform unit's
+   visibility (in Rust, `package-layout.rs.md`, Visibility). Storage that several sub-contexts use, or a
+   technology heavy enough for its own build (Exposed, Room), is a contracts unit plus one unit per technology
+   (`data/dao`, `data/exposed`). Storage of one sub-context in files or in memory is a technology package of that
+   sub-context (`jail/file`).
 5. **App** (Kotlin Multiplatform, Android, a server or a bot, and every Rust project that is not a plugin): a
    feature others depend on is an `api` unit (contracts, the models in their signatures, the `util` rules of those
    models, stubs) plus an `impl` unit (the implementation and its use cases); its UI lives in a UI unit (`impl-ui`)
@@ -98,20 +106,23 @@ Terms used below:
 
 ### Concepts and kinds
 
-Every source path reads `<unit root>[/<concept>[/<sub-concept>]]/<kind>[/<sub-kind>]/<File>`, the sub-kind for
-Compose's `composable` only (Concepts and kinds 1). A unit holds its kinds at its root. A task creates a concept
-package for a thing the unit does not yet name when it adds, for that thing, three or more files of two or more
-kinds; an aggregate (`arch-domain.md`) and a stored concept of the storage contracts unit always get one. Files
-already placed are never regrouped; only the files the task adds are counted. Two places hold files without a kind:
-the concept package of a unit that is wholly one technology (2), and the root package of the entry-point unit,
-which holds the classes the platform constructs beside its `di`.
+Every source path reads `<unit root>[/<concept>[/<sub-concept>]]/<kind>[/<sub-kind>]/<File>`, the sub-kind only
+for Compose's `composable` (Concepts and kinds 1) and for the `table`, `entity` and `database` kinds below a
+technology package (Concepts and kinds 2): at most two concept levels, a concept and one sub-concept. A unit
+holds its kinds at its root. A task creates a concept package for a thing the unit does not yet name when it adds,
+for that thing, three or more files of two or more kinds; an aggregate (`arch-domain.md`) and a stored concept of
+the storage contracts unit always get one. Files already placed are never regrouped; only the files the task adds
+are counted. Two places hold files without a kind: the concept package of a unit that is wholly one
+technology (2), and the root package of the entry-point unit, which holds the classes the platform constructs
+beside its `di` and its root `model` and `error` kinds.
 
 1. A package holds files or packages, never both: a concept holds packages, a kind holds files. A one-file
    kind package is normal. A kind package exists only when it has a file. Compose's `composable` may hold
    sub-packages (`screen`, `component`, `layout`, a project's own words) instead of files; the Kotlin Compose
-   rule says when. Two packages hold both: the concept package of a unit that is wholly one technology
-   (Implementation exception, 2) and the root package of the entry-point unit (the classes the platform
-   constructs beside `di` and the `model` and `error` kinds of its framework failure type).
+   rule says when. Three packages hold both: the concept package of a unit that is wholly one technology
+   (Implementation exception, 2), a technology package inside another unit (its implementations beside its own
+   `table`, `entity` and `database` kinds, 2) and the root package of the entry-point unit (the classes the
+   platform constructs beside `di` and the `model` and `error` kinds of its framework failure type).
 
    ```
    …gui.api.rating.change.model.RatingPlayer         data it returns
@@ -127,7 +138,8 @@ which holds the classes the platform constructs beside its `di`.
    sits in kind packages (`table`, `entity`, `model`, `util`, `database`, `di`) at the level that uses it:
    inside the concept when only that concept uses it, under the unit root when several do. A technology
    package inside another unit (`jail/file`, `core/cache/cache4k`) holds only code built on that technology:
-   implementations of contracts and the classes they use, or generic code that units of two sub-contexts need.
+   implementations of contracts and the classes they use, or generic code that units of two sub-contexts need,
+   and below it that technology's `table`, `entity` and `database` kinds.
 
    The platform unit of `core` (`core/bukkit`, `CorePlatform`) has the same placement exception: its
    implementations and their helpers may sit directly in a concept (`item/ItemStackSerializer`). Its root
@@ -151,17 +163,17 @@ which holds the classes the platform constructs beside its `di`.
    | `api` | contracts of the concept: interfaces other files or units call |
    | `model` | the level's own types: data classes, sealed results, error families (one file each), events, config models |
    | `usecase` | operations (`arch-domain.md`, Use case) |
-   | `util` | the level's functions: extensions (`<Subject>Ext.kt`), the rules of the model among them (`arch-domain.md`), and top-level functions; none has a receiver or parameter whose type is a contract of the project (a function type that stands in for one included) or calls one; never a class or an `object` declaration (an anonymous `object :` of a bridge is allowed, `arch-package.kt.md`; in Rust an extension is a method of an `impl <Type>` block in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type, `arch-package.rs.md`) |
+   | `util` | the level's functions: extensions (`<Subject>Ext.kt`), the rules of the model among them (`arch-domain.md`), and top-level functions; none has a receiver or parameter whose type is a contract of the project (a function type that stands in for one included) or calls one; never a class or an `object` declaration (an anonymous `object :` of a bridge is allowed, `package-layout.kt.md`, What goes in one file; in Rust an extension is a method of an `impl <Type>` block in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type, `arch-package.rs.md`, What goes in one file) |
    | `di` | the DI modules of the level (see the DI rule) |
    | entry-point kinds | named in the project's and the framework's vocabulary: `command`, `event`, `route`, `job`, `service` (run on a timer or its own lifecycle); for UI, see below |
    | `theme` | Compose only: the values (timings, colours, tokens; never a `Dp` or `TextUnit`) several composables of the level share, as an `object` of values; in the design-system unit also the theme itself, its `CompositionLocal`s and the `@Composable` theme function (`compose.kt.md`) |
    | `warmup` | a task the platform runs once at start to seed state (`RatingCacheWarmUp`), in the unit of the state it seeds |
    | `migration` | code that converts stored data or config from an old format, inside the concept it migrates (`core/settings/migration/ConfigSnakeCaseMigration.kt`) |
    | `error` | classes that turn a failure into the user's reply, in the unit of the mechanism that fails (`command/error/CommandExceptionHandler.kt`) |
-   | technology packages | implementations of a contract and the classes they use, or generic code that units of two sub-contexts need, named by the library it uses (`exposed`, `krate`, `ktor`, `room`, `cache4k`) or by `file`, `memory` (Rust also `system`, `arch-package.rs.md`) |
-   | `stub` | a stub or preview implementation of a contract that other units need |
+   | technology packages | implementations of a contract and the classes they use, or generic code that units of two sub-contexts need, named by the library it uses (`exposed`, `krate`, `ktor`, `room`, `cache4k`) or by `file`, `memory` (Rust also `system`, `arch-package.rs.md`, Modules and directories) |
+   | `stub` | a stub or preview implementation of a contract that other units need: every class or object in it implements a contract (an interface of an `api` package or unit, or a use case's, state holder's or component's interface) |
    | `fake` | test implementations that script failures or record calls; in test sources or `testFixtures` (in Rust, the crate's `test/` tree, or its `fixture/` tree behind the `fake` feature), or in `commonMain` of a dedicated Kotlin `<feature>/fake` unit; consumed only by tests |
-   | `table`, `entity`, `database` | only in a unit that is wholly one technology: its tables, its row entities, its connection |
+   | `table`, `entity`, `database` | only in a unit that is wholly one technology, or below a technology package in any unit: its tables, its row entities, its connection |
    | role kind | a class no row above fits (it does no I/O, keeps no state between calls, is not a pure computation that a `util` function would be, and the platform does not call it), in a kind named by the last word of its class name (`PacketCodec` → `codec`, `PacketRegistry` → `registry`, `PlaceholderParser` → `parser`); a last word that is a fixed kind, a technology, one of the project's entry-point or UI words, or one of `Manager`, `Helper`, `Controller`, `Util`, `Utils` renames the class; the word is added to the project's linter config in the same change (Kotlin `roleKinds`; Rust `role-kinds` in `[workspace.metadata.klibs-rules]` or `[package.metadata.klibs-rules]`) |
 
 4. **UI vocabulary is derived, not fixed.** `composable` and `theme` mean Kotlin Compose and are used only
@@ -175,7 +187,8 @@ which holds the classes the platform constructs beside its `di`.
    `router` concept that also holds `model/GuiDestination` and `usecase/OpenGuiUseCase`), its implementation
    beside the other implementations in the platform or `impl` unit (`gui/bukkit/router/BukkitGuiRouter`).
 5. **The project's word wins.** When a project already names a kind with its own word (`component` for a
-   Decompose component), new files of that kind use it, unless the word is forbidden below or plural (9).
+   Decompose component), new files of that kind use it, unless the word is forbidden or plural
+   (`package-layout.md`, Concepts and kinds 9 and 10).
 6. **A file belongs to the sub-context of what it does, then to a kind by mechanism.** `RatingCacheWarmUp`
    seeds the rating cache at start, so it belongs to `data` (`warmup`); in a plugin built on AstraLibs it reaches
    the server through AstraLibs' `PlatformServer`. A listener of a platform event stays in its event unit even
@@ -205,16 +218,8 @@ which holds the classes the platform constructs beside its `di`.
    values before the call and applies the platform effect to the result after it (`KillEventListener` with
    `LowerKillerRatingUseCase`). Otherwise it is a platform effect or a conversion with no state: functions in
    `util`, an extension of the platform type. When none fits, the class takes the role kind.
-9. Naming: a concept is named in the project's words, singular, lowercase, one segment. Every package name is
-   singular; the plural words a project keeps are in its linter configuration (`pluralConcepts`; Rust
-   `plural-concepts`).
-10. Never a package name: `domain`, `application`, `infrastructure`, `presentation`, `ui`, `controller`,
-   `entrypoint`, `impl`, `internal`, `repository`, `valueobject`, `aggregate`, `factory`, `exception`, `dto`,
-   `type`, `enum`, `dao`, `common`, `shared`, `helpers`, `misc`, `port`, `adapter`, `in`, `out`, `spi`,
-   `inbound`, `outbound`, `validation`. `table`, `entity` and `database` are allowed only in a unit
-   that is wholly one technology. The list applies to packages inside a unit: a unit's root package follows its
-   unit path, and a unit name may keep a project's existing word (`data/dao` → `…data.dao`, `payment/impl` →
-   `…payment.impl`).
+
+How packages are named, and the words no package takes: `package-layout.md`, Concepts and kinds 9 and 10.
 
 ### Contracts and implementations
 
@@ -225,11 +230,6 @@ which holds the classes the platform constructs beside its `di`.
   of what was sent, cooldowns, open sessions), which is storage (Units 4): its contract in `api`, its
   implementation in `memory` (in an app, `memory` of the `impl` unit). Pure logic, entities and use cases get
   no interface, except an app's use case that another unit calls (Units 6).
-- A polymorphic serialization data shape may use an interface in `model` when it declares only read-only
-  data properties, with no functions, property implementations or behaviour. Inherited members satisfy the
-  same restrictions; a companion of constants is allowed. Its properties carry scalar or
-  model values. This is a data representation, not an operation contract; it does not permit model
-  dependencies on `api`.
 - A domain contract sits in the `api` package of its concept. Two kinds keep their interface with their
   implementation, named by what the class is: an app use case's interface sits in `usecase` (Units 6), and a
   state holder's or a component's interface in its kind (`viewmodel` or `feature` for a state holder, `component`
@@ -240,10 +240,9 @@ which holds the classes the platform constructs beside its `di`.
   `payment/impl-ui/offer/component/DefaultOfferComponent`). A contract's implementation sits in the technology's
   package or unit, under the same concept, and is named by its technology or variant
   (`ExposedRatingRepository`, `InMemoryJailRepository`, `CacheRefreshingRatingRepository`). Test fakes use
-  the `fake` kind and the test-sharing layout of the language companion (`arch-package.kt.md`,
-  `arch-package.rs.md`); preview stubs use `stub`.
-  `Impl`, the `I` prefix and the `Interface` suffix are forbidden. `database`, `network`, `local` and `remote` are not
-  technology names. An implementation with no technology and no variant, such as an app's use case or a state
+  the `fake` kind and the test-sharing layout of `package-layout.kt.md` and `package-layout.rs.md`, Tests;
+  preview stubs use `stub`. The names an implementation never takes: `package-layout.md`, Contracts and
+  implementations. An implementation with no technology and no variant, such as an app's use case or a state
   holder behind its interface, is named `Default<Interface>` (`DefaultAddRatingUseCase`). `InMemory<Contract>`
   names a store that only holds its values in memory; a store that keeps them in memory and writes them to a
   file or a database is named by that technology (`YamlRatingRepository`, `FileJailRepository`) and sits in the
@@ -257,10 +256,12 @@ which holds the classes the platform constructs beside its `di`.
   imports in the file and other declarations in `core` keep their restrictions. Explicit `api`, `model`,
   `usecase` packages and platform-free API/contract units do not gain this exception.
 - A cache over storage: `arch-domain.md`, Repository.
-- Dependency direction: the tables of `unit-dependencies.md`. A use case and a domain contract import no platform or
-  framework type; a framework registration interface has only the signature exception above. A Decompose
-  component's interface may import its UI framework (Decompose's `ComponentContext`, `Value`), nothing else of
-  the platform; a state holder imports no UI framework type.
+- Dependency direction: the tables of `unit-dependencies.md`. A use case, a model and a domain contract import no
+  platform or framework type, Decompose included (a model's exceptions: `arch-domain.md`, What the model may
+  import); a framework registration interface has only the signature exception above. A Decompose component is not a state holder: the component and its interface may import its
+  UI framework (Decompose's `ComponentContext`, `Value`, and the UI toolkit of its `Render(Modifier)`), nothing
+  else of the platform. A state holder (`viewmodel`, `feature`) imports no UI framework type; Kotlin's line
+  between the Compose runtime and Compose UI: `arch-package.kt.md`, Entry points, use cases and the platform.
 - No pass-through and no use case calling another: `arch-domain.md`, Use case.
 
 ### Files
@@ -273,7 +274,8 @@ which holds the classes the platform constructs beside its `di`.
   (`compose.kt.md`). A composable file's `private object` of constants holds values only, so it is no class
   with behaviour and sits in that file too (`compose.kt.md`, Constants of a composable). These mandatory file boundaries apply regardless of length. Further splitting of an
   otherwise correctly organised file is allowed only above 400 lines and must preserve those boundaries:
-  a sealed family and required nested types stay together. Passing 400 lines does not itself require a split.
+  a sealed family and required nested types stay together. Passing 400 lines does not itself require a split
+  (Kotlin's class-size limit: `arch-package.kt.md`, What goes in one file).
 - A data class created as the property type of exactly one class is nested in it. A type created for two or more
   classes, or returned to another class, is top-level in `model`.
 - Every error family is its own file in `model`, a sealed error with all its subclasses or a single error class
@@ -286,7 +288,7 @@ which holds the classes the platform constructs beside its `di`.
   it (`compose.kt.md`). A function is never an `object` used as a namespace (a `theme` object holds values,
   not functions; Compose's two exceptions: the design-system theme object's `@Composable get()` of a
   `CompositionLocal`, Material's `MaterialTheme.colorScheme`, and a design-system component's public
-  `<Component>Defaults`), and there is no `Helper`, `Util` or `Manager` class.
+  `<Component>Defaults`), and there is no `Helper`, `Util`, `Utils`, `Manager` or `Controller` class.
 - Wire types without a `<context>/contract` unit: a route's types live with the route and a client's in its
   technology package.
 
@@ -302,7 +304,7 @@ which holds the classes the platform constructs beside its `di`.
   class becomes `Default…`, one DI line changes); an in-memory double that production code starts to construct
   moves from the test tree to production code; a double that other units' tests need moves to `testFixtures`
   (KMP: the
-  `<feature>/fake` unit; Rust: `arch-package.rs.md`, Tests). Everything else waits for an approved tree.
+  `<feature>/fake` unit; Rust: `package-layout.rs.md`, Tests). Everything else waits for an approved tree.
 - **Re-layout does not change mechanisms.** A move changes packages, imports and the DI lines the move forces,
   nothing else. The project's mechanisms stay as they are: its `Lifecycle` objects, how listeners start
   (`val job = flowEvent(...)`), its krates, its DI wiring. The applicable language's DI rule defines which
@@ -316,11 +318,3 @@ which holds the classes the platform constructs beside its `di`.
 - No backward-compatibility shim unless the task asks for one: no migration of a renamed file or an old table, no
   deprecated alias, no overload kept for old callers.
 - The final message lists the old files the rule would move, and where.
-
-### Enforcement
-
-Run the project's configured linter: it checks the package names, the concept/kind shape, the naming of
-implementations and the dependencies between units. The platform and framework imports of `model`, `api` and
-`usecase` are those of the linter's built-in framework list and the project's technology words (Kotlin
-`technologyWords`; Rust `platform-words` and `technology-words`). Answer the skill's checklist for what no check
-covers.
