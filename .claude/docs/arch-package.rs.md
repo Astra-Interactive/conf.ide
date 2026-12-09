@@ -77,7 +77,7 @@ under a target `#[cfg]`. Where Rust needs a form of its own, the reason stands n
   re-exports something with `pub(crate) use` (the `fake` block above): it is `pub(crate)`, so that the tests of
   every concept reach what it re-exports. Rust modules could hide one concept from the rest of the crate; this
   layout does not use that: the `test/` tree, a sibling of every source module, sees only what is `pub(crate)`
-  (E0603 on a narrower item), and `arch-context.md` holds the direction between concepts.
+  (E0603 on a narrower item), and `unit-dependencies.md`, Inside a unit, holds the direction between concepts.
 - `#[path]` appears on the fixture block and the test block and nowhere else.
 - Platform code (Kotlin's `androidMain`, `iosMain`) is code under a target `cfg` (`target_os`, `target_family`,
   `unix`, `windows`, `target_arch`) at the same module path, never in a module named after the platform. The kind
@@ -234,7 +234,7 @@ pub(crate) struct FileInvoiceRepository {
 - A plugin's `api` crate (`modules/billing/api`) names no platform crate in its manifest; the platform crate
   (`modules/billing/<host>`, named after the host framework) depends on it (`arch-package.md`, Units 4). An
   app's `api` crate names a platform crate only under `[target.'cfg(…)'.dependencies]`.
-- Dependencies between crates follow the second table of `arch-context.md`. Cargo rejects a cycle of normal
+- Dependencies between crates follow `unit-dependencies.md`, Between units. Cargo rejects a cycle of normal
   dependencies, but only warns about a dependency on a crate with no library ("ignoring invalid dependency")
   and accepts a cycle through `[dev-dependencies]`; the tables allow neither.
 - The types of a `contract` crate derive `serde`'s `Serialize` and `Deserialize` (`arch-package.md`, Units 1).

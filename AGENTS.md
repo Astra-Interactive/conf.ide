@@ -44,7 +44,7 @@ Keep each new document in its section with a condition for loading it and its gr
 - [.claude/docs/rules/clean-code.md](.claude/docs/rules/clean-code.md) — every source edit or review.
 - [.claude/docs/arch-package.md](.claude/docs/arch-package.md) — adding, moving or deleting source files, packages or units.
 - [.claude/docs/arch-domain.md](.claude/docs/arch-domain.md) — changing responsibilities, models, use cases or storage.
-- [.claude/docs/arch-context.md](.claude/docs/arch-context.md) — changing dependencies, APIs or cross-unit data flow.
+- [.claude/docs/architecture/arch-context.md](.claude/docs/architecture/arch-context.md) — changing dependencies, APIs or cross-unit data flow.
 - [.claude/docs/navigation/codebase-memory.md](.claude/docs/navigation/codebase-memory.md) — structural exploration and impact analysis.
 - [.claude/docs/rules/tests.md](.claude/docs/rules/tests.md) — deciding whether tests are written, and before writing or changing one.
 - [.claude/docs/rules/comments.md](.claude/docs/rules/comments.md) — deciding whether a doc comment or a comment is written, and before writing or changing one.
@@ -116,3 +116,4 @@ Reuse the runner's evidence for the reviewed revision.
 - [.claude/docs/lint/expression-layout.rs.md](.claude/docs/lint/expression-layout.rs.md)
 - [.claude/docs/lint/function-body.rs.md](.claude/docs/lint/function-body.rs.md)
 - [.claude/docs/lint/region.md](.claude/docs/lint/region.md)
+- [.claude/docs/lint/unit-dependencies.md](.claude/docs/lint/unit-dependencies.md)

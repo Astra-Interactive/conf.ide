@@ -48,7 +48,7 @@ it. The sections Repository, What the model may import and Validation apply to e
 - **Typed identifiers** are value objects, and the one kind of model type a context may share with another.
   Across contexts a thing is referred to by its identifier; inside a context by reference. An identifier lives
   in the `model` of the capability that issues its values; another capability that refers to the thing depends
-  on that unit when the tables of `arch-context.md` allow it.
+  on that unit when the tables of `unit-dependencies.md` allow it.
 - A domain type carries no kind suffix: `Jail`, not `JailModel` or `JailEntity`. The technology representation
   carries the technology word (`JailRow`, `MoneyDropLocationTable`).
 - An entity gets no interface.

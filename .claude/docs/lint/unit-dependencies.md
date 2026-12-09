@@ -1,6 +1,7 @@
-## Boundaries between units
+## Unit dependencies
 
-This rule says how units relate: what one may depend on, what crosses between them and what is shared.
+This rule lists the edges between units and between the kinds inside a unit, for Kotlin and Rust alike. What
+crosses an allowed edge, the anti-corruption layer and `core` are `arch-context.md`.
 
 ### The dependency graph
 
@@ -13,8 +14,8 @@ This rule says how units relate: what one may depend on, what crosses between th
   the DI module of a unit it may depend on; the entry-point unit building the product units' DI modules.
   A public interface in an `api` unit of a state-holder or component kind (`viewmodel`, `feature`, `component`)
   is a contract.
-  Test source sets (in Rust, a crate's `test/` tree) may also use exported fake implementations
-  (`arch-package.kt.md`, `arch-package.rs.md`, Tests).
+  Test source sets (in Rust, a crate's `test/` tree) may also use exported fake implementations, as the test
+  source set row of Between units says (`arch-package.kt.md`, `arch-package.rs.md`, Tests).
   Nothing else crosses: no other implementation is called across units, no table, and no platform type into
   a platform-free unit (a plugin's `api` unit, `core/api`, the storage contracts unit). An app's UI `api`
   may expose its component's UI framework and the Compose model types allowed by `compose.kt.md`;
@@ -22,49 +23,26 @@ This rule says how units relate: what one may depend on, what crosses between th
 - A sub-context depends on another through that one's `api` unit (`command` → `gui/api` to call
   `AddRatingUseCase`, `command` → `vote/api` for a new capability). Only the entry-point unit depends on a
   feature's platform unit (`gui/bukkit`), and nothing depends on the entry-point unit. In an app, only the
-  entry-point unit depends on an `impl` unit, and a feature's UI unit (`impl-ui`) on the `impl` unit beside it.
-- Where a use case lives: `arch-package.md`, Units 4–6. A dependency the table below allows does not by itself
-  justify putting code in an `api` unit.
+  entry-point unit depends on an `impl` unit, and a feature's UI unit (`impl-ui`) on the `impl` unit beside it
+  when the configuration allows that edge (Between units).
 - Storage is reached through its contracts unit (`data/dao`). Only the technology unit (`data/exposed`) and
   the entry-point unit depend on the technology.
-- A sub-context publishes general events, shaped for no single consumer.
-
-### What crosses
-
-- A contract's signatures use the provider's own model types, placed with the contract. An identifier is
-  preferred over a whole object where the consumer only refers to something.
-- A sub-context never reads another's tables or files; it calls the storage contract.
-- A server and its client share wire types through a `<context>/contract` unit of serializable types and route
-  constants; neither side's model crosses the wire.
-
-### The anti-corruption layer
-
-- When a provider's model is not yours to control (an external library, a platform API, a remote system, a
-  third-party plugin), the integration with it is its own sub-context (`integration-<system>`) or a concept
-  inside one. It declares in its own words what it needs, translates at its
-  edge, and holds both what it calls on that system and what it exposes to it (`RatingPlaceholderExpansion`).
-- A framework type that leaks into a contract (a paging type, a platform location) is the violation to look
-  for: it is replaced by a model type and mapped in the implementation. A component's UI contract is the
-  exception: it may use its own UI framework (Decompose's `ComponentContext`, `Value`) and its own `Render()`, as
-  `arch-package.md`, Contracts and implementations, allows; a UI unit's models may carry Compose types as
-  `compose.kt.md` allows.
-
-### `core`
-
-- What `core` holds and what it depends on: `arch-package.md`, Units 1. It has the same concept → kind shape as
-  any unit.
-- A platform unit of `core` keeps implementations directly in concept packages (`arch-package.md`, Concepts
-  and kinds 2); the tables below apply to it unchanged.
-- A published library is a project of its own (`arch-package.md`, Units 1).
 
 ### Direction and enforcement
+
+Run the project's configured linter: it checks every row of the two tables below, the package names and the naming of
+implementations. The platform and framework imports of `model`, `api` and `usecase` are those of the linter's
+built-in framework list and the project's technology words (Kotlin `technologyWords`; Rust `platform-words` and
+`technology-words`). Whether a declaration crosses a unit boundary follows `arch-package.md`, Units 6.
+
+#### Inside a unit
 
 | Inside a unit | may depend on |
 |---|---|
 | `model` | other `model` packages: of a higher level or of another concept of the unit |
 | `api` (contracts) | `model`; runtime contract parameters of the `Factory` exception below (nested in Kotlin; a `<Type>Factory` trait in the contract's file in Rust) |
 | `usecase` | `api`, `model`, `util`, role kinds |
-| implementations (technology packages and units), `stub` | `api` (the contract they implement and the contracts they call), `model`, `util`, role kinds, and what sits in their own technology package or unit (`table`, `entity`, `database`, a helper class beside them); a router's implementation also the UI kinds it opens |
+| implementations (technology packages and units), `stub` | `api` (the contract they implement and the contracts they call), `model`, `util`, role kinds, and what sits in their own technology package or unit (`table`, `entity`, `database`, a helper class beside them); in Kotlin, a router's implementation also the UI kinds it opens |
 | `fake` (test implementations) | `api` (the contract it replaces; when that contract is a DI-module trait that exists by a trigger of `arch-package.md`, Contracts and implementations, that trait too), `model`, `util`, and the other fakes of its own unit's test sources and shared fakes that it hands out (in Rust, its crate's `test/` and `fixture/` trees); in Rust, a fake of the crate's `test/` tree also the `memory` implementation of its own concept |
 | entry-point and UI kinds, the project's own words for them included (`command`, `event`, `gui`, `slot`, `component`, `context`, `route`, `composable` and its sub-packages, `viewmodel`, `feature`, …), and `warmup`, `migration`, `error` | `usecase`, `api`, `model`, `util`, role kinds; `theme` for the Compose kinds; the other UI kinds of the same unit, with no cycle between them: a whole depends on its parts (a screen on its components and layouts, a menu on its slots), and a whole is used only by what hosts or opens it (a parent composable, a component's `Render()`, a router's implementation) |
 | `theme` (Compose) | `model`, `theme` (including the theme object's access to its `CompositionLocal`s) |
@@ -72,6 +50,9 @@ This rule says how units relate: what one may depend on, what crosses between th
 | role kinds | `model`, `util`, role kinds |
 | `di` | everything |
 | classes the platform constructs at the root of the entry-point unit | `di` to create and use the composition root; the UI kinds they host |
+
+`theme` and `composable` with its sub-packages are Kotlin words: a Rust package with either name fails the build,
+and a Rust UI crate takes its UI kind words from its framework and the project (`arch-package.rs.md`).
 
 A row names kinds, not concepts, except for the platform-constructed root classes. A kind may depend on the
 listed kinds of any concept and any higher level of its unit, with no cycle between packages
@@ -96,6 +77,8 @@ reference another contract solely as a runtime parameter of its creation functio
 The factory returns the enclosing contract, and a DI module implements it. This exception adds no permission
 for ordinary contract operations, implementation types or cycles.
 
+#### Between units
+
 | Between units | may depend on |
 |---|---|
 | entry-point unit | every product unit; no `<feature>/fake` in production source sets (in Rust, no `fake` feature in `[dependencies]`) |
@@ -103,7 +86,7 @@ for ordinary contract operations, implementation types or cycles.
 | an unsplit sub-context (`event-bukkit`) | `api` units, `core` and its platform unit, the storage contracts unit |
 | an `api` unit | other `api` units, the platform-free `core` (`core/api`), the storage contracts unit |
 | an `impl` unit (app) | its own `api`, other `api` units, `core` |
-| an `impl-ui` unit (app) | its own `api`, other `api` units, `core` and its design-system unit, the `impl` unit beside it; another feature's `impl-ui` when it composes them (`composition = "host"`) |
+| an `impl-ui` unit (app) | its own `api`, other `api` units, `core` and its design-system unit, the `impl` unit beside it when the configuration allows that edge (below); another feature's `impl-ui` when it composes them (`composition = "host"`) |
 | a technology unit (`data/exposed`, `chat/ktor`) | its own `api` unit (both unit paths have the same immediate parent), the storage contracts unit, platform-free `core` |
 | the storage contracts unit (`data/dao`) | `core` |
 | `contract` | nothing of the project |
@@ -113,25 +96,31 @@ for ordinary contract operations, implementation types or cycles.
 | `<feature>/fake` | the `api` it fakes |
 | a Rust `proc-macro` crate | nothing of the project; every production unit may depend on it, whatever its own row says, since the crates that expand its macros need it in their normal build |
 | a unit that serves or calls a context's routes | its row above, plus that context's `contract` unit |
-| a test source set (in Rust, a crate's `test/` tree with its `[dev-dependencies]`) | its unit's row above, plus shared fakes from `<feature>/fake` or `testFixtures` (in Rust, another crate's `fixture/` tree through its `fake` feature); these additions are test-only dependencies |
+| a test source set (in Rust, a crate's `test/` tree with its `[dev-dependencies]`) | its unit's production row above, plus shared fakes from `<feature>/fake` or `testFixtures` (in Rust, another crate's `fixture/` tree through its `fake` feature; the `fake` feature of an `api` or the storage contracts crate is allowed whatever the row says); these additions are test-only dependencies |
 
 A technology unit's own `api` allowance does not permit dependencies on another sub-context's `api`,
 including a nested unit with a different immediate parent.
 
-No cycles between production units or between packages. Test-only dependencies do not become production
+A mixed `core` (one unit, not split into `core/api` and a platform unit) holds no platform types except the
+framework registration interfaces, so a row that names the platform-free `core` accepts it.
+
+The `impl-ui` → sibling `impl` edge exists only when the configuration allows it: Kotlin
+`ImplementationAccess.SIBLINGS`, Rust `implementation-access = "siblings"`. Siblings is the default; Kotlin
+`ImplementationAccess.NONE` or Rust `implementation-access = "none"` forbids the edge.
+
+No cycles between production units or between packages. Test-only dependencies never become production
 edges; each compilation's dependency graph must remain acyclic. Only test source sets consume a
-`<feature>/fake` unit or a Rust `fake` feature. These two tables are the whole list.
+`<feature>/fake` unit or a Rust `fake` feature. These two tables are the whole list, plus the per-unit exceptions
+the user approved in the linter configuration (Kotlin `allowedDependencies`; Rust
+`[package.metadata.klibs-rules.checks.allowed-dependencies]`, `exceptions.rs.md`).
+
+#### Fixed kinds
 
 The fixed kinds are `api`, `model`, `usecase`, `util`, `di`, `theme`, `stub`, `warmup`, `migration`, `error`,
 `table`, `entity`, `database`, `composable` (its sub-packages are kinds too: `screen`, `component`, `layout`, a
 project's own word) and `fake` (in a test tree, `testFixtures` or a `<feature>/fake` unit; Rust: `test/` or
-`fixture/`). A technology package is named after a library the unit depends on, or `file`, `memory` (Rust also
-`system`). Entry-point, UI and role-kind words are those in the project's linter configuration (Kotlin
-`entryPointWords`, `roleKinds`; Rust `entry-point-words`, `role-kinds`); the Kotlin linter's built-in entry-point
-and UI words include `component`, `viewmodel` and `feature`, and `entryPointWords` adds the project's own. Any
-other package that holds files fails the build.
-
-Run the project's configured linter: it checks every row of these tables, the package names and the naming of
-implementations. The platform and framework imports of `model`, `api` and `usecase` are those of the linter's
-built-in framework list and the project's technology words (Kotlin `technologyWords`; Rust `platform-words` and
-`technology-words`). Whether a declaration crosses a unit boundary follows `arch-package.md`, Units 6.
+`fixture/`); `theme` and `composable` are Kotlin only. A technology package is named after a library the unit
+depends on, or `file`, `memory` (Rust also `system`). Entry-point, UI and role-kind words are those in the
+project's linter configuration (Kotlin `entryPointWords`, `roleKinds`; Rust `entry-point-words`, `role-kinds`);
+the Kotlin linter's built-in entry-point and UI words include `component`, `viewmodel` and `feature`, and
+`entryPointWords` adds the project's own. Any other package that holds files fails the build.

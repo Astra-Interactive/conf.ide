@@ -6,9 +6,9 @@ version: 3.3.0
 
 # Package layout
 
-The rules `arch-package.md`, `arch-domain.md` and `arch-context.md` (the first two with their `.kt.md` and
-`.rs.md` companions) say what a finished tree looks like. This skill is the order of steps for getting there and
-the checklist for proving it; it states no rule. Read the rules it points to.
+The rules `arch-package.md`, `arch-domain.md`, `arch-context.md` and `unit-dependencies.md` (the first two with
+their `.kt.md` and `.rs.md` companions) say what a finished tree looks like. This skill is the order of steps for
+getting there and the checklist for proving it; it states no rule. Read the rules it points to.
 
 ## 1. Before the first new file
 
@@ -20,7 +20,7 @@ rows above it.
 | no new file | nothing here | none |
 | files in existing kind packages | `arch-package.md`: the kind table and names | place by the kind table |
 | a new package | + `arch-package.md`: Concepts and kinds (the path of a source file) | the planned tree in the final message |
-| a new unit, a dependency between units, or a move of existing code | + `arch-package.md`: Units, Existing code; `arch-context.md` | the full procedure below |
+| a new unit, a dependency between units, or a move of existing code | + `arch-package.md`: Units, Existing code; `arch-context.md`; `unit-dependencies.md` | the full procedure below |
 | a type with rules, a repository, a use case | + `arch-domain.md` and its language companion | as the row above that matches its files |
 
 The full procedure:

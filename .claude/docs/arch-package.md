@@ -132,7 +132,7 @@ which holds the classes the platform constructs beside its `di`.
    The platform unit of `core` (`core/bukkit`, `CorePlatform`) has the same placement exception: its
    implementations and their helpers may sit directly in a concept (`item/ItemStackSerializer`). Its root
    still holds packages only; explicit `api`, `model`, `util` and `di` packages keep their usual rules.
-   The tables of `arch-context.md` apply to it unchanged. Assembly of a configured serializer format that
+   The tables of `unit-dependencies.md` apply to it unchanged. Assembly of a configured serializer format that
    registers concrete implementations belongs to `di`, not `util`.
 
    ```
@@ -257,7 +257,7 @@ which holds the classes the platform constructs beside its `di`.
   imports in the file and other declarations in `core` keep their restrictions. Explicit `api`, `model`,
   `usecase` packages and platform-free API/contract units do not gain this exception.
 - A cache over storage: `arch-domain.md`, Repository.
-- Dependency direction: the tables of `arch-context.md`. A use case and a domain contract import no platform or
+- Dependency direction: the tables of `unit-dependencies.md`. A use case and a domain contract import no platform or
   framework type; a framework registration interface has only the signature exception above. A Decompose
   component's interface may import its UI framework (Decompose's `ComponentContext`, `Value`), nothing else of
   the platform; a state holder imports no UI framework type.
@@ -296,7 +296,7 @@ which holds the classes the platform constructs beside its `di`.
   file, a class name, DI wiring) happens only after the user approved a printed tree "before → after". A request
   such as "fix the issues" is not that approval. Without it the rules apply to new files only. A declaration's
   place is decided when it is created; a later consumer uses it where it is when the dependency tables of
-  `arch-context.md` allow that edge; when they do not, the final message lists the move and the task stops short
+  `unit-dependencies.md` allow that edge; when they do not, the final message lists the move and the task stops short
   of that consumer. Three changes are approved in advance, each printed in the task's planned tree: an app use
   case's, state holder's or component's interface that another unit calls moves to the owner's `api` unit (its
   class becomes `Default…`, one DI line changes); an in-memory double that production code starts to construct
