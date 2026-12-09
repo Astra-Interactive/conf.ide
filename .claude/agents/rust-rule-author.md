@@ -16,8 +16,9 @@ Development section of `rules-rust/README.md` gives the layout and the expected 
 
 Steps:
 
-1. Read the document the rule implements (`.claude/docs/<rule>.rs.md`, or the language-neutral `arch-*.md`
-   it applies; the linter-enforced documents are in `.claude/docs/lint/`; for a rule about tests, the
+1. Read the document the rule implements (`.claude/docs/lint/<rule>.rs.md`, or the language-neutral
+   `.claude/docs/lint/<rule>.md`, and the decision document it applies, which lives in
+   `.claude/docs/architecture/`; a lint document exists only for some decisions; for a rule about tests, the
    `testing-rust` skill, `.claude/skills/testing-rust/SKILL.md`) in full. Quote the sentences the rule enforces. If the document is ambiguous, stop and ask
    one precise question; do not pick an interpretation silently.
 2. Read the existing rule, its tests and its case workspaces. The rule's existing tests and the lines of

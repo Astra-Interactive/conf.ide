@@ -74,7 +74,7 @@ lifecycle and what `RootModule` lists: `di-manual.rs.md`.
 - A type has behaviour (`arch-package.md`, Files) when it has a hand-written `impl` block with a function body, a
   trait `impl` included; a derive is not behaviour.
 - The type's file holds its derives, its `impl` blocks and its trait `impl`s; what a model's file may hold is in
-  `arch-domain.rs.md`. A file that declares a type holds no free function: a helper is a private associated
+  `domain-shape.rs.md`, Model shape. A file that declares a type holds no free function: a helper is a private associated
   function of the `impl`, or a function in the `util` of the level that uses it.
 - A contract of this crate implemented for a type another crate declares (`impl InvoiceScreen for Window`; the
   orphan rule allows it because the trait is local) is Rust's form of a Kotlin adapter class that would hold only

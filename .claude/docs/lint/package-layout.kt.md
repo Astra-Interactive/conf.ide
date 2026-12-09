@@ -76,7 +76,7 @@ reports:
   path (`java-test-fixtures` for JVM units, `android { testFixtures { enable = true } }` for Android units),
   consumed with `testImplementation(testFixtures(projects.modules.jail.api))`. A Multiplatform unit has no
   `testFixtures`: its shared fakes go to `commonMain` of a sibling unit `<feature>/fake`, in
-  `<unit root>/<concept>/fake/` (`payment/fake`: `offer/fake/FakePaymentApi.kt`). They are public and are
+  `<unit root>/<concept>/fake/` (`payment/fake`: `offer/fake/FakePaymentGateway.kt`). They are public and are
   consumed through a test source set's dependencies, never a production source set's. This is the exception
   to `fake` being confined to a test tree; the fake unit still depends on the `api` it fakes, not its `impl`.
 - Which suites exist: `arch-package.kt.md`, Tests.

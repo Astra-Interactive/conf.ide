@@ -6,8 +6,8 @@ version: 3.3.0
 
 # Package layout
 
-The rules `arch-package.md`, `arch-domain.md` and `package-layout.md` with their `.kt.md` and `.rs.md` companions,
-`arch-context.md` and `unit-dependencies.md` say what a finished tree looks like. This skill is the order of steps for
+The rules `arch-package.md`, `arch-domain.md`, `package-layout.md` and `domain-shape.md` with their `.kt.md` and
+`.rs.md` companions, `arch-context.md` and `unit-dependencies.md` say what a finished tree looks like. This skill is the order of steps for
 getting there and the checklist for proving it; it states no rule. Read the rules it points to.
 
 ## 1. Before the first new file
@@ -190,11 +190,11 @@ unit. Dependencies: `jail/bukkit` → `jail/api`; `home` → `jail/api`; `jail/a
 ```
 core/ui                         …core.ui: theme/AppTheme.kt  composable/ButtonComposable.kt
 components/shop/payment/api     …shop.payment.api
-  offer/api/PaymentApi.kt  offer/model/Plan.kt  offer/stub/StubPaymentApi.kt
+  offer/api/PaymentGateway.kt  offer/model/Plan.kt  offer/stub/StubPaymentGateway.kt
   offer/usecase/CheckSubscriptionUseCase.kt (interface)
   offer/component/OfferComponent.kt (interface: another unit opens the offer)
 components/shop/payment/impl    …shop.payment.impl
-  offer/usecase/DefaultCheckSubscriptionUseCase.kt  offer/ktor/KtorPaymentApi.kt  offer/di/PaymentModule.kt
+  offer/usecase/DefaultCheckSubscriptionUseCase.kt  offer/ktor/KtorPaymentGateway.kt  offer/di/PaymentModule.kt
 components/shop/payment/impl-ui …shop.payment.implui
   offer/composable/OfferScreenComposable.kt  offer/component/DefaultOfferComponent.kt
   offer/di/PaymentUiModule.kt

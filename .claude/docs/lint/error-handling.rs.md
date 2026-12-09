@@ -28,7 +28,7 @@ deriving `Debug` and `thiserror::Error`: a variant per failure, its `#[error("â€
 the values the message names. A cause from code you do not own is the `#[source]` field
 `source: Box<dyn Error + Send + Sync>`, Rust's form of Kotlin's `cause: Throwable`, so the family names no foreign
 error type and stays `Send + Sync` (API Guidelines C-GOOD-ERR). An error of a family reaches a panic only in the
-`new` of a model type with an invariant (`arch-domain.rs.md`); everywhere else your own code returns it.
+`new` of a model type with an invariant (`domain-shape.rs.md`, Invariants); everywhere else your own code returns it.
 
 ```rust
 // model/order_error.rs: the enum and every variant, one file

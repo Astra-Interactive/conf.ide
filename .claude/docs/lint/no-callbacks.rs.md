@@ -49,7 +49,7 @@ outcome, `Option` when absence is the only failure.
 
 - `watch` for state: the holder keeps the `watch::Sender`, a reader gets a `watch::Receiver` (`borrow()` for the
   value, `changed()` to wait for the next one), and the write rules are in `async.rs.md`. Events reach a
-  subscriber as a stream of a model enum, `BoxStream<'static, Event>` (`arch-domain.rs.md`). Behind it:
+  subscriber as a stream of a model enum, `BoxStream<'static, Event>` (`domain-shape.rs.md`, Contracts). Behind it:
   - a `broadcast` channel for an event several subscribers read. Its capacity is a required argument; `send` fails
     and drops the event while nobody is subscribed; a subscriber that falls behind by more than the capacity
     receives `RecvError::Lagged(n)` and has skipped `n` events;

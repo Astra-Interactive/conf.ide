@@ -5,7 +5,8 @@ is and what it holds. `arch-context.md` says what crosses a unit boundary. `arch
 `arch-package.rs.md` say how Kotlin and Rust write these decisions and state the placement rules only that
 language has. The names and shapes the linter reports (forbidden and plural package names, implementation names,
 visibility, build files and manifests, the test tree) are `package-layout.md` and its `.kt.md` and `.rs.md`
-companions. The skill is the order of steps and states no rule.
+companions; those of the domain building blocks are `domain-shape.md` and its companions. The skill is the
+order of steps and states no rule.
 
 **Load the `package-layout` skill before the first new file of a task.**
 
@@ -258,11 +259,12 @@ How packages are named, and the words no package takes: `package-layout.md`, Con
 - A cache over storage: `arch-domain.md`, Repository.
 - Dependency direction: the tables of `unit-dependencies.md`. A use case, a model and a domain contract import no
   platform or framework type, Decompose included (a model's exceptions: `arch-domain.md`, What the model may
-  import); a framework registration interface has only the signature exception above. A Decompose component is not a state holder: the component and its interface may import its
-  UI framework (Decompose's `ComponentContext`, `Value`, and the UI toolkit of its `Render(Modifier)`), nothing
+  import); a framework registration interface has only the signature exception above. A Decompose component is not
+  a state holder: the component and its interface may import its UI framework (Decompose's `ComponentContext`,
+  `Value`, and the UI toolkit of its `Render(Modifier)`), nothing
   else of the platform. A state holder (`viewmodel`, `feature`) imports no UI framework type; Kotlin's line
   between the Compose runtime and Compose UI: `arch-package.kt.md`, Entry points, use cases and the platform.
-- No pass-through and no use case calling another: `arch-domain.md`, Use case.
+- No pass-through and no use case calling another: `domain-shape.md`, Use case shape.
 
 ### Files
 
