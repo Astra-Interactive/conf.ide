@@ -49,17 +49,26 @@ design-system unit (`core/ui`: a unit path, which may keep its word, not a packa
   block; the declarations beside them are a `private object` of the file's constants (Constants of a
   composable) and the public `<Component>Defaults` object of a design-system
   component (`<Component>` being its composable's name without `Composable`), in that component's file
-  (Material's shape: `GlassButtonDefaults` in `GlassButtonComposable.kt`). An extension of a type the project
-  does not declare (`Modifier`, `DrawScope`, `Brush`, `String`) that only this file uses, a `@Composable` one
-  or one returning a Compose type included, is `private` in this file; one that several files use is
-  `util/<Subject>Ext.kt` of the level, like any extension. An extension of the project's own type is a rule of
-  that model and goes to `util/<Type>Ext.kt` of the level even when one file uses it. There is no
-  `composable/util`. A pure function over a domain type is placed by the domain rule: the `util` of the level
-  that uses it, the type's own unit once two units use it; never in a composable file. A file of functions
-  with no `@Composable` in it (`DrawScope.draw…` extensions, a brush builder) is a `util` file, never in
-  `composable`, under the ordinary names: `checkout/util/DrawScopeExt.kt` for the drawing extensions of the
-  payment card, `util/LinearGradient.kt` for `buildLinearGradient(angleDegrees, size, stops)`. A `DrawScope` extension one composable file uses stays `private` there, like any extension
-  of a library type.
+  (Material's shape: `GlassButtonDefaults` in `GlassButtonComposable.kt`). The file has no class, so
+  `arch-package.md`, Files, places a function by its test. A step of this composable is a `private` top-level
+  function of this file that works on Compose types or on this composable's own drawing or layout: a
+  `@Composable` one, one returning a Compose type, a `Modifier` or `DrawScope` extension.
+  `DrawScope.drawCardGlow(cardBounds)` names this composable's values, so the answer is "no" and it stays
+  `private` here. The linter lets a `private` extension stay in a composable file only when its receiver resolves
+  to a Compose type (`androidx.compose.*`, `org.jetbrains.compose.*`, by explicit import, fully qualified name or a
+  Compose wildcard import); a project type as receiver, a UI model in `model` included, gets the domain rule's
+  message, any other receiver the message that offers both homes. A function over the screen's own UI model type
+  goes by the test like any function: most read without this composable and go to `util`, one that names this
+  composable's own values stays a `private` top-level function, not an extension (a `private` extension of a
+  project type is reported by `UtilShape`). The linter does not judge a `private` function that is no extension.
+  A general operation is `util/<Subject>Ext.kt` of the level even when one file uses it, `internal`:
+  `DrawScope.drawDashedLine(from, to)`, `String.toSlug()` and a mapping of a domain type to what composables show
+  (`SubscriptionPlan.toContent()`) read without this composable, so the answer is "yes". A pure function over a
+  domain type is placed by the domain rule: the `util` of the level that uses it, the type's own unit once two
+  units use it; never in a composable file. There is no `composable/util`. A file of functions with no
+  `@Composable` in it (`DrawScope.draw…` extensions, a brush builder) is a `util` file, never in `composable`,
+  under the ordinary names: `checkout/util/DrawScopeExt.kt` for the drawing extensions of the payment card,
+  `util/LinearGradient.kt` for `buildLinearGradient(angleDegrees, size, stops)`.
 - The file rule has no exception for `private` types of a composable file. A `data class` goes to `model` as
   data (`arch-domain.md`), its formulas to `util` (`arch-domain.md`, Rules live in `util`), a screen state's
   derived fields aside (Derived values); an `enum` created for
@@ -101,10 +110,11 @@ design-system unit (`core/ui`: a unit path, which may keep its word, not a packa
 A composable reads a resource through `DrawableResource.asPainter()` and `StringResource.asComposableString(…)`,
 never through `painterResource(…)` or `stringResource(…)` directly. The extensions come from mikro when the
 project's mikro has them; otherwise the project declares them once (`util/DrawableResourceExt.kt`,
-`util/StringResourceExt.kt`), in the design-system unit's `util` when two or more UI units use them at creation,
-else in the `util` of the one UI unit that uses them; a later UI unit uses them as `arch-package.md`, Existing
-code says. The string key itself, its file and its placeholders follow the
-`string-resources` skill (`.claude/skills/string-resources/SKILL.md`).
+`util/StringResourceExt.kt`): they are general operations, so they sit in the `util` of the level that uses them
+(`arch-package.md`, Files; Concepts and kinds 7), the design-system unit's when two or more UI units use them at
+creation, else the one UI unit's, `internal`; a later UI unit uses them as `arch-package.md`, Existing code says.
+The string key itself, its file and its placeholders follow the `string-resources` skill
+(`.claude/skills/string-resources/SKILL.md`).
 
 ### Constants of a composable
 
@@ -224,6 +234,16 @@ top of the file. Preview constants start with `PREVIEW_`, preview vals with `Pre
 the block carries `Preview` in its name (`<Composable><Scenario>Preview` for a `@Preview`, `<Composable>`
 being the composable's name without `Composable`, as the skill says; `OrderSummaryPreviewSheet` for a helper).
 This is an exception to rule 1 of the code-ordering rule.
+
+Only functions annotated `@Preview` or a standard multipreview annotation (`@PreviewLightDark`,
+`@PreviewScreenSizes`, `@PreviewFontScale`, `@PreviewDynamicColors`) do not count toward `TooManyFunctions`; a helper
+composable or a fixture function of the preview block has none of them and counts. A project's own multipreview
+annotation is added by name to `TooManyFunctions.ignoreAnnotatedFunctions` in the project's
+`config/detekt/detekt.yml`; that list replaces the bundled one, so it repeats `Preview` and the standard names.
+Further splitting of a composable file is allowed above 400 lines (`arch-package.md`, Files), but a file with more
+than 11 counted functions moves a whole group into a second file of the same package whatever its length: a part of
+the screen with its private steps, its previews staying with their composable. The second file is named after its
+own top composable, like any composable file.
 
 ```kotlin
 @Composable

@@ -59,7 +59,19 @@ reports:
   named class inside a function body, never an `inner class`. An anonymous `object :` inside a function only
   implements a type the project does not declare (a library's listener in a bridge, `no-callbacks.kt.md`).
 - A file of top-level functions is named after what they do (`DurationFormat.kt`, `TransferLimit.kt` for a
-  rule over several types), never `Utils.kt`.
+  rule over several types), never `Utils.kt`. In a `util` package a file whose functions all extend one receiver
+  type is `<Subject>Ext.kt`, the subject being the receiver type (a nested receiver after its outermost type, its
+  full name or its own name); for a collection or flow of one type argument, its element type, through nested
+  containers to the innermost concrete type (`List<List<Price>>.total()` is in `PriceExt.kt`); for a function type,
+  its receiver (`Coloring.() -> Unit`) or else its first parameter type (`(Coloring) -> Unit`; both are in
+  `ColoringExt.kt`), annotations and `suspend` ignored, and `FunctionExt.kt` when it has no parameter or a type
+  parameter first. A type parameter or a star projection inside a container is never a subject, so the container
+  names the file (`fun <T> List<T>.second()` is in `ListExt.kt`), and `Map` and `MutableMap` are named literally
+  (`MapExt.kt`). A bare type-parameter receiver takes its first upper bound (`fun <T : Comparable<T>> T.clampTo()`
+  is in `ComparableExt.kt`), an unbounded one `Any` (`AnyExt.kt`), never the parameter's name (`TExt.kt`). A file
+  split by topic from a larger one adds a capitalized qualifier, `<Subject><Topic>Ext.kt` (`StringFormatExt.kt`, `StringParseExt.kt`); a file mixing
+  receivers is named after what its functions do. `UtilFileName` reports a vague name such as `Utils.kt` and a file
+  of one receiver's extensions that is not named after its receiver.
 
 ### Tests
 

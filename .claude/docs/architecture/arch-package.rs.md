@@ -74,8 +74,21 @@ lifecycle and what `RootModule` lists: `di-manual.rs.md`.
 - A type has behaviour (`arch-package.md`, Files) when it has a hand-written `impl` block with a function body, a
   trait `impl` included; a derive is not behaviour.
 - The type's file holds its derives, its `impl` blocks and its trait `impl`s; what a model's file may hold is in
-  `domain-shape.rs.md`, Model shape. A file that declares a type holds no free function: a helper is a private associated
-  function of the `impl`, or a function in the `util` of the level that uses it.
+  `domain-shape.rs.md`, Model shape. A file that declares a type holds no free function. The test of
+  `arch-package.md`, Files, places a function: a step is a private associated function of the `impl`, even when
+  the `impl` grows (`fn refresh_stale_entries(&mut self)`); a general operation is in the `util` of the level that
+  uses it, even with one user: a method in `util/<type>_ext.rs`
+  (`impl JailInmate { pub(crate) fn is_sentence_over(&self, now: SystemTime) -> bool }`) or a free function in a
+  file named after the decision (`util/duration_format.rs`,
+  `pub(crate) fn format_duration(duration: Duration) -> String`), `pub(crate)` when only its crate uses it, `pub`
+  when another crate does (`package-layout.rs.md`, Visibility). A method that reads the state or dependencies of a
+  project struct that keeps them (a repository implementation, a use case, anything built by DI or holding state)
+  is its own member, private except where the struct's role allows more public methods (a use case has only
+  `invoke`, so its steps stay private; a repository implementation's public methods are only its trait's, so a
+  method that reads its client stays private); a rule over the fields of a model struct (`JailInmate`) or over a library
+  type is a general operation in `util`. No struct exists only to hold another struct's steps, and none is a
+  `Helper`, `Manager`, `Controller`, `Util` or `Utils`: a part with a role of the project is placed by the kinds, as
+  `arch-package.md`, Files, lists them. A private method called once stays a method (`function-body.rs.md`).
 - A contract of this crate implemented for a type another crate declares (`impl InvoiceScreen for Window`; the
   orphan rule allows it because the trait is local) is Rust's form of a Kotlin adapter class that would hold only
   that value. The `impl` stands alone in a file of the technology module named after the type's crate, named

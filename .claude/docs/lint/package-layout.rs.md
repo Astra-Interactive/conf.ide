@@ -252,9 +252,12 @@ file; the linter also reports:
 - A type that is a field type of exactly one type sits in that type's file, as does an enum used only through
   one type; any other type is its own file.
 - A file of free functions is named after what they do (`duration_format.rs`, `transfer_limit.rs` for a rule
-  over several types); never `utils.rs`, `helpers.rs` or `extensions.rs`. A `const` or `static` that the
-  functions of a `util` file use, or that the `impl` of its `<Type>Ext` trait uses, may stay in that file; a file
-  with no function and no `impl` holds no `const` or `static`.
+  over several types); never `utils.rs`, `helpers.rs` or `extensions.rs`. A `const` or a `static` of plain
+  constant data that the functions of a `util` file use, or that the `impl` of its `<Type>Ext` trait uses, may stay
+  in that file; a `static mut`, a `static` of `Mutex`, `RwLock`, an atomic, `RefCell`, `Cell`, `OnceLock` or
+  `LazyLock` (`LazyLock<Regex>` included), `lazy_static!` and a `thread_local!` of a state type are reported by
+  `GlobalState` in any module, `util` included (`di-manual.rs.md`). A file with no function and no `impl` holds no
+  `const` or `static`.
 - An inherent `impl <Type>` sits in the type's file or in `util`; another kind holds such blocks only when it is
   listed in `extension-kinds`, a per-project setting the user approves (`exceptions.rs.md`).
 - Never an item (`struct`, `enum`, `union`, `trait`, `impl`, `mod`) inside a function body. Functions are never

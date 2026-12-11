@@ -143,11 +143,13 @@ Failure follows the error-handling rule: `Result<T>`, a sealed result when the c
 
 ### The bridge
 
-- A library callback is converted in the technology package or unit of that library: inside the
-  implementation of a contract, or as an extension of the library's own type (`ExoPlayer.asPlaybackStateFlow()`)
-  in the `util` of the unit that is wholly that library. The contract in `api` declares only `suspend` functions and `Flow`s; `usecase`,
-  `model`, a view model and a composable never see the library's callback or listener type. This is the
-  anti-corruption boundary of `arch-context.md`.
+- A library callback is converted in the technology package or unit of that library: inside the implementation
+  of a contract, or, for a stream only, as an extension of the library's own type that returns a `Flow`
+  (`ExoPlayer.asPlaybackStateFlow()`) in the `util` of the unit that is wholly that library. A one-result bridge is a
+  `suspend` function, so it lives in the implementation class and never in `util` (`UtilPurity`,
+  `domain-shape.kt.md`). The contract in `api` declares only `suspend` functions and `Flow`s; `usecase`, `model`, a
+  view model and a composable never see the library's callback or listener type. This is the anti-corruption
+  boundary of `arch-context.md`.
 - Before writing a bridge, use the adapter that exists: the library's own (`Task.await()`,
   `CompletableFuture.await()`, Firebase `snapshots()`, RevenueCat `awaitCustomerInfo()`) or the project's
   (AstraLibs `flowEvent<T>()` for platform events), as `clean-code.kt.md`, Functions, says of a helper.

@@ -8,7 +8,7 @@ crosses an allowed edge, the anti-corruption layer and `core` are `arch-context.
 - The units' production dependencies form an acyclic graph. An edge is one of these kinds: a use of an `api`
   unit or of the storage contracts unit (its contracts, models, model rules in `util`, use cases, its `stub`
   implementations and, in a plugin's `api` unit or the storage contracts unit, its `memory` implementations); a
-  subscription to its events; a use of `core` (its models, helpers and scopes); a use of a
+  subscription to its events; a use of `core` (its models, util functions, generic classes and scopes); a use of a
   context's `contract` unit; a unit implementing a contract of a unit it may depend on (a technology unit the
   storage contracts or its own `api`, a platform unit its own `api`, a `<feature>/fake` the `api` it fakes); a DI module taking
   the DI module of a unit it may depend on; the entry-point unit building the product units' DI modules.
@@ -44,7 +44,7 @@ skill.
 | `model` | other `model` packages: of a higher level or of another concept of the unit |
 | `api` (contracts) | `model`; runtime contract parameters of the `Factory` exception below (nested in Kotlin; a `<Type>Factory` trait in the contract's file in Rust) |
 | `usecase` | `api`, `model`, `util`, role kinds |
-| implementations (technology packages and units), `stub` | `api` (the contract they implement and the contracts they call), `model`, `util`, role kinds, and what sits in their own technology package or unit (`table`, `entity`, `database`, a helper class beside them); in Kotlin, a router's implementation also the UI kinds it opens |
+| implementations (technology packages and units), `stub` | `api` (the contract they implement and the contracts they call), `model`, `util`, role kinds, and what sits in their own technology package or unit (`table`, `entity`, `database`, a class only they use beside them); in Kotlin, a router's implementation also the UI kinds it opens |
 | `fake` (test implementations) | `api` (the contract it replaces; when that contract is a DI-module trait that exists by a trigger of `arch-package.md`, Contracts and implementations, that trait too), `model`, `util`, and the other fakes of its own unit's test sources and shared fakes that it hands out (in Rust, its crate's `test/` and `fixture/` trees); in Rust, a fake of the crate's `test/` tree also the `memory` implementation of its own concept |
 | entry-point and UI kinds, the project's own words for them included (`command`, `event`, `gui`, `slot`, `component`, `context`, `route`, `composable` and its sub-packages, `viewmodel`, `feature`, …), and `warmup`, `migration`, `error` | `usecase`, `api`, `model`, `util`, role kinds; `theme` for the Compose kinds; the other UI kinds of the same unit, with no cycle between them: a whole depends on its parts (a screen on its components and layouts, a menu on its slots), and a whole is used only by what hosts or opens it (a parent composable, a component's `Render()`, a router's implementation) |
 | `theme` (Compose) | `model`, `theme` (including the theme object's access to its `CompositionLocal`s) |

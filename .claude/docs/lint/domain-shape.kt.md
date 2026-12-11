@@ -18,6 +18,22 @@ edge cases they keep are `domain-shape.md`, Util function form: a typed identifi
 `create<Type>` and `parse<Type>` are top-level functions. A transition and an extension of one model type are in
 `util/<Type>Ext.kt` (`arch-domain.md`, Rules live in `util`).
 
+`UtilPurity` reports what `util` may not do: it does no I/O and keeps no state (`arch-package.md`, Concepts and
+kinds 3, the `util` row). It reports, in a `util` package:
+
+- a `suspend` function: a suspending function does I/O, so it is a contract's or a use case's (`arch-domain.md`,
+  Domain service, Contract or function);
+- a top-level `var`;
+- a top-level `val` that holds mutable state: `MutableStateFlow`, `MutableSharedFlow`, `MutableList`, `MutableMap`,
+  `MutableSet`, `MutableCollection`, `MutableState` and the typed `Mutable…State` types (`MutableIntState`),
+  `SnapshotStateList`, `SnapshotStateMap`, `Mutex`, an `Atomic…` class or `java.util.concurrent.atomic.*`.
+
+A `val` holds state by its declared type or by its initializer's outermost call (`apply` and `also` looked
+through), either one: `mutableListOf`, `mutableMapOf`, `mutableSetOf` and the Compose mutable-state builders
+(`mutableStateOf`, `mutableStateListOf`, `mutableIntStateOf`) count. An extension property, a `const val`, a function
+type, a lambda, a delegate, a getter, an enum entry and a `val` of immutable values are not state. The owner of such
+state is the class that keeps it; a `util` function takes the value as a parameter.
+
 ### Factory functions
 
 - `CompanionFactoryFunction`: a `create…` or `parse…` function in a `companion object` of a model type is

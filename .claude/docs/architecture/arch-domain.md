@@ -120,6 +120,19 @@ which lives in `service/`. In Kotlin a subclass of a platform service keeps the 
 that type lives in `service/` or in the entry-point unit (`domain-shape.kt.md`, Forbidden names); Rust has no
 subclassing and no such exception.
 
+**Contract or function.** A step of one class's algorithm is a private member of that class (`arch-package.md`,
+Files). Anything else is asked in this order, and the first yes decides:
+
+1. Does it need I/O, a platform effect (send, spawn, schedule) or state kept between calls? A contract.
+2. Does a second policy, chosen at runtime, exist or arrive in this task? A contract.
+3. Otherwise a function: an extension or a top-level function in `util` (Rules live in `util`).
+
+The order runs inside the five triggers of `arch-package.md`, Contracts and implementations, which stay as they
+are: a fake is written only for a contract over I/O or the platform, and a test feeds a rule its inputs instead of
+replacing its answer. A function that takes `now` as a parameter is pure, case 3 (`JailInmate.isSentenceOver(now)`);
+a class that reads the time takes `kotlin.time.Clock` through its constructor, and the project declares no clock
+interface of its own. `SentenceOverDetector` with one implementation and no dependency is a function.
+
 ### Domain event
 
 - An event type is one a contract publishes as a `Flow` (Rust: a stream); it is a model type in `model` with

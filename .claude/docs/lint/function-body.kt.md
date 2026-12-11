@@ -14,7 +14,10 @@ scope functions or chained calls. The limits are the project's detekt values, th
 - `ComplexInterface` reports an interface with more than 10 non-private members, its companion's not counted;
 - `NestedScopeFunctions` reports `apply`, `run`, `with`, `let` or `also` called inside another of them;
 - `MaxChainedCallsOnSameLine` reports more than 5 chained calls on one line;
-- `LargeClass` reports a class over 600 lines.
+- `LargeClass` reports a class over 600 lines;
+- `TooManyFunctions` reports a file, class, interface, object or enum with more than 11 functions, private ones
+  counted; functions annotated `@Preview` or a standard multipreview annotation (`compose.kt.md`, Previews) are not
+  counted; the remedy is `arch-package.md`, Files.
 
 ### A function asks for the exact type
 
@@ -71,10 +74,11 @@ sits in the body of a `for`, `while` or `do`-`while` loop or in an `if` or `when
 ### A private function called from one place is inline
 
 A private function called from one place is written inline at its call site; reading the steps in place is easier
-than following a name. It stays a function only where a rule extracts it: a body over the `LongMethod` or
-`NestedBlockDepth` limit (Size), a `when` branch that is its own `@Composable`
+than following a name. A private function stays a function only where a rule extracts it: a body over the
+`LongMethod` or `NestedBlockDepth` limit (Size), a `when` branch that is its own `@Composable`
 (`compose.kt.md`, Branches), a screen-level composable (the `compose-hoisting` skill), a pure transition in `util`
-(`arch-domain.md`, Rules live in `util`).
+(`arch-domain.md`, Rules live in `util`). The placement rule for a step of a class (`arch-package.md`, Files) says
+where a step lives once it is a function; it does not ask for one to be extracted.
 
 `SingleUsePrivateFunction` reports a `private` top-level or member function with a body that its file calls from
 exactly one place inside another named function. Calls are matched by name alone: `this.name()`, `other.name()`

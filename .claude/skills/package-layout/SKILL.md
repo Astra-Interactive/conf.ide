@@ -1,7 +1,7 @@
 ---
 name: package-layout
 description: Plan and review where new source files, packages and build units go in Kotlin and Rust projects: use it before the first new file of any task (feature, bugfix, refactor, test), whenever a task may need a new package, Gradle module or Cargo crate, and before moving or merging anything that exists.
-version: 3.3.0
+version: 3.4.0
 ---
 
 # Package layout
@@ -69,8 +69,10 @@ Each test is the question and the rule that answers it.
 **T2. Is this a use case, and where?** `arch-domain.md`, Use case says whether; `arch-package.md`, Units 4–6
 says the unit and whether an interface is needed, with the consumer table of step 1.5 for an `api` unit.
 
-**T3. Which concept and which kind?** The path and the concept: `arch-package.md`, Concepts and kinds. The
-kind, asked in this order:
+**T3. Which concept and which kind?** The path and the concept: `arch-package.md`, Concepts and kinds. A function
+that is a step of one class's algorithm is no file: it is a private member of that class (a private top-level
+function in a composable file), decided by the test of `arch-package.md`, Files. The kind of a file, asked in this
+order:
 1. A contract → `api`; a use case's or a state holder's interface, a test fake, a preview stub and what
    implements, wraps or narrows a contract: `arch-package.md`, Contracts and implementations.
 2. Data, a result, an error, an event, a config → `model`. A rule → a function in `util`
@@ -79,15 +81,15 @@ kind, asked in this order:
 4. Run by the platform → the word of its mechanism in the unit it serves: `command`, `event`, the UI words,
    `service`, `warmup`, `migration`, `error`. A class a listener uses: Concepts and kinds 8, in its order.
 5. Generic code that units of two sub-contexts need → `core`, in the technology package of its library.
-6. Functions → `util`.
+6. General functions (`arch-package.md`, Files) → `util`.
 7. A class no step above fits and that keeps no state between calls (state is storage: `arch-package.md`,
    Contracts and implementations, the fifth trigger) → the role kind, the last word of its class name
    (`PacketCodec` → `codec`).
 
 **T4. Which word for a UI kind?** `arch-package.md`, Concepts and kinds 4; Compose: `compose.kt.md`.
 
-**T5. Does this need an interface?** One of the five triggers of `arch-package.md`, Contracts and
-implementations.
+**T5. Does this need an interface?** A rule is first a contract or a function (`arch-domain.md`, Domain service);
+a contract needs one of the five triggers of `arch-package.md`, Contracts and implementations.
 
 **T6. One file or several?** `arch-package.md`, Files, and `arch-package.kt.md`, What goes in one file (Rust:
 `arch-package.rs.md`, What goes in one file).
@@ -124,7 +126,7 @@ modules/data/dao         …data.dao (contracts, models, in-memory implementatio
   rating/util/UserRatingExt.kt
 modules/data/exposed     …data.exposed
   rating/{ExposedRatingRepository, CacheRefreshingRatingRepository}.kt
-  rating/RefreshingCache.kt                  the helper only CacheRefreshingRatingRepository uses
+  rating/RefreshingCache.kt                  the class only CacheRefreshingRatingRepository uses
   rating/warmup/RatingCacheWarmUp.kt         seeds the cache at start
   rating/table/UserRatingTable.kt  rating/di/RatingStorageModule.kt
   database/RatingDatabase.kt  model/DatabaseConfig.kt  di/ExposedModule.kt
@@ -243,8 +245,8 @@ moves only for the three changes of Existing code.
 7. Is every implementation named by its technology, its variant or `Default<Interface>`? (The checks read
    `Impl`, `I` and `Interface` only.)
 8. Does every new interface pass one of the five triggers? (No check knows why an interface exists.)
-9. Is every model and every function in the `model` or `util` of the level that uses it? (No check reads
-   which level uses a declaration.)
+9. Is every model and every general function in the `model` or `util` of the level that uses it, and every step of
+   a class a private member? (No check reads which level uses a declaration or whether a function is a step.)
 10. Does every cache sit in storage, every start-up seed in the unit of the state it seeds, every failure
     handler in `error` of its mechanism? (The checks place a `…WarmUp` by package, not by unit, and read
     neither caches nor handlers.)

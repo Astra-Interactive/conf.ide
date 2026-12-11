@@ -69,7 +69,10 @@ The file rules are in `arch-package.md`, Files; Kotlin adds:
   a second declaration in that file.
 - An `enum` created for one type is nested in it; otherwise it is a top-level family of its own.
 - Passing 400 lines does not itself require a split (`arch-package.md`, Files); a class over the project's
-  `LargeClass` limit (`function-body.kt.md`, Size) does.
+  `LargeClass` limit (`function-body.kt.md`, Size) or detekt's `TooManyFunctions` limit (11 functions, private ones
+  counted; functions annotated `@Preview` or a standard multipreview annotation not counted: `compose.kt.md`,
+  Previews) does, along a role of the project (`arch-package.md`, Files). The function count forces a split of a
+  file below 400 lines too: the one exception to splitting only above 400 lines.
 - The rest of what goes in one file: `package-layout.kt.md`, What goes in one file.
 
 ### Tests

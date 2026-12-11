@@ -143,7 +143,7 @@ beside its `di` and its root `model` and `error` kinds.
    and below it that technology's `table`, `entity` and `database` kinds.
 
    The platform unit of `core` (`core/bukkit`, `CorePlatform`) has the same placement exception: its
-   implementations and their helpers may sit directly in a concept (`item/ItemStackSerializer`). Its root
+   implementations and the classes they use may sit directly in a concept (`item/ItemStackSerializer`). Its root
    still holds packages only; explicit `api`, `model`, `util` and `di` packages keep their usual rules.
    The tables of `unit-dependencies.md` apply to it unchanged. Assembly of a configured serializer format that
    registers concrete implementations belongs to `di`, not `util`.
@@ -164,7 +164,7 @@ beside its `di` and its root `model` and `error` kinds.
    | `api` | contracts of the concept: interfaces other files or units call |
    | `model` | the level's own types: data classes, sealed results, error families (one file each), events, config models |
    | `usecase` | operations (`arch-domain.md`, Use case) |
-   | `util` | the level's functions: extensions (`<Subject>Ext.kt`), the rules of the model among them (`arch-domain.md`), and top-level functions; none has a receiver or parameter whose type is a contract of the project (a function type that stands in for one included) or calls one; never a class or an `object` declaration (an anonymous `object :` of a bridge is allowed, `package-layout.kt.md`, What goes in one file; in Rust an extension is a method of an `impl <Type>` block in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type, `arch-package.rs.md`, What goes in one file) |
+   | `util` | the level's general functions (Files): extensions (`<Subject>Ext.kt`, the subject being the receiver type, or the concrete type inside a container or function type: `List<List<Price>>.total()` is in `PriceExt.kt`; the cases are `package-layout.kt.md`, What goes in one file), the rules of the model among them (`arch-domain.md`), and top-level functions; they take and return platform types and convert them (`DrawableResource.asPainter()`, a library callback as a `Flow`) but do no I/O, perform no platform effect (send, spawn, schedule) and hold no state; none has a receiver or parameter whose type is a contract of the project (a function type that stands in for one included) or calls one; never a class or an `object` declaration (an anonymous `object :` of a bridge is allowed, `package-layout.kt.md`, What goes in one file; in Rust an extension is a method of an `impl <Type>` block in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type, `arch-package.rs.md`, What goes in one file) |
    | `di` | the DI modules of the level (see the DI rule) |
    | entry-point kinds | named in the project's and the framework's vocabulary: `command`, `event`, `route`, `job`, `service` (run on a timer or its own lifecycle); for UI, see below |
    | `theme` | Compose only: the values (timings, colours, tokens; never a `Dp` or `TextUnit`) several composables of the level share, as an `object` of values; in the design-system unit also the theme itself, its `CompositionLocal`s and the `@Composable` theme function (`compose.kt.md`) |
@@ -194,18 +194,19 @@ beside its `di` and its root `model` and `error` kinds.
    seeds the rating cache at start, so it belongs to `data` (`warmup`); in a plugin built on AstraLibs it reaches
    the server through AstraLibs' `PlatformServer`. A listener of a platform event stays in its event unit even
    when it only loads a cache; a failure handler sits with the mechanism that fails.
-7. **`model` and `util` live at every level.** A model or a function lives in the `model` or `util` of the
-   level that uses it, even as one file (`integration/<system>/placeholder/model/PlaceholderConfig.kt`). A higher level's
-   `model` or `util` holds only what several lower levels share; where a rule of a model that two units use
-   lives: `arch-domain.md`, Rules live in `util`. `core` has the same concept → kind shape (`core/settings/model`,
-   `core/util`).
-8. **Before `util`, ask in order.** Does the file implement, wrap or narrow a contract? Beside the other
-   implementations. Does the platform run it at a moment (start, failure, tick)? The kind of that mechanism in the
-   unit it serves. Is it generic code that units of two sub-contexts need? `core`, in the technology package of the
-   library it is built on (`core/cache/cache4k/<Class>.kt`); the `api` and platform units of one sub-context share
-   it through the `api` unit. Only when every answer is no and the file holds functions, a rule of the model
-   included, is it `util`. `util` and `model` are never the place for a class no kind fits: it takes the role kind,
-   asked last.
+7. **`model` and `util` live at every level.** A model or a general function (Files, a function is a step or a
+   general operation) lives in the `model` or `util` of the level that uses it, even as one file
+   (`integration/<system>/placeholder/model/PlaceholderConfig.kt`). A higher level's `model` or `util` holds only
+   what several lower levels share; where a rule of a model that two units use lives: `arch-domain.md`, Rules live
+   in `util`. `core` has the same concept → kind shape (`core/settings/model`, `core/util`).
+8. **Before `util`, ask in order.** Is it a step of one class's algorithm? A private member of that class, no
+   file (Files, a function is a step or a general operation). Does the file implement, wrap or narrow a contract?
+   Beside the other implementations. Does the platform run it at a moment (start, failure, tick)? The kind of that
+   mechanism in the unit it serves. Is it generic code that units of two sub-contexts need? `core`, in the
+   technology package of the library it is built on (`core/cache/cache4k/<Class>.kt`); the `api` and platform
+   units of one sub-context share it through the `api` unit. Only when every answer is no and the file holds
+   general functions, a rule of the model included, is it `util`. `util` and `model` are never the place for a
+   class no kind fits: it takes the role kind, asked last.
 
    **Before `event`, ask the same way.** `event` holds listeners and platform event types, nothing else: a
    class a listener uses is not an entry point. Does the platform or the project's scheduler run it? The kind
@@ -217,8 +218,9 @@ beside its `di` and its root `model` and `error` kinds.
    the concept when the unit is wholly that technology (2). Is it a flow of several steps (it reads a
    contract, applies a rule, acts on the outcome)? A use case: the listener turns platform values into model
    values before the call and applies the platform effect to the result after it (`KillEventListener` with
-   `LowerKillerRatingUseCase`). Otherwise it is a platform effect or a conversion with no state: functions in
-   `util`, an extension of the platform type. When none fits, the class takes the role kind.
+   `LowerKillerRatingUseCase`). Otherwise it is a conversion of platform values with no state: functions in
+   `util`, an extension of the platform type. A platform effect (send, spawn, schedule) is no `util`: it is a step
+   of the class that applies it (Files) or a contract. When none fits, the class takes the role kind.
 
 How packages are named, and the words no package takes: `package-layout.md`, Concepts and kinds 9 and 10.
 
@@ -230,7 +232,8 @@ How packages are named, and the words no package takes: `package-layout.md`, Con
   contract over I/O or the platform; an entry point or a use case needs state that is kept between calls (a cache
   of what was sent, cooldowns, open sessions), which is storage (Units 4): its contract in `api`, its
   implementation in `memory` (in an app, `memory` of the `impl` unit). Pure logic, entities and use cases get
-  no interface, except an app's use case that another unit calls (Units 6).
+  no interface, except an app's use case that another unit calls (Units 6). Whether a rule is a contract at all or
+  a function: `arch-domain.md`, Domain service.
 - A domain contract sits in the `api` package of its concept. Two kinds keep their interface with their
   implementation, named by what the class is: an app use case's interface sits in `usecase` (Units 6), and a
   state holder's or a component's interface in its kind (`viewmodel` or `feature` for a state holder, `component`
@@ -269,28 +272,91 @@ How packages are named, and the words no package takes: `package-layout.md`, Con
 ### Files
 
 - A file holds one type family: a sealed hierarchy with its variants, or a data class with the data classes
-  nested in it. A class with behaviour always has its own file, even a private helper of one class
+  nested in it. A class with behaviour always has its own file, even one that a single class uses
   (`RefreshingCache` is not inside `CacheRefreshingRatingRepository.kt`). A class with behaviour is any class
   or object with a function body of its own (not a data class's generated members, not an enum's entries); a
   design-system component's public `<Component>Defaults` object is the one that sits in its component's file
   (`compose.kt.md`). A composable file's `private object` of constants holds values only, so it is no class
-  with behaviour and sits in that file too (`compose.kt.md`, Constants of a composable). These mandatory file boundaries apply regardless of length. Further splitting of an
-  otherwise correctly organised file is allowed only above 400 lines and must preserve those boundaries:
-  a sealed family and required nested types stay together. Passing 400 lines does not itself require a split
-  (Kotlin's class-size limit: `arch-package.kt.md`, What goes in one file).
+  with behaviour and sits in that file too (`compose.kt.md`, Constants of a composable). These mandatory file
+  boundaries apply regardless of length. Further splitting of an otherwise correctly organised file is allowed only
+  above 400 lines and must preserve those boundaries: a sealed family and required nested types stay together.
+  Passing 400 lines does not itself require a split (Kotlin's class-size limit: `arch-package.kt.md`, What goes in
+  one file). In Kotlin the one exception is the linter's function count (`TooManyFunctions`,
+  `function-body.kt.md`, Size), which forces a split below 400 lines: a composable file is split as `compose.kt.md`,
+  Previews, says, a `util` file by topic, one topic per file, named after what its functions do. A file of one
+  receiver's extensions, `<Subject>Ext.kt` (the name is defined in Concepts and kinds 3, the `util` row), that
+  outgrows the limit splits into `<Subject><Topic>Ext.kt` files (`StringFormatExt.kt`, `StringParseExt.kt`); a file
+  mixing receivers is named after the decision. Rust has no function-count rule.
 - A data class created as the property type of exactly one class is nested in it. A type created for two or more
   classes, or returned to another class, is top-level in `model`.
 - Every error family is its own file in `model`, a sealed error with all its subclasses or a single error class
   (in Rust always one `enum`, of one variant when the family has one failure, `error-handling.rs.md`): an error
   a contract names in the `model` of the contract's level, any other in the `model` of the level that uses it,
   even one used by one class. There is no `exception` package.
-- Extension functions live in `util/<Subject>Ext.kt` of the level that uses them (`KPlayerExt.kt`), even when
-  one file uses them, never in the type's own file. A file that declares a class holds no top-level function; a Compose composable file
-  declares no class, so an extension of a type the project does not declare that only it uses is `private` in
-  it (`compose.kt.md`). A function is never an `object` used as a namespace (a `theme` object holds values,
-  not functions; Compose's two exceptions: the design-system theme object's `@Composable get()` of a
-  `CompositionLocal`, Material's `MaterialTheme.colorScheme`, and a design-system component's public
-  `<Component>Defaults`), and there is no `Helper`, `Util`, `Utils`, `Manager` or `Controller` class.
+- **A function is a step or a general operation.** A function that reads the state or dependencies of a project
+  class with behaviour that keeps them (a repository implementation, a use case, a command, a component: anything
+  built by DI or holding state) is that class's own member: `util` keeps no state and does no I/O. It is `private`
+  except where the class's role allows more public members: a use case has only its `invoke`, so its steps stay
+  private; a repository implementation's public members are only its contract's functions, so a function that reads
+  its client stays private. A rule over the fields of a model or value type, or over a library or platform type, is a general
+  operation in `util` (`JailInmate.isSentenceOver(now)`, `String.toSlug()`). For a function that takes everything
+  it needs as parameters, one question decides: are its name and parameters understandable without this class?
+  - No: a **step** of one class's algorithm. It is a `private` member of that class, even when the class grows
+    (Kotlin writes a step called from one place inline, `function-body.kt.md`; Rust keeps a once-called method,
+    `arch-package.rs.md`). A Compose composable file declares no class, so a step there is a `private` top-level
+    function of that file (`compose.kt.md`); a function over a domain type follows the domain rule and is never in
+    a composable file (`compose.kt.md`).
+  - Yes: a **general operation** on a type. It goes to `util` of the level that uses it, even with one user and
+    never in the type's own file: an extension in `util/<Subject>Ext.kt` (`KPlayerExt.kt`), or a top-level function
+    in a file named after the decision. It is `internal` when only its unit uses it, public when another unit does
+    (`package-layout.kt.md`, Visibility).
+
+  ```kotlin
+  // steps: private members, meaningful only inside their class
+  private fun refreshStaleEntries()      // CacheRefreshingRatingRepository, walks its own cache
+  private fun resolveKillerPenalty()     // LowerKillerRatingUseCase (`usecase`), reads its own config
+  private fun resolveTargetInmate()      // JailCommand (`command`), reads its own parsed arguments
+
+  // general operations: util of the level that uses them, even with one user
+  fun String.toSlug(): String                                    // util/StringExt.kt
+  fun Duration.format(): String                                  // util/DurationExt.kt
+  internal fun JailInmate.isSentenceOver(now: Instant): Boolean  // jail/util/JailInmateExt.kt
+  ```
+
+  The linter's API ownership report (Kotlin `architectureApiOwnershipReport`, `api-ownership.txt`; Rust
+  `api-ownership.txt`) also lists `util` functions with one production user (Kotlin: one file; Rust: one file and
+  its enclosing type) as `CANDIDATE`, beside `RETAIN`, `UNCERTAIN`, `UNKNOWN` and `EXTERNAL`; tests and `di` do not count as users, and
+  the report never fails the build. It recognises `util` by the same placement as the checks, and the `expect` and
+  `actual` of one function are one member. A candidate is checked with the test above, never moved by count: a
+  general operation with one user stays in `util`.
+
+  A class over the linter's limits (in Kotlin `LargeClass` and the function count `TooManyFunctions`,
+  `arch-package.kt.md`, What goes in one file) is split only along a role of the project that one of its parts
+  already plays, and that part is placed by the kinds above:
+  - it implements, wraps or narrows a contract: its own contract, or an implementation beside the others;
+  - it is a separate action: its own use case;
+  - it is a rule about a type: `util/<Type>Ext.kt`;
+  - the platform runs it at a moment: the kind of that mechanism (`warmup`, `error`);
+  - any other role: a role kind named by the last word of its class (Concepts and kinds 3, `PacketCodec` →
+    `codec`).
+
+  The steps of that part move with it: a `JailController` with a jail action and a free action splits into
+  `JailPlayerUseCase` and `FreeInmateUseCase`, each with one `invoke` and its own steps (an existing class with a
+  banned name; the split also removes the name). The extracted class passes the test of a function: its name and
+  public functions are understandable without the original class, and it has callers or a reason to exist beyond
+  holding that class's steps (the conditions of the role kind row apply). No class exists only to hold another
+  class's steps, and none is a `Helper`, `Manager`, `Controller`, `Util` or `Utils`. A cut of an existing class and
+  a forced split of an existing file move existing code, so the agent prints the proposed cut as a before/after tree
+  and asks the user (Existing code); when no role is found it still proposes its best cut, marked as having no
+  clear role. A class or file written in the current task is cut by the agent itself. A `util` file over the limit
+  splits by topic, a one-receiver file into `<Subject><Topic>Ext.kt` files (above); an `object`, an interface or an
+  enum over it follows the same role rule as a class. This bullet places functions inside a unit; a class of a
+  real role sits beside its only user, and a unit's code moves to `core` when a second unit needs it (Units 1).
+- A file that declares a class holds no top-level function. A function is never an `object` used as a namespace
+  (a `theme` object holds values, not functions; Compose's two exceptions: the design-system theme object's
+  `@Composable get()` of a `CompositionLocal`, Material's `MaterialTheme.colorScheme`, and a design-system
+  component's public `<Component>Defaults`), and there is no `Helper`, `Util`, `Utils`, `Manager` or `Controller`
+  class.
 - Wire types without a `<context>/contract` unit: a route's types live with the route and a client's in its
   technology package.
 

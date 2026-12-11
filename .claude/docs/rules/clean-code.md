@@ -19,6 +19,8 @@ implementations.
 ### Functions
 
 * Functions are deterministic when practical, and pure logic is kept separate from I/O.
+* A new helper function goes where `arch-package.md`, Files, says (a step of its class or a general operation),
+  also when it is added to an existing class.
 * New code has no dead code or unused variables; an old file is edited only where the new code plugs in
   (`arch-package.md`, Existing code), so its dead code goes only in a refactoring the user asked for.
 * Errors follow the language's error-handling rules (`error-handling.kt.md`, `error-handling.rs.md`).

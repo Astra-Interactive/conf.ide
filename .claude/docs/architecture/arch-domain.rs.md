@@ -218,6 +218,12 @@ The examples sit in an unsplit sub-context crate, `modules/invoice`, so their it
 - A domain event is a `struct` (`InvoicePaid`), or a variant of an `enum` `<Subject>Event`. Its publisher
   contract hands it out as a stream, the standard library having no counterpart of Kotlin's `Flow`
   (`domain-shape.rs.md`, Contracts, gives the type).
+- Contract or function (`arch-domain.md`, Domain service) is asked in the same order. A step of one struct's
+  algorithm is a private associated function of its `impl`. Anything else: a trait in `api` when it needs I/O, a
+  platform effect or state kept between calls, or when a second policy chosen at runtime exists or arrives in the
+  task; otherwise a function, a method of an `impl <Type>` block in `util/<type>_ext.rs` or a free function in
+  `util`. A function that takes `now: SystemTime` as a parameter is pure (`invoice.is_overdue(now)` above); a struct
+  that reads the time takes the project's `Clock` trait, below.
 - Kotlin takes its clock from `kotlin.time.Clock` (`arch-domain.md`, Domain service). Rust's standard library has
   no clock trait, so a project that needs the time declares its own `Clock` trait with
   `fn now(&self) -> SystemTime`; where it lives and how its implementation is written: `time-api.rs.md`, Time

@@ -49,6 +49,21 @@ section. The shared names and shapes are `domain-shape.md`.
 - `parse_<type>(raw)` is in `util`, returns a `Result` with a workspace enum error, and its tail is exactly
   `Type::try_from(…)` (`arch-domain.rs.md`).
 
+### Util functions
+
+- `UtilShape` reports an `async fn` or a function that returns a future (`impl Future`, `BoxFuture`,
+  `LocalBoxFuture`, `Pin<Box<dyn Future>>`) in `util`: a free function, a method of an `impl` and a default body of
+  a `<Type>Ext` trait alike, in the `src` tree. A function that awaits does I/O, so it is a contract's or a use
+  case's (`arch-domain.md`, Domain service, Contract or function; its Rust bullet is `arch-domain.rs.md`, Contract
+  or function). A `#[cfg(test)]` item, a test function and a test or fixture tree are not checked.
+- State in `util` is reported by `GlobalState`, which reports a global in any module, `util` included
+  (`di-manual.rs.md`: a `static` holds only constant data): a `static mut`; a `static` of `Mutex`, `RwLock`, `Cell`,
+  `RefCell`, `OnceLock`, `OnceCell`, `LazyLock`, `Lazy` (`LazyLock<Regex>` included) or an `Atomic*` type, of
+  `std`, `tokio`, `parking_lot` or `once_cell`; a `static` of a workspace type that implements a contract, or of a
+  `dyn` workspace trait; the same state types of a `static` inside `thread_local!`; `lazy_static!`; installing a
+  logging subscriber outside `fn main` of an entry-point crate's root file. A `const` and a `static` of plain
+  constant data stay in a `util` file (`package-layout.rs.md`, What goes in one file).
+
 ### Factory functions
 
 - An associated function without `self` on a model type, other than `new`, is reported wherever its `impl` is
