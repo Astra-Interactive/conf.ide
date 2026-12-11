@@ -26,7 +26,12 @@ kinds 3, the `util` row). It reports, in a `util` package:
 - a top-level `var`;
 - a top-level `val` that holds mutable state: `MutableStateFlow`, `MutableSharedFlow`, `MutableList`, `MutableMap`,
   `MutableSet`, `MutableCollection`, `MutableState` and the typed `Mutable…State` types (`MutableIntState`),
-  `SnapshotStateList`, `SnapshotStateMap`, `Mutex`, an `Atomic…` class or `java.util.concurrent.atomic.*`.
+  `SnapshotStateList`, `SnapshotStateMap`, `Mutex`, an atomic or accumulator class by name (`AtomicBoolean`,
+  `AtomicInteger`, `AtomicLong`, `AtomicReference`, `AtomicDouble`, `AtomicInt`, `AtomicRef`, their `…Array`
+  forms, `LongAdder`, `DoubleAdder`, `LongAccumulator`, `DoubleAccumulator`), and any type of
+  `java.util.concurrent.atomic`, `kotlinx.atomicfu` or `kotlin.concurrent.Atomic…` named by a qualified name or an
+  explicit import, with `kotlinx.atomicfu.atomic(…)`; a project type that only looks atomic (`AtomicityRule`) is
+  not state.
 
 A `val` holds state by its declared type or by its initializer's outermost call (`apply` and `also` looked
 through), either one: `mutableListOf`, `mutableMapOf`, `mutableSetOf` and the Compose mutable-state builders

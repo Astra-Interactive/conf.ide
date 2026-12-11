@@ -305,7 +305,8 @@ How packages are named, and the words no package takes: `package-layout.md`, Con
     (Kotlin writes a step called from one place inline, `function-body.kt.md`; Rust keeps a once-called method,
     `arch-package.rs.md`). A Compose composable file declares no class, so a step there is a `private` top-level
     function of that file (`compose.kt.md`); a function over a domain type follows the domain rule and is never in
-    a composable file (`compose.kt.md`).
+    a composable file, the screen's own UI model type excepted: a function over it goes by this test like any
+    function (`compose.kt.md`).
   - Yes: a **general operation** on a type. It goes to `util` of the level that uses it, even with one user and
     never in the type's own file: an extension in `util/<Subject>Ext.kt` (`KPlayerExt.kt`), or a top-level function
     in a file named after the decision. It is `internal` when only its unit uses it, public when another unit does
