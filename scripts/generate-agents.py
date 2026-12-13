@@ -38,11 +38,11 @@ MODELS = {
 }
 
 AGY_MODELS = {
-    "opus": "pro",
-    "claude-opus-5-5": "pro",
-    "claude-fable-5-1": "pro",
-    "sonnet": "inherit",
-    "haiku": "flash",
+    "opus": "inherit",
+    "claude-opus-5-5": "inherit",
+    "claude-fable-5-1": "inherit",
+    "sonnet": "pro",
+    "haiku": "flash_lite",
     "inherit": "inherit",
 }
 
