@@ -19,10 +19,11 @@ Use the existing source and evidence when their revision and scope still match.
 
 Claude Code receives path-conditioned pointers generated from this index. A document that opens with a
 `paths:` frontmatter keeps its pointer and also gets a generated rule of its own, which loads it whole on
-those paths. Codex reads the applicable entries here directly. Both load the same rule sources on demand.
-Claude Code also denies, once per agent, the first Write of a new file that a `paths:` document in
+those paths. Antigravity receives the same generated rules under `.agents/rules` (`trigger: glob`). Codex
+reads the applicable entries here directly. All load the same rule sources on demand.
+Claude Code and Antigravity also deny, once per agent, the first Write of a new file that a `paths:` document in
 `.claude/docs/architecture` governs and that the agent has not loaded, naming the documents to read
-(`.claude/hooks/doc-gate.sh`).
+(`.claude/hooks/doc-gate.sh`, wrapped for Antigravity by `.claude/hooks/agy-hook.py`).
 Keep each new document in its section with a condition for loading it and its group's suffix (`.kt.md`, `.rs.md`).
 
 ## General

@@ -1,0 +1,49 @@
+{
+  "conf-ide": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ../.claude/hooks/agy-hook.py session-start",
+        "timeout": 15
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ../.claude/hooks/agy-hook.py pre-invocation",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "ask_question|run_command|write_file|invoke_subagent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../.claude/hooks/agy-hook.py pre-tool-use",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "read_file|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ../.claude/hooks/agy-hook.py post-tool-use",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python3 ../.claude/hooks/agy-hook.py stop",
+        "timeout": 15
+      }
+    ]
+  }
+}

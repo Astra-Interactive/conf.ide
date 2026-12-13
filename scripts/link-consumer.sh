@@ -11,7 +11,8 @@
 # Runs the generator first, then ensures these absolute-target symlinks in each repository and worktree:
 #   CLAUDE.md, AGENTS.md
 #   .claude/{agents,docs,hooks,rules,skills,settings.json}
-#   .codex/{agents,hooks.json}
+#   .codex/agents
+#   .agents/{agents,rules,skills,hooks.json}
 # Whatever is in the way is replaced: a stale link, a file or a directory, tracked in the consumer's
 # git or not. The old AGENTS.kt.md and AGENTS.rs.md links are removed, and their lines dropped from
 # the consumer's .gitignore. Then checks that each link points here and resolves, and names on stderr
@@ -22,7 +23,7 @@ set -u
 
 CONF=$(cd "$(dirname "$0")/.." && pwd)
 CONF_PHYSICAL=$(cd "$CONF" && pwd -P)
-LINKS="CLAUDE.md AGENTS.md .claude/agents .claude/docs .claude/hooks .claude/rules .claude/skills .claude/settings.json .codex/agents .codex/hooks.json"
+LINKS="CLAUDE.md AGENTS.md .claude/agents .claude/docs .claude/hooks .claude/rules .claude/skills .claude/settings.json .codex/agents .agents/agents .agents/rules .agents/skills .agents/hooks.json"
 STALE="AGENTS.kt.md AGENTS.rs.md"
 
 # Prints the physical git common directory of a repository or worktree: the same for all its worktrees.
