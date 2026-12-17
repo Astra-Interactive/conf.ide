@@ -102,21 +102,22 @@ READONLY_SYNTAX = (
     "No $(...), backticks, <(...), >(...), =(...), unquoted ( ) { }, # comment, here-document (<<) or lone &. "
     "No output redirection except 2>&1 and >&2 as whole words, no tee, nothing else."
 )
-PROJECT_ROOT_CD = (
-    "cd <project root> only directly before && {command}, the root being the git top level of this repository, "
+BUILD_ROOT_CD = (
+    "cd <build root> only directly before && {command}, the root being the git top level of this repository, "
     "a worktree or another repository, written out as git -C <directory> rev-parse --show-toplevel prints it, "
-    "quoted when it holds spaces or glob characters; no other cd"
+    "or a directory inside that working tree holding {entry}, written as its physical absolute path without "
+    "symlinks, . or .. or a trailing slash; quoted when it holds spaces or glob characters; no other cd"
 )
 READONLY_MODES = {
     "research": "",
-    "gradle": "; ./gradlew, and <project root>/gradlew from a directory of that root's working tree, without -I, "
+    "gradle": "; ./gradlew, and <git top level>/gradlew from a directory of its working tree, without -I, "
     "--init-script, -p, --project-dir, -c, --settings-file, -b, --build-file, -g, --gradle-user-home, "
     "--include-build or --project-cache-dir; "
-    + PROJECT_ROOT_CD.format(command="./gradlew")
+    + BUILD_ROOT_CD.format(command="./gradlew", entry="an executable gradlew")
     + "; rg (without --pre or --hostname-bin) and grep",
     "cargo": "; cargo [ +toolchain ] build|check|test|clippy|klibs-rules, cargo [ +toolchain ] fmt --check, with no "
     "argument starting with --fix, --config, --manifest-path, --target-dir, --artifact-dir, --out-dir or -Z; "
-    + PROJECT_ROOT_CD.format(command="cargo")
+    + BUILD_ROOT_CD.format(command="cargo", entry="Cargo.toml")
     + "; rg (without --pre or --hostname-bin) and grep",
     "docker": "; docker compose config (without -o or --output), docker compose ps, docker ps|logs|inspect, "
     "docker network ls|inspect",

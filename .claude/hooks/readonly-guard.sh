@@ -7,9 +7,10 @@
 # the word after quote removal. A word that expands a parameter or holds an unquoted glob character passes only
 # in the arguments of echo, ls, head, tail, wc, grep, cut, tr, jq and which. gradle runs ./gradlew, or
 # <project root>/gradlew when the call's working directory is in that root's working tree; gradle and cargo allow
-# "cd <project root> && ./gradlew|cargo ..." with the root written out. A project root is the git top level of
-# any working tree: this repository, a worktree or another repository. The allowlist is repeated as text in
-# scripts/generate-agents.py; change both together.
+# "cd <build root> && ./gradlew|cargo ..." with the root written out. A project root is the git top level of
+# any working tree: this repository, a worktree or another repository. A build root is a project root or a
+# directory inside its working tree that holds the mode's entry point, Cargo.toml or an executable gradlew. The
+# allowlist is repeated as text in scripts/generate-agents.py; change both together.
 
 MODE="${1:-research}"
 INPUT=$(cat)
@@ -58,15 +59,28 @@ top_level() {
     env -u GIT_DIR -u GIT_WORK_TREE git -C "$1" rev-parse --show-toplevel 2>/dev/null
 }
 
-# True when $1 is a project root: an absolute path that git prints as the top level of its working tree. A
-# worktree or another repository passes; a subfolder, a symlink, a path with .. or a trailing slash and a
-# directory outside git do not.
-is_project_root() {
+# True when $1 is a build root of the mode: an absolute path that git prints as the top level of its working
+# tree, or a directory inside that working tree holding the mode's entry point (Cargo.toml for cargo, an
+# executable gradlew for gradle) and written as its physical path. A worktree or another repository passes; a
+# path through a symlink, a path with . or .., a trailing slash and a directory outside git do not.
+is_build_root() {
+    local top
     case "$1" in
         /*) ;;
         *) return 1 ;;
     esac
-    [ "$(top_level "$1")" = "$1" ]
+    top=$(top_level "$1") || return 1
+    [ "$top" = "$1" ] && return 0
+    case "$1" in
+        "$top"/*) ;;
+        *) return 1 ;;
+    esac
+    [ "$(cd "$1" 2>/dev/null && pwd -P)" = "$1" ] || return 1
+    case "$MODE" in
+        cargo) [ -f "$1/Cargo.toml" ] ;;
+        gradle) [ -f "$1/gradlew" ] && [ -x "$1/gradlew" ] ;;
+        *) return 1 ;;
+    esac
 }
 
 BRACED_NAME_RE='^[$][{][A-Za-z_][A-Za-z0-9_]*[}]'
@@ -298,10 +312,10 @@ require_mode() {
     block "$part"
 }
 
-# cd <project root> && ./gradlew|cargo: the root written out, the separator &&, and the mode's build command next.
+# cd <build root> && ./gradlew|cargo: the root written out, the separator &&, and the mode's build command next.
 check_cd() {
     require_mode gradle cargo
-    [ "${#W[@]}" -eq 2 ] && is_project_root "${W[1]}" || block "$part"
+    [ "${#W[@]}" -eq 2 ] && is_build_root "${W[1]}" || block "$part"
     [ "${SEPS[$i]}" = '&&' ] || block "$part"
     part_words $((i + 1))
     case "$MODE:${W[0]:-}:${WF[0]:-}" in

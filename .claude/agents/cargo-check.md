@@ -22,8 +22,8 @@ covered revision and working changes, toolchain (repository default or explicit 
 commands with features/targets/flags. Return missing inputs. Start no agent. Reuse this agent across iterations.
 
 1. Verify the supplied root and set the execution tool's working directory when supported. Invoke Cargo
-   directly. With a shell-only tool use `cd <quoted absolute project root> && cargo …`, where the directory
-   is a git top level accepted by the guard.
+   directly. With a shell-only tool use `cd <quoted absolute build root> && cargo …`, where the directory
+   is a git top level or a directory inside it holding `Cargo.toml`, written as its physical path.
 2. Run supplied `cargo build`, `cargo check`, `cargo test`, `cargo clippy`, `cargo klibs-rules` or
    `cargo fmt --check` commands sequentially. Preserve toolchain and arguments. Capture output through the
    execution tool and poll each process until its actual exit is available. Send changed milestones or

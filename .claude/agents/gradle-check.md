@@ -23,8 +23,9 @@ missing inputs. Reuse this agent for reruns. Start no agent. Leave source edits 
 
 1. Verify the supplied directory. When the execution tool supports a working directory, set it to that
    root and invoke `./gradlew` directly with ordinary arguments and `--console=plain`. Preserve the
-   requested toolchain. With a shell-only tool use `cd <quoted absolute project root> && ./gradlew …`,
-   where the directory is the git top level accepted by the guard. Follow project-specific command rules.
+   requested toolchain. With a shell-only tool use `cd <quoted absolute build root> && ./gradlew …`,
+   where the directory is the git top level or a directory inside it holding an executable `gradlew`,
+   written as its physical path. Follow project-specific command rules.
 2. Capture output through the execution tool and retain its actual process exit. Poll the one running
    command until completion. Output text supplies diagnostics, while exit status determines success.
    Report blocked or interrupted execution explicitly. Send the parent a changed milestone or blocker.
