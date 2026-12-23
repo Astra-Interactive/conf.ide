@@ -32,3 +32,13 @@ and sends its answers to its parent, which answers the user.
   message, check each requested kind against the answer.
 * **Answers are terse and concrete.** Lead with the flow, then the files and commands, then a table of
   cases when there are several.
+* **Answer in the language of the user's last message.** This holds after a compaction and after long
+  English tool output too. Code, paths, commands and quoted errors stay as they are.
+* **A blocker opens the answer, before the flow.** When something stops the task (a denied command, a
+  missing secret, a check that cannot pass), the first lines name it and what the user has to do. The
+  rest of the report follows.
+* **The last message of a task lists what stays undone.** Each requested item that is not done gets its
+  reason and the user's next step, or one line says everything requested is done. Work you can finish
+  yourself is finished instead of listed.
+* **Plain names.** A label coined during the work (a plan step, a PR not opened yet, a nickname for a
+  module) is replaced by what it means in plain words, or by the code it names.

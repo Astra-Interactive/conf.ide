@@ -94,7 +94,11 @@ The runner returns command, exit code, covered paths/revision including working 
 relevant diagnostics and a log/report pointer. Cached or up-to-date results are identified as reused.
 The orchestrator reconciles this evidence with the final diff. Evidence for unchanged covered content
 and the same relevant environment remains usable across agents and commits. A relevant edit invalidates
-the affected evidence. Repeat those checks and affected consumer checks.
+the affected evidence. Repeat those checks and affected consumer checks once the edits they cover are finished,
+because a result on a half-done change is thrown away. A run meant to fail (a red run, a reproduction) and
+the reruns `test-triage` or `definition-of-done` call for are runs of their own. When
+`definition-of-done` requires the full local set, it runs on the final state, and earlier only when a new
+failure or new uncertainty widens the known impact.
 
 On a failure, send evidence to the current author first. The author fixes a clear cause in their change.
 Use `test-triage` for an unknown cause, a repeated failure, flaky behaviour or a shared environment issue.
@@ -110,7 +114,10 @@ for publication.
 
 Start review and validation together once the relevant diff is stable. The reviewer receives current
 check outcomes before its final verdict. Resolve findings and required validation before publication.
-After a fix, the reviewer checks the affected finding and integration. Unchanged review evidence stands.
+Review takes one round and one re-check: after the fixes, the reviewer checks only the fixed findings
+and their integration. Findings still open after the re-check go to the user as a list, and the user
+decides on them before publication; a fix the user approves then gets one re-check of that fix.
+There is no third full round, because every round reruns the affected checks while the user waits. Unchanged review evidence stands.
 Items a reviewer reports as "Found, not reproduced" go to the user as a separate list. They are fixed
 only after a reproduction or when the task already changes that code, and they do not block publication.
 Report CI still running or unavailable accurately. Required PR CI must pass before merge, which remains
