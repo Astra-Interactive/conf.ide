@@ -3,8 +3,9 @@
 # opens and closes the window in which git-guard.sh lets a Codex session commit or push, because Codex
 # gives PreToolUse no agent field. Writes <scratch>/window-<agent_type>-<session_id> when the agent starts
 # and deletes it when it stops; git-guard.sh ignores a window older than 2 hours, the backstop for a stop
-# that never fires. The matcher in .codex/hooks.json names the committing agents of
-# .claude/docs/rules/subagents.md; change them together. Never blocks; exits 0 outside a git repository.
+# that never fires. No Codex configuration wires it at present: .codex/hooks.json, which named the
+# committing agents of .claude/docs/rules/subagents.md in its matcher, was removed in b1e9afa. Never blocks;
+# exits 0 outside a git repository.
 # Written for bash 3.2.
 
 INPUT=$(cat)

@@ -11,6 +11,8 @@ the given paths (a linter README, a decision record). Exit 1 lists each referenc
 resolve.
 """
 
+from __future__ import annotations
+
 import re
 import sys
 from pathlib import Path

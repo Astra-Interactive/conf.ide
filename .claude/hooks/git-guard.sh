@@ -23,7 +23,8 @@
 # fails denies the push. Git and gh aliases are expanded and checked as the command they stand for.
 # git commit runs only in a committing agent, git push only in a pushing agent.
 # The agent is agent_type in Claude Code. Codex gives PreToolUse no agent field, so there a
-# window-<agent>-<session_id> file younger than 2 hours, written by pr-creator-window.sh, stands for it.
+# window-<agent>-<session_id> file younger than 2 hours, written by pr-creator-window.sh, stands for it; no
+# Codex configuration wires that hook at present, so in Codex the caller counts as the main thread.
 # Without either the caller is the main thread, which neither commits nor pushes.
 # The command is split on ; & | ( ) and newlines outside quotes; comments are skipped, and a $(...), a
 # backtick substitution, a bash/sh -c string, an eval string and a heredoc fed to a shell are checked as

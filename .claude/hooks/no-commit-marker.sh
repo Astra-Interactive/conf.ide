@@ -1,9 +1,9 @@
 #!/bin/bash
-# UserPromptSubmit (Claude Code and Codex): keeps <scratch>/no-commit in step with what the user says about
+# UserPromptSubmit (Claude Code): keeps <scratch>/no-commit in step with what the user says about
 # committing. Each line of the prompt is classified in Python, because bash grep is locale-bound for
-# Cyrillic: negative when it says not to commit ("не коммить", "don't commit", "without committing",
-# "no commits"), positive when it asks for a commit ("закоммить", "commit it", "commit now") and is not
-# negative, otherwise ignored. The last classified line wins: a negative one writes no-commit with that
+# Cyrillic: negative when it says not to commit ("не коммить", "не надо коммитить", "don't commit",
+# "without committing", "no commits"), positive when it asks for a commit ("закоммить", "commit it",
+# "commit now") and is not negative, otherwise ignored. The last classified line wins: a negative one writes no-commit with that
 # line as the reason, a positive one deletes it. stop-guard.sh reads the marker. Never blocks; exits 0
 # outside a git repository. Written for bash 3.2.
 
@@ -22,7 +22,7 @@ import re
 import sys
 
 NEGATIVE = re.compile(
-    r"не\s+(за)?коммит|don[’']?t commit|do not commit|without commit(ting)?|no commits?(\s|$)",
+    r"не\s+((надо|нужно)\s+)?(за)?коммит|don[’']?t commit|do not commit|without commit(ting)?|no commits?(\s|$)",
     re.IGNORECASE,
 )
 POSITIVE = re.compile(r"(^|\W)(закоммить|закоммитить|commit (it|now|this|the))", re.IGNORECASE)
