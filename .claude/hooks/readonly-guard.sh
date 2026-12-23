@@ -10,7 +10,10 @@
 # "cd <build root> && ./gradlew|cargo ..." with the root written out. A project root is the git top level of
 # any working tree: this repository, a worktree or another repository. A build root is a project root or a
 # directory inside its working tree that holds the mode's entry point, Cargo.toml or an executable gradlew. The
-# allowlist is repeated as text in scripts/generate-agents.py; change both together.
+# allowlist is repeated as text in scripts/generate-agents.py; change both together. The one variable
+# assignment allowed is the unquoted prefix GRADLE_OPTS=-Dorg.gradle.isolated-projects=false directly before
+# ksrc: ksrc passes --no-configuration-cache, which Gradle refuses while a project enables isolated projects.
+# A build keeps the project's setting (ksrc.kt.md).
 
 MODE="${1:-research}"
 INPUT=$(cat)
@@ -266,6 +269,15 @@ scan_command() {
     done
     [ -z "$quote" ] || return 1
     end_part ""
+}
+
+GRADLE_OPTS_PREFIX='GRADLE_OPTS=-Dorg.gradle.isolated-projects=false'
+
+# Drops the allowed GRADLE_OPTS prefix from W and WF when ksrc follows it.
+strip_env_prefix() {
+    [ "${W[0]:-}" = "$GRADLE_OPTS_PREFIX" ] && [ -z "${WF[0]}" ] && [ "${W[1]:-}" = ksrc ] || return 0
+    W=("${W[@]:1}")
+    WF=("${WF[@]:1}")
 }
 
 # W and WF: the words of part $1 and their flags.
@@ -574,6 +586,7 @@ scan_command "$COMMAND" || block "$COMMAND"
 for ((i = 0; i < ${#PARTS[@]}; i++)); do
     part="${PARTS[$i]}"
     part_words "$i"
+    strip_env_prefix
     [ "${#W[@]}" -eq 0 ] && continue
     case "${WF[0]}" in
         *d*|*g*) block "$part" ;;

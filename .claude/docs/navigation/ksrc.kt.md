@@ -45,7 +45,7 @@ ksrc passes `--no-configuration-cache` to Gradle, which Gradle refuses while the
 its own environment, and the project's `gradle.properties` stays as it is:
 
 ```
-GRADLE_OPTS="-Dorg.gradle.isolated-projects=false" ksrc search "<pattern>" --subproject :core:ui --targets desktop
+GRADLE_OPTS=-Dorg.gradle.isolated-projects=false ksrc search "<pattern>" --subproject :core:ui --targets desktop
 ```
 
 The cause is the ksrc flag; the override applies to that one ksrc process and to no build.

@@ -98,7 +98,9 @@ READONLY_COMMANDS = (
 READONLY_SYNTAX = (
     "Options are checked after quote removal. A $NAME or ${NAME} parameter or an unquoted *, ?, [ or leading ^ "
     "appears only in the arguments of echo, ls, head, tail, wc, grep, cut, tr, jq and which; other ${...} forms "
-    "and variable assignments are not allowed. |, ||, &&, ; and newlines inside quotes do not separate commands. "
+    "and variable assignments are not allowed, except the unquoted prefix "
+    "GRADLE_OPTS=-Dorg.gradle.isolated-projects=false directly before ksrc. "
+    "|, ||, &&, ; and newlines inside quotes do not separate commands. "
     "No $(...), backticks, <(...), >(...), =(...), unquoted ( ) { }, # comment, here-document (<<) or lone &. "
     "No output redirection except 2>&1 and >&2 as whole words, no tee, nothing else."
 )
