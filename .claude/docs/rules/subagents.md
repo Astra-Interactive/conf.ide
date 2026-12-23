@@ -9,7 +9,10 @@ and Git operations to the appropriate agent below. The user's current division o
 Give an agent the goal, acceptance criteria, relevant paths, base revision, owned files and current
 constraints. Include one falsifiable example before an expensive design decision. Link applicable rules
 and existing evidence instead of copying the session history or complete logs. On a follow-up, send the
-changed requirements or evidence and reuse the agent's existing context.
+changed requirements or evidence and reuse the agent's existing context while the follow-up continues the
+same task. A new task for an investigating or writing agent, or an agent whose context was compacted, gets a
+fresh agent with a handoff of the paths, revision and evidence, because a long-running agent rereads its
+whole history on every step. Runners stay reused, as below.
 
 Assign one owner per operation and one writer per path. Integrate prerequisites before dependent edits.
 A reviewer or runner works on a stable state of its assigned paths. Independent work may proceed in
@@ -117,7 +120,8 @@ check outcomes before its final verdict. Resolve findings and required validatio
 Review takes one round and one re-check: after the fixes, the reviewer checks only the fixed findings
 and their integration. Findings still open after the re-check go to the user as a list, and the user
 decides on them before publication; a fix the user approves then gets one re-check of that fix.
-There is no third full round, because every round reruns the affected checks while the user waits. Unchanged review evidence stands.
+There is no third full round, because every round reruns the affected checks while the user waits.
+Unchanged review evidence stands.
 Items a reviewer reports as "Found, not reproduced" go to the user as a separate list. They are fixed
 only after a reproduction or when the task already changes that code, and they do not block publication.
 Report CI still running or unavailable accurately. Required PR CI must pass before merge, which remains
@@ -129,8 +133,7 @@ Committing agents are `pr-creator`, `debugger`, `detekt-rule-author`, `rust-rule
 `linter-rollout`, `ansible-ops` and `paper-plugin-config`. Pushing agents are `pr-creator` and
 `linter-rollout`. They publish authorized feature branches under the `git-commits` and
 `pull-request` skills.
-These lists also live in `git-guard.sh` and the SubagentStart/SubagentStop matchers in
-`.codex/hooks.json`; change them together when changing roles.
+These lists also live in `git-guard.sh`; change them together when changing roles.
 
 Exactly one authorized agent owns Git mutations at a time. Before a handoff or interrupted-operation
 retry, establish actual HEAD/index and whether its command ended. Reconcile completed operations before

@@ -40,5 +40,8 @@ and sends its answers to its parent, which answers the user.
 * **The last message of a task lists what stays undone.** Each requested item that is not done gets its
   reason and the user's next step, or one line says everything requested is done. Work you can finish
   yourself is finished instead of listed.
+* **A settled choice is applied, not asked.** Inside the requested scope, a choice that the task, the
+  user's earlier answers or your own stated recommendation already decide is applied and named in one
+  line. A question is for a choice only the user can make; the approval rules above still hold.
 * **Plain names.** A label coined during the work (a plan step, a PR not opened yet, a nickname for a
   module) is replaced by what it means in plain words, or by the code it names.

@@ -9,9 +9,9 @@ An absent project file is not a blocker and is not a request to create one.
 
 On first use, read the General documents that govern your actions and the Agents document for delegation.
 Before a source edit or review, load the shared and its language's clean-code rules, then the entries whose
-conditions match the changed mechanisms. A review of source changes also loads the Linter-enforced documents of
-that language. Follow a loaded rule's references when they govern a decision you are making. An unchanged
-adjacent mechanism alone does not require its documents.
+conditions match the changed mechanisms. A review of source changes reads the Linter-enforced documents of
+that language as their section says. Follow a loaded rule's references when they govern a decision you are
+making. An unchanged adjacent mechanism alone does not require its documents.
 
 The coordinator passes the goal, acceptance conditions, paths, revision and applicable rule references.
 Each agent reads those sources once. On resume, load changed instructions and newly affected mechanisms.

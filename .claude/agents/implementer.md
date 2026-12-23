@@ -26,7 +26,9 @@ Steps:
    formatter, a build task, a git command). Edit changes a file and Write creates one.
 7. Agree the evidence needed for changed behaviour and affected consumers under `definition-of-done`.
    Give the assigned runner exact working directory, toolchain and commands. Gradle and Cargo checks
-   run there. Reuse its evidence while the covered state and relevant environment remain unchanged.
+   run there, and they include the project's configured linter for the changed modules, so its findings
+   come back to you before review instead of to the user. Reuse its evidence while the covered state and
+   relevant environment remain unchanged.
 8. Return changed paths, covered state, delivered behaviour, check evidence and remaining blockers.
    The orchestrator accepts that evidence and reconciles independent review.
 
