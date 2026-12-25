@@ -1,0 +1,16 @@
+[package]
+name = "conf-hooks-generate"
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "generate"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+conf-hooks-generator.workspace = true
+conf-hooks-readonly-policy.workspace = true

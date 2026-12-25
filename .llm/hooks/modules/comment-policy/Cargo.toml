@@ -1,0 +1,11 @@
+[package]
+name = "conf-hooks-comment-policy"
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+serde_json.workspace = true

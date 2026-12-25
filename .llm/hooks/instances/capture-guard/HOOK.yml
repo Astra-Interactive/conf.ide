@@ -1,0 +1,6 @@
+name: capture-guard
+onFailure: pass
+claude:
+  - event: PreToolUse
+    matcher: "^Bash$"
+    timeout: 5

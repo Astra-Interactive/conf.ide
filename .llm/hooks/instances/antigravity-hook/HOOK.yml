@@ -1,0 +1,20 @@
+name: antigravity-hook
+onFailure: pass
+antigravity:
+  - event: SessionStart
+    timeout: 15
+    args: [session-start]
+  - event: PreInvocation
+    timeout: 5
+    args: [pre-invocation]
+  - event: PreToolUse
+    matcher: "ask_question|run_command|write_file|invoke_subagent"
+    timeout: 5
+    args: [pre-tool-use]
+  - event: PostToolUse
+    matcher: "read_file|write_file|edit_file"
+    timeout: 5
+    args: [post-tool-use]
+  - event: Stop
+    timeout: 15
+    args: [stop]
