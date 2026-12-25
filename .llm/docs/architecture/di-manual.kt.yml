@@ -1,0 +1,1 @@
+paths: ["**/di/**/*.kt", "**/*Module.kt", "**/RootModule*.kt"]

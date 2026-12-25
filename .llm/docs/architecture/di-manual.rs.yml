@@ -1,0 +1,1 @@
+paths: ["**/di/**/*.rs", "**/*_module.rs", "**/src/main.rs"]

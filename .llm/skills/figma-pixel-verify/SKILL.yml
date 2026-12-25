@@ -1,0 +1,3 @@
+name: figma-pixel-verify
+description: "Verify a rendered Compose Multiplatform composable against its Figma node with measured evidence instead of impressions. Use when asked to compare a Compose screen or component with Figma, match a design, check against the mock, make something pixel perfect, prove a UI change matches the spec, or when implementing a Figma node and needing evidence the result is correct. Covers Figma MCP extraction, source and layout-tree geometry, headless Skia rendering of a @Preview through a throwaway desktopTest, Pillow measurement, and the Haze, Modifier.blur, line-height and density traps that make previews lie."
+version: "1.0.0"

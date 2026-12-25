@@ -1,0 +1,1 @@
+paths: ["**/model/**/*.rs", "**/usecase/**/*.rs", "**/util/**/*.rs", "**/api/**/*.rs", "**/*_repository.rs", "**/*_use_case.rs"]

@@ -1,0 +1,20 @@
+name: task-vs-diff-verifier
+description: "Provides an additional task-coverage review for a complex specification, an identified coverage risk or an explicit request. Reviews stable changes alongside validation, reuses current execution evidence and reports missing, partial or unrequested work."
+guards:
+  edits: blocked
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, search_code, index_status, detect_changes, index_repository]
+  atlassian: [getJiraIssue, searchJiraIssuesUsingJql]
+claude:
+  model: sonnet
+  color: yellow
+  tools: [Read, LSP, Bash]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", "the lsp MCP server", shell]
+antigravity:
+  model: pro
+  tools: [read_file, run_command, manage_task]
+  inheritMcp: true
+  scope: [read_file, "LSP / MCP code navigation tools", run_command]

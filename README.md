@@ -2,6 +2,54 @@
 
 IDE and LLM configurations
 
+# Installation
+
+A fresh clone or a new worktree has no agents, skills or hooks until install has run in it (Rust 1.93 or newer):
+
+```bash
+cargo run --release --manifest-path .llm/hooks/Cargo.toml --bin generate -- install
+```
+
+It builds the hooks into `.llm/bin` and writes `.claude`, `.codex` and `.agents`, which git ignores. Claude Code and
+Antigravity regenerate them at every session start; Codex does not, so run `.llm/bin/generate` for it.
+`.claude/settings.json` is overwritten each time: personal settings belong in `.claude/settings.local.json`.
+
+`scripts/link-consumer.sh <directory> [<directory> ...]` links the repositories under each directory to this
+checkout. Their `.claude/rules` are copies, so run it again after the rules change.
+
+## Updating a linked checkout
+
+Merging the `.llm` layout removes the tracked `settings.json` and hooks: until install runs, neither this checkout
+nor a linked repository has any hook. After install, a linked repository without the `.llm` link blocks every Bash and
+Agent call in Claude Code until `link-consumer.sh` has run for it, so a session inside it cannot repair it. Close the
+open sessions and run in a terminal, from this checkout, as one command line:
+
+```bash
+cargo run --release --manifest-path .llm/hooks/Cargo.toml --bin generate -- install && scripts/link-consumer.sh <directory> [<directory> ...]
+```
+
+After every pull that adds or renames a hook, run install first too.
+
+# Layout of `.llm`
+
+| Path | Holds |
+|---|---|
+| `agents/<name>/` | `AGENT.md`, the prompt, and `AGENT.yml`, the configuration of each harness |
+| `skills/<name>/` | `SKILL.md`, `SKILL.yml` and supporting files |
+| `docs/<group>/` | rule documents linked from `AGENTS.md`; `<name>.yml` adds path conditions |
+| `harness/` | settings of one harness |
+| `hooks/` | the Rust workspace of the hooks and the generator |
+| `bin/` | built binaries |
+
+- **Agent:** add `agents/<name>/AGENT.md` and `AGENT.yml`, with its `claude`, `codex` and `antigravity` sections,
+  then run `.llm/bin/generate`.
+- **Skill:** add `skills/<name>/SKILL.md` and `SKILL.yml` (`name`, `description`), then run `.llm/bin/generate`.
+  Neither Markdown file has a frontmatter. A skill that stays local is the same two files, plus a
+  `.llm/skills/<name>/` line in the file `git rev-parse --git-path info/exclude` prints.
+- **Hook:** add the logic as a crate in `hooks/modules/` and the binary as a crate in `hooks/instances/<name>/` with
+  a `HOOK.yml` (events, timeout, what a failure means); the two folder names differ, such as `git-policy` and
+  `git-guard`. List both in `hooks/Cargo.toml`, then run `.llm/bin/generate install`.
+
 # Gratitude
 - [mattpocock](https://github.com/mattpocock) for [grilling](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md)
 - [mattpocock](https://github.com/mattpocock) for [handoff](https://github.com/mattpocock/skills/blob/main/skills/productivity/handoff/SKILL.md)
@@ -9,8 +57,8 @@ IDE and LLM configurations
 - [mattpocock](https://github.com/mattpocock) for [git-guardrails-claude-code](https://github.com/mattpocock/skills/blob/main/skills/misc/git-guardrails-claude-code/SKILL.md)
 - [mattpocock](https://github.com/mattpocock) for [code-review](https://github.com/mattpocock/skills/blob/main/skills/engineering/code-review/SKILL.md)
 - [mattpocock](https://github.com/mattpocock) for [retro](https://github.com/mattpocock/skills/blob/main/skills/engineering/retro/SKILL.md)
-- [Programistich](https://github.com/Programistich) for [figma-pixel-verify](.claude/skills/figma-pixel-verify) (previously for iOS)
-- [davila7](https://github.com/davila7) for [search-specialist](.claude/agents/search-specialist.md), [debugger](.claude/agents/debugger.md) and [test-triage](.claude/agents/test-triage.md), adapted from [claude-code-templates](https://github.com/davila7/claude-code-templates)
+- [Programistich](https://github.com/Programistich) for [figma-pixel-verify](.llm/skills/figma-pixel-verify) (previously for iOS)
+- [davila7](https://github.com/davila7) for [search-specialist](.llm/agents/search-specialist/AGENT.md), [debugger](.llm/agents/debugger/AGENT.md) and [test-triage](.llm/agents/test-triage/AGENT.md), adapted from [claude-code-templates](https://github.com/davila7/claude-code-templates)
 
 # IntelliJ Plugins
 

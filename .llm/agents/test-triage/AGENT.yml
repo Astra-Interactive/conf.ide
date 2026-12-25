@@ -1,0 +1,22 @@
+name: test-triage
+description: "Diagnoses Gradle/Cargo test, compiler and lint failures and red CI and returns a fix per failure. Use after gradle-check, cargo-check or red CI. Never edits or runs checks; fixes and rerun requests go to the parent."
+guards:
+  edits: blocked
+  shell: docs
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, search_code, index_status, detect_changes, index_repository]
+claude:
+  model: sonnet
+  effort: medium
+  color: blue
+  tools: [Bash, Read, LSP, WebFetch]
+codex:
+  model: "gpt-6.1-sol"
+  effort: medium
+  shell: true
+  scope: [shell, "file reads", "the lsp MCP server", "web fetch"]
+antigravity:
+  model: pro
+  tools: [run_command, manage_task, read_file, search_web]
+  inheritMcp: true
+  scope: [run_command, read_file, "LSP / MCP code navigation tools", "web fetch"]

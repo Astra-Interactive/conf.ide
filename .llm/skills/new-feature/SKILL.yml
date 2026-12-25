@@ -1,0 +1,3 @@
+name: new-feature
+description: "Set up a new feature in a git repository. Use it before the first edit whenever the user asks to add, build or implement a feature, or types /new-feature. Asks where to work (current branch, new branch or worktree), which branch to start from, whether to commit and whether to open a pull request; sets up the branch or worktree and hands the commits and the pull request to the pr-creator agent."
+version: "1.0.0"

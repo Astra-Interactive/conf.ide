@@ -1,0 +1,18 @@
+name: arch-moderator
+description: "Moderates the debate between the two rule researchers on a coding rule or convention. Reads both reports, finds the real disagreements and weak claims, writes the questions each researcher must answer in the next round, and says when the debate should stop."
+claude:
+  model: claude-opus-5-5
+  effort: xhigh
+  color: cyan
+  omitClaudeMd: true
+  tools: [WebSearch, WebFetch, Read, Bash, Write]
+codex:
+  model: gpt-6-astra
+  effort: xhigh
+  shell: true
+  scope: ["web search", "web fetch", "file reads", shell, apply_patch]
+antigravity:
+  model: inherit
+  tools: [search_web, read_file, run_command, manage_task, write_file]
+  inheritMcp: false
+  scope: [search_web, "web fetch", read_file, run_command, write_file]

@@ -1,0 +1,3 @@
+name: compose-hoisting
+description: "Use this skill when working with @Composable functions, Decompose screen components, or Compose previews in this project. Applies when asked to \"add previews\", \"refactor composable\", \"hoist state\", or when editing any file containing @Composable annotations or a component's `Render()`."
+version: "1.0.0"

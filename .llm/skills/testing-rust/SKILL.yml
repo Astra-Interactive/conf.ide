@@ -1,0 +1,3 @@
+name: testing-rust
+description: "Rust tests. Use it before writing or changing a Rust test or fixture, and before deciding which requested tests are worth writing; tests only when the task or user asks. Gives what a test must prove, given_when_then names, host glue, tokio tests, fakes and fixtures, where tests live and frameworks."
+version: "1.0.0"

@@ -1,0 +1,5 @@
+name: jira-task
+description: "Do a Jira task end to end. Use it whenever the user types /jira-task, gives a Jira issue key or link (PROJ-123, https://site.atlassian.net/browse/PROJ-123) and asks to do, implement, fix or close it, in Russian too («сделай задачу MOB-123», «возьми таску из жиры»). Reads the issue through whatever Jira MCP server the session has, follows its linked issues and comments, downloads its attachments or asks the user for them, turns it all into a brief, then sets up the work with the new-feature skill and ends with a pull request through the pr-creator agent."
+version: "1.0.0"
+claude:
+  argument-hint: "<issue key or link> [notes: project paths, constraints, what to skip]"

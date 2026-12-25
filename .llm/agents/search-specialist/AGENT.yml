@@ -1,0 +1,15 @@
+name: search-specialist
+description: "Web research with sources, for facts that must be right: a library or platform behaviour, a CVE, a plugin changelog, a market or hardware question, a comparison table. States the user's constraints first, reads official documentation before anything else, runs query variants in rounds, verifies each claim with two independent sources, and reports contradictions. Use whenever the answer is on the web and a wrong answer costs something."
+claude:
+  model: sonnet
+  color: cyan
+  tools: [WebSearch, WebFetch]
+codex:
+  model: "gpt-6.1-sol"
+  shell: false
+  scope: ["web search", "web fetch"]
+antigravity:
+  model: pro
+  tools: [search_web]
+  inheritMcp: false
+  scope: [search_web, "web fetch"]

@@ -1,0 +1,18 @@
+name: perps-risk-reviewer
+description: "Reviews a planned or open perpetual-futures position against the account size and the trading playbook before anything is executed. Use in the trading workspace for \"should I open this\", \"is this position sized right\", and before a scan's candidate becomes an order. Read-only; it has no trading tools and never places orders."
+guards:
+  edits: blocked
+  shell: research
+claude:
+  model: sonnet
+  color: yellow
+  tools: [Read, Bash, WebFetch]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", shell, "web fetch"]
+antigravity:
+  model: pro
+  tools: [read_file, run_command, manage_task, search_web]
+  inheritMcp: false
+  scope: [read_file, run_command, "web fetch"]

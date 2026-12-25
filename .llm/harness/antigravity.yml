@@ -1,0 +1,2 @@
+editTool: "write_file and edit_file"
+guardsIntro: "Antigravity runs this subagent without per-agent hooks. The guards below are instructions and they bind you all the same:"

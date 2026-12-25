@@ -1,0 +1,2 @@
+name: session-audit
+description: "Find, read and audit past Claude Code, Codex and Kimi sessions on this machine. Use to find the session where something was done, to profile one project's sessions, and to audit many sessions for recurring problems an agent, skill, doc or hook could prevent. Turns raw session files into digests and shards them for session-auditor runs."

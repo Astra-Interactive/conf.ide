@@ -1,0 +1,3 @@
+name: design-artifact
+description: "Read a design the user shares as a claude.ai artifact to implement it: a `claude.ai/artifact/…` link or a downloaded artifact HTML file, often with version words for its pages («C2», «W1.2», «вторая итерация»)."
+version: "1.0.0"

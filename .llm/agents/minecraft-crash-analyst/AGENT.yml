@@ -1,0 +1,18 @@
+name: minecraft-crash-analyst
+description: "Reads a Minecraft server or client crash report or latest.log and names the mod, plugin or config that caused it. Use for Forge, NeoForge, Fabric and Paper crashes, startup failures, and \"server keeps restarting\". Read-only; reports facts from the log and the options to fix."
+guards:
+  edits: blocked
+  shell: docker
+claude:
+  model: sonnet
+  color: blue
+  tools: [Read, Bash, WebSearch, WebFetch]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", shell, "web search", "web fetch"]
+antigravity:
+  model: pro
+  tools: [read_file, run_command, manage_task, search_web]
+  inheritMcp: false
+  scope: [read_file, run_command, search_web, "web fetch"]

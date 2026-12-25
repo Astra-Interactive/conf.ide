@@ -1,0 +1,3 @@
+name: docs-kotlin
+description: "KDoc and Kotlin comments. Use it before writing or changing a KDoc or a code comment, and before deciding whether one is needed; docs and comments only when the task or user asks. Gives the self-check table per KDoc element, what to write, what is forbidden, examples and the final review."
+version: "1.0.0"

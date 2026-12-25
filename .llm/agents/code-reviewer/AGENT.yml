@@ -1,0 +1,20 @@
+name: code-reviewer
+description: "Independently reviews a stable diff for task coverage, correctness and applicable repository rules. The default reviewer for ordinary changes, running alongside validation. Reads current evidence before its verdict. Reports concrete failures or cited requirement violations, with affected paths and remaining uncertainty."
+guards:
+  edits: blocked
+  shell: research
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, query_graph, get_architecture, search_code, list_projects, index_status, detect_changes, index_repository, check_index_coverage]
+claude:
+  model: opus
+  color: yellow
+  tools: [Read, LSP, Bash, WebSearch, WebFetch]
+codex:
+  model: gpt-6-astra
+  shell: true
+  scope: ["file reads", "the lsp MCP server", shell, "web search", "web fetch"]
+antigravity:
+  model: inherit
+  tools: [read_file, run_command, manage_task, search_web]
+  inheritMcp: true
+  scope: [read_file, "LSP / MCP code navigation tools", run_command, search_web, "web fetch"]

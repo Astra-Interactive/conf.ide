@@ -1,0 +1,1 @@
+paths: ["**/model/**/*.kt", "**/usecase/**/*.kt", "**/util/**/*.kt", "**/api/**/*.kt", "**/*Repository*.kt", "**/*UseCase.kt"]

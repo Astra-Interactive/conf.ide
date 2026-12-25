@@ -1,0 +1,18 @@
+name: arch-judge
+description: "Makes the final decision on a coding rule or convention after the researchers' debate. Reads the reports, the debate transcript and the user's constraints, and returns one coherent set of rules with the reasoning behind each choice."
+claude:
+  model: claude-opus-5-5
+  effort: xhigh
+  color: cyan
+  omitClaudeMd: true
+  tools: [WebSearch, WebFetch, Read, Bash, Write]
+codex:
+  model: gpt-6-astra
+  effort: xhigh
+  shell: true
+  scope: ["web search", "web fetch", "file reads", shell, apply_patch]
+antigravity:
+  model: inherit
+  tools: [search_web, read_file, run_command, manage_task, write_file]
+  inheritMcp: false
+  scope: [search_web, "web fetch", read_file, run_command, write_file]

@@ -1,0 +1,16 @@
+name: paper-plugin-config
+description: "Configures a Paper/Spigot plugin (TAB, LuckPerms, Matrix, PaperTweaks, Socialismus, holograms, and others) from the jar the server runs and its documentation, then verifies the result on a running server. Use for any change under a Minecraft server's plugins/ configs. Never guesses keys. Configs only; building or porting a plugin's jar goes to paper-plugin-porter."
+skills: [paper-plugin-offline-verify]
+claude:
+  model: sonnet
+  color: red
+  tools: [Read, Edit, Write, Bash, WebSearch, WebFetch]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", apply_patch, shell, "web search", "web fetch"]
+antigravity:
+  model: pro
+  tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+  inheritMcp: false
+  scope: [read_file, edit_file, write_file, run_command, search_web, "web fetch"]

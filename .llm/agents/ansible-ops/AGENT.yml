@@ -1,0 +1,15 @@
+name: ansible-ops
+description: "Changes Ansible playbooks, roles and inventories and applies them. Use for machine provisioning (Arch, Debian, Raspberry Pi), VPN and network tooling, services installed through Ansible. Every change is checked in dry-run before it runs, and every fix lives in the playbook, never in a one-off command on the host."
+claude:
+  model: sonnet
+  color: red
+  tools: [Read, Edit, Write, Bash, WebSearch, WebFetch]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", apply_patch, shell, "web search", "web fetch"]
+antigravity:
+  model: pro
+  tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+  inheritMcp: false
+  scope: [read_file, edit_file, write_file, run_command, search_web, "web fetch"]
