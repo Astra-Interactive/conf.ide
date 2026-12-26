@@ -83,6 +83,9 @@ fn check_long_option(option: &str) -> Result<(), DenialReason> {
 }
 
 fn check_refspecs(positional: &[String]) -> Result<(), DenialReason> {
+    if positional.len() < 2 {
+        return Err(DenialReason::UnnamedBranch);
+    }
     let dynamic = ['$', '`', '{', '}', '*', '?', '[', ']', '~', '^'];
     if positional.iter().any(|spec| spec.contains(dynamic)) {
         return Err(DenialReason::DynamicRefspec);
@@ -98,6 +101,41 @@ fn check_refspecs(positional: &[String]) -> Result<(), DenialReason> {
     Ok(())
 }
 
+fn is_positional_argument(argument: &str, is_options_done: bool) -> bool {
+    is_options_done || !argument.starts_with('-') || argument == "-"
+}
+
+fn scan_long_option(argument: &str, is_delete: &mut bool) -> Result<bool, DenialReason> {
+    let option = resolve_long_option(argument);
+    check_long_option(option)?;
+    if option == "--delete" || option == "--no-delete" {
+        *is_delete = option == "--delete";
+    }
+    Ok(VALUE_OPTIONS.contains(&option) && !argument.contains('='))
+}
+
+fn scan_short_options(argument: &str, is_delete: &mut bool) -> Result<bool, DenialReason> {
+    let length = argument.chars().count();
+    for (position, letter) in argument.chars().skip(1).enumerate() {
+        if letter == 'f' {
+            return Err(DenialReason::ForcedPush);
+        }
+        *is_delete = *is_delete || letter == 'd';
+        if letter == 'o' {
+            return Ok(position + 2 == length);
+        }
+    }
+    Ok(false)
+}
+
+fn scan_option_argument(argument: &str, is_delete: &mut bool) -> Result<bool, DenialReason> {
+    if argument.starts_with("--") {
+        scan_long_option(argument, is_delete)
+    } else {
+        scan_short_options(argument, is_delete)
+    }
+}
+
 pub(crate) fn parse_push_arguments(arguments: &[String]) -> Result<PushArguments, DenialReason> {
     let is_built = |argument: &String| argument.contains(['$', '`', '{', '}']);
     if arguments.iter().any(is_built) {
@@ -110,33 +148,13 @@ pub(crate) fn parse_push_arguments(arguments: &[String]) -> Result<PushArguments
     for argument in arguments {
         if is_value_pending {
             is_value_pending = false;
-        } else if is_options_done || !argument.starts_with('-') || argument == "-" {
+        } else if is_positional_argument(argument, is_options_done) {
             positional.push(argument.clone());
         } else if argument == "--" {
             is_options_done = true;
-        } else if argument.starts_with("--") {
-            let option = resolve_long_option(argument);
-            check_long_option(option)?;
-            if option == "--delete" || option == "--no-delete" {
-                is_delete = option == "--delete";
-            }
-            is_value_pending = VALUE_OPTIONS.contains(&option) && !argument.contains('=');
         } else {
-            let length = argument.chars().count();
-            for (position, letter) in argument.chars().skip(1).enumerate() {
-                if letter == 'f' {
-                    return Err(DenialReason::ForcedPush);
-                }
-                is_delete = is_delete || letter == 'd';
-                if letter == 'o' {
-                    is_value_pending = position + 2 == length;
-                    break;
-                }
-            }
+            is_value_pending = scan_option_argument(argument, &mut is_delete)?;
         }
-    }
-    if positional.len() < 2 {
-        return Err(DenialReason::UnnamedBranch);
     }
     check_refspecs(&positional)?;
     let refspecs = positional.split_off(1);

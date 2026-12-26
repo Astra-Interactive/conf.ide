@@ -4,41 +4,44 @@ fn is_word_symbol(symbol: char) -> bool {
     symbol.is_ascii_alphanumeric() || "_.-".contains(symbol)
 }
 
-fn find_delimiter(symbols: &[char], operator: usize, strips_tabs: bool) -> Option<HeredocMatch> {
-    let mut index = operator + if strips_tabs { 3 } else { 2 };
+fn skip_horizontal_whitespace(symbols: &[char], mut index: usize) -> usize {
     while matches!(symbols.get(index), Some(' ' | '\t')) {
         index += 1;
     }
+    index
+}
+
+fn find_closing_quote(symbols: &[char], index: usize, quote: Option<char>) -> Option<usize> {
+    match quote {
+        Some(closing) if symbols.get(index) == Some(&closing) => Some(index + 1),
+        Some(_) => None,
+        None => Some(index),
+    }
+}
+
+fn find_delimiter(symbols: &[char], operator: usize, strips_tabs: bool) -> Option<HeredocMatch> {
+    let operator_width = if strips_tabs { 3 } else { 2 };
+    let mut index = skip_horizontal_whitespace(symbols, operator + operator_width);
     let quote = symbols
         .get(index)
         .copied()
         .filter(|symbol| matches!(symbol, '\'' | '"'));
-    if quote.is_some() {
-        index += 1;
-    }
+    index += usize::from(quote.is_some());
     let has_backslash = symbols.get(index) == Some(&'\\');
-    if has_backslash {
-        index += 1;
-    }
+    index += usize::from(has_backslash);
     let rest = symbols.get(index..)?.iter();
     let word: String = rest.take_while(|symbol| is_word_symbol(**symbol)).collect();
     if word.is_empty() {
         return None;
     }
-    index += word.chars().count();
-    if let Some(quote) = quote {
-        if symbols.get(index) != Some(&quote) {
-            return None;
-        }
-        index += 1;
-    }
+    let end = find_closing_quote(symbols, index + word.chars().count(), quote)?;
     Some(HeredocMatch {
         heredoc: Heredoc {
             word,
             strips_tabs,
             is_quoted: quote.is_some() || has_backslash,
         },
-        end: index,
+        end,
     })
 }
 
