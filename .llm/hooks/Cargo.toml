@@ -34,7 +34,6 @@ members = [
 ]
 
 [workspace.metadata.klibs-rules]
-product-kind = "app"
 prefix = "conf-hooks"
 entry-point-words = ["hook"]
 
