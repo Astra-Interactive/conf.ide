@@ -1,17 +1,17 @@
 #!/bin/bash
 # Links every consumer repository under the given directories to this conf.ide checkout:
-#   scripts/link-consumer.sh <directory> [<directory> ...]
+#   .llm/scripts/link-consumer.sh <directory> [<directory> ...]
 #
 # A directory with .git is a repository; the search does not go inside a repository, nor into a
 # symlinked directory, node_modules, build, target or vendor. A main checkout (.git is a directory)
 # brings every worktree of it that still exists; a worktree given on its own (.git is a file) is linked
 # alone; the new-feature skill links each worktree it creates that way. This checkout, its worktrees and
-# every other conf.ide checkout (a repository that holds scripts/link-consumer.sh) are skipped: each one
-# builds its own files with install.
+# every other conf.ide checkout (a repository that holds this script itself, not through a link) are
+# skipped: each one builds its own files with install.
 #
 # Runs .llm/bin/generate of this checkout first, then ensures these absolute-target symlinks in each
 # repository and worktree:
-#   .llm, CLAUDE.md, AGENTS.md
+#   .llm/{docs,skills}, CLAUDE.md, AGENTS.md
 #   .claude/{agents,skills,settings.json}
 #   .codex/agents
 #   .agents/{agents,rules,skills,hooks.json}
@@ -20,22 +20,24 @@
 # removes it when its source is gone. A run is also what brings a consumer's copies up to date.
 # The old .claude/docs, .claude/hooks, AGENTS.kt.md and AGENTS.rs.md links into this checkout are removed,
 # with a dangling .codex/hooks.json link into it, and the AGENTS.*.md lines of the consumer's .gitignore.
+# A .gitignore that lists .claude gets the other linked paths git neither ignores nor tracks.
 #
 # A link is replaced only when it points into this checkout, or at the same path inside another conf.ide
 # checkout. A dangling link counts as such only when its target names one: a folder conf.ide or a worktree
 # under conf.ide/.claude/worktrees. A file, a directory or any other link is the consumer's own: it is named
-# on stderr and kept. Without the .llm link the hooks cannot run, so settings.json and hooks.json are not
-# linked then.
-# Idempotent; prints only what it changed; exits 1 when .llm cannot be linked, a link does not resolve, a
-# write fails or a directory holds no repository. The owner commits each consumer. Written for bash 3.2.
+# on stderr and kept. The hooks run from this checkout by absolute path; nothing else of .llm is linked, and a
+# link to the whole of it is replaced.
+# Idempotent; prints only what it changed; exits 1 when a link does not resolve, a write fails or a directory
+# holds no repository. The owner commits each consumer. Written for bash 3.2.
 
 set -u
 
-CONF=$(cd "$(dirname "$0")/.." && pwd)
+CONF=$(cd -P "$(dirname "$0")/../.." && pwd)
 CONF_PHYSICAL=$(cd "$CONF" && pwd -P)
-LINKS="CLAUDE.md AGENTS.md .claude/agents .claude/skills .claude/settings.json .codex/agents .agents/agents .agents/rules .agents/skills .agents/hooks.json"
+LINKS=".llm/docs .llm/skills CLAUDE.md AGENTS.md .claude/agents .claude/skills .claude/settings.json .codex/agents .agents/agents .agents/rules .agents/skills .agents/hooks.json"
 OLD_LINKS=".claude/docs .claude/hooks"
 STALE="AGENTS.kt.md AGENTS.rs.md"
+IGNORED=".llm .agents .codex AGENTS.md CLAUDE.md"
 
 # Prints the physical git common directory of a repository or worktree: the same for all its worktrees.
 common_dir() {
@@ -76,7 +78,8 @@ trees_of() {
 }
 
 is_rules_checkout() {
-    [ -f "$1/scripts/link-consumer.sh" ]
+    # A consumer may still link the whole .llm and see the script through it; an older checkout keeps it in scripts.
+    { [ ! -L "$1/.llm" ] && [ -f "$1/.llm/scripts/link-consumer.sh" ]; } || [ -f "$1/scripts/link-consumer.sh" ]
 }
 
 keep() {
@@ -237,22 +240,31 @@ drop_ignore_line() {
     status=1
 }
 
+add_ignore_lines() {
+    local repo="$1" ignore="$1/.gitignore" rel
+    [ -f "$ignore" ] && [ ! -L "$ignore" ] || return
+    grep -q -x -E '/?\.claude/?' "$ignore" || return
+    for rel in $IGNORED; do
+        [ -e "$repo/$rel" ] || continue
+        case "$rel" in
+            *.md) points_here "$repo/$rel" || continue ;;
+        esac
+        git -C "$repo" check-ignore -q "$rel" && continue
+        [ -z "$(git -C "$repo" ls-files -- "$rel")" ] || continue
+        if [ -n "$(tail -c 1 "$ignore")" ]; then
+            echo >> "$ignore" || { status=1; return; }
+        fi
+        echo "$rel" >> "$ignore" || { status=1; return; }
+        echo "$repo: added $rel to .gitignore"
+    done
+}
+
 link_repository() {
-    local repo="$1" rel wired=1
-    if ! link_path "$repo" .llm; then
-        echo "$repo: hooks are not wired without the .llm link" >&2
-        status=1
-        wired=0
+    local repo="$1" rel
+    if [ -L "$repo/.llm" ] && replaceable "$repo/.llm" .llm; then
+        rm "$repo/.llm" && echo "$repo: removed the .llm link"
     fi
     for rel in $LINKS; do
-        case "$rel" in
-            .claude/settings.json | .agents/hooks.json)
-                if [ $wired -eq 0 ]; then
-                    drop_link "$repo" "$rel"
-                    continue
-                fi
-                ;;
-        esac
         link_path "$repo" "$rel"
     done
     copy_rules "$repo"
@@ -265,6 +277,7 @@ link_repository() {
         drop_link "$repo" "$rel"
         drop_ignore_line "$repo" "$rel"
     done
+    add_ignore_lines "$repo"
 }
 
 [ $# -ge 1 ] || { echo "usage: $0 <directory> [<directory> ...]" >&2; exit 2; }

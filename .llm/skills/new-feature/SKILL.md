@@ -73,14 +73,14 @@ git worktree add --no-track -b feat/<name> .claude/worktrees/<name> origin/<defa
 ```
 
 When the main checkout, the first path `git worktree list` prints, is linked to the shared rules (its `AGENTS.md`
-links to an absolute path in a checkout that holds `scripts/link-consumer.sh`), give the worktree the same links while the
-session can still write outside it:
+links to an absolute path in a checkout that holds `.llm/scripts/link-consumer.sh`), give the worktree the same links
+while the session can still write outside it:
 
 ```bash
 main=$(git worktree list --porcelain | sed -n '1s/^worktree //p')
 conf=$(dirname "$(readlink "$main/AGENTS.md")")
 case "$conf" in
-    /*) if [ -f "$conf/scripts/link-consumer.sh" ]; then bash "$conf/scripts/link-consumer.sh" .claude/worktrees/<name>; fi ;;
+    /*) if [ -f "$conf/.llm/scripts/link-consumer.sh" ]; then bash "$conf/.llm/scripts/link-consumer.sh" .claude/worktrees/<name>; fi ;;
 esac
 ```
 
@@ -126,7 +126,7 @@ as required by `subagents.md`; a batch does not need to wait for unrelated work.
 record the answer for the Stop hook right away, before the first edit:
 
 ```bash
-echo "new-feature: user chose not to commit" > "$("$(git rev-parse --show-toplevel)/.llm/bin/scratch")/no-commit"
+echo "new-feature: user chose not to commit" > "$("$(git rev-parse --show-toplevel)/.llm/docs/../bin/scratch")/no-commit"
 ```
 
 The final message then says the work is uncommitted and in which directory and branch it is.

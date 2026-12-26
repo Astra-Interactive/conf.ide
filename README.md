@@ -14,18 +14,19 @@ It builds the hooks into `.llm/bin` and writes `.claude`, `.codex` and `.agents`
 Antigravity regenerate them at every session start; Codex does not, so run `.llm/bin/generate` for it.
 `.claude/settings.json` is overwritten each time: personal settings belong in `.claude/settings.local.json`.
 
-`scripts/link-consumer.sh <directory> [<directory> ...]` links the repositories under each directory to this
-checkout. Their `.claude/rules` are copies, so run it again after the rules change.
+`.llm/scripts/link-consumer.sh <directory> [<directory> ...]` links the repositories under each directory to this
+checkout. Their `.claude/rules` are copies, so run it again after the rules change. A `.gitignore` that lists `.claude`
+also gets the linked paths it misses, such as `.llm`. Of `.llm` a repository gets only `docs` and `skills`; the hooks
+run from this checkout.
 
 ## Updating a linked checkout
 
 Merging the `.llm` layout removes the tracked `settings.json` and hooks: until install runs, neither this checkout
-nor a linked repository has any hook. After install, a linked repository without the `.llm` link blocks every Bash and
-Agent call in Claude Code until `link-consumer.sh` has run for it, so a session inside it cannot repair it. Close the
-open sessions and run in a terminal, from this checkout, as one command line:
+nor a linked repository has any hook. Install writes the absolute path of this checkout into the hook commands, so rerun
+it after moving the checkout. Close the open sessions and run in a terminal, from this checkout, as one command line:
 
 ```bash
-cargo run --release --manifest-path .llm/hooks/Cargo.toml --bin generate -- install && scripts/link-consumer.sh <directory> [<directory> ...]
+cargo run --release --manifest-path .llm/hooks/Cargo.toml --bin generate -- install && .llm/scripts/link-consumer.sh <directory> [<directory> ...]
 ```
 
 After every pull that adds or renames a hook, run install first too.
@@ -40,6 +41,7 @@ After every pull that adds or renames a hook, run install first too.
 | `harness/` | settings of one harness |
 | `hooks/` | the Rust workspace of the hooks and the generator |
 | `bin/` | built binaries |
+| `scripts/` | `link-consumer.sh`, which links repositories to this checkout, and other tools run by hand |
 
 - **Agent:** add `agents/<name>/AGENT.md` and `AGENT.yml`, with its `claude`, `codex` and `antigravity` sections,
   then run `.llm/bin/generate`.

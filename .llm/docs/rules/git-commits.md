@@ -13,7 +13,7 @@ changes to `pr-creator`, and the prompt says `no pull request` unless the user a
   before the task) are in the `git-commits` skill, When to commit.
 * When the task's files stay uncommitted for one of these reasons, write the reason into the
   `no-commit` marker before the final message, or the Stop hook keeps the turn open:
-  `echo "<reason>" > "$("$(git rev-parse --show-toplevel)/.llm/bin/scratch")/no-commit"`.
+  `echo "<reason>" > "$("$(git rev-parse --show-toplevel)/.llm/docs/../bin/scratch")/no-commit"`.
 * The final message lists the task's commits, `<hash> <title>` one per line, and every file left
   uncommitted with the reason.
 
