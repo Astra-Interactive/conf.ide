@@ -18,6 +18,24 @@ const ASSIGNED_PREFIXES: [&str; 4] = [
     "--config-env=",
 ];
 
+fn is_override_option(option: &str) -> bool {
+    let is_assigned = ASSIGNED_PREFIXES
+        .iter()
+        .any(|prefix| option.starts_with(prefix));
+    VALUE_OPTIONS.contains(&option) || is_assigned
+}
+
+fn build_override(option: &str, following: Option<&String>) -> GitOverride {
+    let (name, setting) = match option.split_once('=') {
+        Some((name, setting)) => (name, setting),
+        None => (option, following.map_or("", String::as_str)),
+    };
+    GitOverride {
+        name: name.to_owned(),
+        setting: setting.to_owned(),
+    }
+}
+
 pub(crate) fn scan_global_options(invocation: &Invocation, home: &HomeDirectory) -> GlobalOptions {
     let words = &invocation.words;
     let mut repository = invocation.directory.clone();
@@ -25,8 +43,7 @@ pub(crate) fn scan_global_options(invocation: &Invocation, home: &HomeDirectory)
     let mut index = 1;
     while let Some(option) = words.get(index).filter(|word| word.starts_with('-')) {
         let following = words.get(index + 1);
-        let changed_to = following.filter(|_| option == "-C");
-        if let Some(path) = changed_to {
+        if let Some(path) = following.filter(|_| option == "-C") {
             if path.contains(['$', '`', '{', '}', '*', '?', '[', ']', '~', '^']) {
                 overrides.push(GitOverride {
                     name: "-C".to_owned(),
@@ -37,22 +54,12 @@ pub(crate) fn scan_global_options(invocation: &Invocation, home: &HomeDirectory)
             index += 2;
             continue;
         }
-        let is_assigned = ASSIGNED_PREFIXES
-            .iter()
-            .any(|prefix| option.starts_with(prefix));
-        if !VALUE_OPTIONS.contains(&option.as_str()) && !is_assigned {
+        if !is_override_option(option) {
             index += 1;
             continue;
         }
-        let (name, setting, width) = match option.split_once('=') {
-            Some((name, setting)) => (name, setting, 1),
-            None => (option.as_str(), following.map_or("", String::as_str), 2),
-        };
-        overrides.push(GitOverride {
-            name: name.to_owned(),
-            setting: setting.to_owned(),
-        });
-        index += width;
+        overrides.push(build_override(option, following));
+        index += usize::from(!option.contains('=')) + 1;
     }
     GlobalOptions {
         repository,

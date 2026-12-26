@@ -54,17 +54,24 @@ fn find_value_options(wrapper: &str) -> Option<&'static [&'static str]> {
     }
 }
 
+fn is_option_word(word: &&String) -> bool {
+    word.starts_with('-') && *word != "--"
+}
+
+fn prepend_split_words(words: &mut VecDeque<String>) {
+    let Some(script) = words.pop_front() else {
+        return;
+    };
+    for word in split_words(&script).words.into_iter().rev() {
+        words.push_front(word);
+    }
+}
+
 fn drop_options(words: &mut VecDeque<String>, value_options: &[&str], splits_strings: bool) {
-    let is_option = |word: &&String| word.starts_with('-') && *word != "--";
-    while let Some(option) = words.front().filter(is_option).cloned() {
+    while let Some(option) = words.front().filter(is_option_word).cloned() {
         words.pop_front();
         if splits_strings && matches!(option.as_str(), "-S" | "--split-string") {
-            let Some(script) = words.pop_front() else {
-                continue;
-            };
-            for word in split_words(&script).words.into_iter().rev() {
-                words.push_front(word);
-            }
+            prepend_split_words(words);
         } else if value_options.contains(&option.as_str()) {
             words.pop_front();
         }

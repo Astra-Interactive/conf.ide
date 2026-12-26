@@ -1,7 +1,23 @@
-use crate::agent::model::AgentSource;
+use crate::agent::model::{AgentConfig, AgentSource};
 use crate::output::util::{format_description, format_marker};
 use crate::wiring::model::ClaudeHarness;
 use std::path::Path;
+
+fn collect_claude_tools(config: &AgentConfig, harness: &ClaudeHarness) -> Vec<String> {
+    let mcp_tools = config.mcp.iter().flat_map(|(server, tools)| {
+        let alias = harness.mcp_aliases.get(server).unwrap_or(server);
+        tools
+            .iter()
+            .map(move |tool| format!("mcp__{alias}__{tool}"))
+    });
+    config
+        .claude
+        .tools
+        .iter()
+        .cloned()
+        .chain(mcp_tools)
+        .collect()
+}
 
 pub(crate) fn render_claude_agent(
     source: &AgentSource,
@@ -10,19 +26,7 @@ pub(crate) fn render_claude_agent(
 ) -> String {
     let config = &source.config;
     let marker = format_marker(&format!(".llm/agents/{}/AGENT.md", config.name), "it");
-    let mcp_tools = config.mcp.iter().flat_map(|(server, tools)| {
-        let alias = harness.mcp_aliases.get(server).unwrap_or(server);
-        tools
-            .iter()
-            .map(move |tool| format!("mcp__{alias}__{tool}"))
-    });
-    let tools: Vec<String> = config
-        .claude
-        .tools
-        .iter()
-        .cloned()
-        .chain(mcp_tools)
-        .collect();
+    let tools = collect_claude_tools(config, harness);
     let mut lines = vec![
         "---".to_owned(),
         format!("# {marker}"),

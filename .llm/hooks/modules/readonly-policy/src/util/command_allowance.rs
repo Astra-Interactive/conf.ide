@@ -127,27 +127,33 @@ fn is_gh_field_option(word: &str) -> bool {
     GH_FIELD_OPTIONS.contains(&name)
 }
 
+fn find_gh_api_method<'a>(
+    word: &'a str,
+    words: &mut impl Iterator<Item = &'a str>,
+) -> Option<&'a str> {
+    if let Some(method) = word.strip_prefix("--method=") {
+        return Some(method);
+    }
+    if word == "--method" {
+        return Some(words.next().unwrap_or_default());
+    }
+    if !has_short_option(word, "X") {
+        return None;
+    }
+    let attached = word.split_once('X').map(|split| split.1);
+    match attached {
+        Some("") | None => Some(words.next().unwrap_or_default()),
+        Some(method) => Some(method),
+    }
+}
+
 fn is_readonly_gh_api(options: &[&str]) -> bool {
     let mut words = options.iter().copied();
     while let Some(word) = words.next() {
-        if is_gh_field_option(word) {
+        if is_gh_field_option(word) || has_short_option(word, "fF") {
             return false;
         }
-        let method = if let Some(method) = word.strip_prefix("--method=") {
-            Some(method)
-        } else if word == "--method" {
-            Some(words.next().unwrap_or_default())
-        } else if has_short_option(word, "fF") {
-            return false;
-        } else if has_short_option(word, "X") {
-            let attached = word.split_once('X').map(|split| split.1);
-            match attached {
-                Some("") | None => Some(words.next().unwrap_or_default()),
-                Some(method) => Some(method),
-            }
-        } else {
-            None
-        };
+        let method = find_gh_api_method(word, &mut words);
         if method.is_some_and(|method| method != "GET" && method != "get") {
             return false;
         }
