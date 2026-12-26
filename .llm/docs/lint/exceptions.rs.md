@@ -27,7 +27,7 @@
 
   ```toml
   # modules/billing/sqlx/Cargo.toml
-  [package.metadata.klibs-rules.checks.disabled.UnitReadme]
+  [package.metadata.klibs-rules.checks.disabled.UnitPath]
   "shop-billing-sqlx" = "suspected false positive, reported to klibs-rules as #12"
 
   [package.metadata.klibs-rules.checks.allowed-dependencies]

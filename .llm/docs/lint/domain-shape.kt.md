@@ -13,10 +13,15 @@ section. The shared names and shapes are `domain-shape.md`.
 
 ### Util functions
 
-`UtilFunctionAsExtension` and `UtilShape` report a `util` function whose form disagrees with its signature. The
-edge cases they keep are `domain-shape.md`, Util function form: a typed identifier counts no model input, and
-`create<Type>` and `parse<Type>` are top-level functions. A transition and an extension of one model type are in
-`util/<Type>Ext.kt` (`arch-domain.md`, Rules live in `util`).
+`UtilShape` keeps `util/` for pure top-level/extension functions and allows top-level extension factories in
+`decorator/` (`patterns.md`) and in `publishedLibrary` units (`UtilFunctionAsExtension` is retired).
+
+`UtilComplexity` reports any production `util/` function (excluding `test`, `testFixtures`, `fixture`) whose
+body exceeds **35 non-empty, non-comment lines**, contains a `when` with **4 or more non-trivial branches** (a
+branch with >1 statement or nested control flow; pure one-line lookup tables are exempt), or has **more than 6
+non-trivial branches** (`if`, `else if`, `for`/`while`/`do`, `&&`, `||`, plus non-trivial `when` branches): move
+it to a role class (`policy/`, `strategy/`, `pipeline/`, `codec/`, `parser/`, `formatter/`, `resolver/`,
+`paginator/`, `spec/`, `builder/` — `patterns.md`).
 
 `UtilPurity` reports what `util` may not do: it does no I/O and keeps no state (`arch-package.md`, Concepts and
 kinds 3, the `util` row). It reports, in a `util` package:
@@ -70,10 +75,11 @@ state is the class that keeps it; a `util` function takes the value as a paramet
 - The imports that count as platform or framework types are the linter's built-in framework list
   (`org.jetbrains.exposed`, `org.bukkit`, `android.*` and Decompose's `com.arkivanov` among them) and an import
   from outside the unit with a package segment that is one of the project's `technologyWords`; `model`, a use
-  case and a domain contract import none, nor does any file of an `api` unit.
-- The exceptions (`arch-package.md`, Contracts and implementations): a framework registration interface, and a
-  component's interface, which may import its UI framework (Decompose's `ComponentContext`, `Value`).
+  case and a domain contract import none, nor does any file of an `Api` or `Core(platform = false)` unit.
+- The exceptions (`arch-package.md`, Contracts and implementations): a framework registration interface in
+  `Core(platform = false)`, and a component's interface, which may import its UI framework (Decompose's
+  `ComponentContext`, `Value`).
 - In `model`, two more: Compose types (`Painter`, `Dp`, `Color`) in a UI unit, one whose build already depends on
   Compose (`androidx.compose.*`, `org.jetbrains.compose.*`; `compose.kt.md`), and a framework's exception subclasses
-  in the entry-point unit of that framework or in a platform unit (`error-handling.kt.md`; `arch-domain.md`, What
-  the model may import); no other framework type.
+  in `EntryPoint`, `Impl(platform = true)` or `Core(platform = true)` (`error-handling.kt.md`; `arch-domain.md`,
+  What the model may import); no other framework type.

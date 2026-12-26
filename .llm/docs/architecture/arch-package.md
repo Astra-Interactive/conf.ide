@@ -3,7 +3,7 @@
 This file says where a file goes: the decisions made before a file is written. `arch-domain.md` says what a type
 is and what it holds. `arch-context.md` says what crosses a unit boundary. `arch-package.kt.md` and
 `arch-package.rs.md` say how Kotlin and Rust write these decisions and state the placement rules only that
-language has. The names and shapes the linter reports (forbidden and plural package names, implementation names,
+language has. The names and shapes the linter reports (forbidden package names, implementation names,
 visibility, build files and manifests, the test tree) are `package-layout.md` and its `.kt.md` and `.rs.md`
 companions; those of the domain building blocks are `domain-shape.md` and its companions. The skill is the
 order of steps and states no rule.
@@ -26,25 +26,30 @@ Terms used below:
 
 ### Units
 
-1. A project has these kinds of unit:
-   - **sub-context units** of a context (`modules/command`, `modules/gui/api`, `modules/data/exposed`);
-   - an **entry-point unit** (`instances/bukkit`, `androidApp`): the classes the platform constructs (a
-     plugin's main class; an Android `Application` and its `Activity`), `RootModule` and the `model` and `error`
-     kinds of its framework failure type at its root, nothing else. Nothing depends on it. An application may
-     have several, one per platform or a debug instance;
-   - **`core`**: the product-wide configuration, translation and permission models (a configuration a single unit
-     loads from its own file is that unit's model), coroutine scopes (Rust: a `TaskScope`, `async.rs.md`), platform
-     pieces as packages named for what they are (`core/coroutine`), never as tiny units, generic classes (no model
-     type of the project in their signatures), `util` functions over platform and library types, framework
-     registration interfaces. It holds no use case and no repository, depends on no feature unit, and takes nothing
-     before its second consumer. It may be split by platform (`core/api`, `core/bukkit`). A mixed `core`, one unit
-     not split into `core/api` and a platform unit (`unit-dependencies.md`, Between units), exists only in an app; a
-     plugin's `core` is a platform-free `core/api` plus, for platform code, a platform unit, as a split sub-context
-     of a plugin is (Units 4). An app with Compose adds a design-system unit (`core/ui`);
-   - a **`<context>/contract`** unit for the wire types a server and its client share, and a **`<context>/server`**
-     unit beside it for what serves the routes;
-   - a **tooling unit** with no product code: Kotlin's `build-logic` and `<feature>/fake` unit. A Rust
-     workspace has none (`package-layout.rs.md`, Units and Cargo).
+1. A project has seven unit roles — Kotlin: `EntryPoint`, `Api`, `Impl(platform)`, `Technology`,
+   `Ui(host)`, `Core(platform)`, `Fake`; Rust: the same six plus `ProcMacro` in place of `Fake` (shared
+   fakes live behind a crate's `fake` feature, `package-layout.rs.md`, Tests):
+   - **sub-context units** of a context: `Api` (`modules/gui/api`, `modules/data/dao`), `Impl(platform = false)`
+     (`modules/payment/impl`, `modules/command`), `Impl(platform = true)` (`modules/gui/bukkit`,
+     `modules/event-bukkit`), `Technology` (`modules/data/exposed`, `modules/chat/ktor`) and `Ui(host)`
+     (`modules/payment/ui`, with `host = true` when it composes other `Ui` units);
+   - an **entry-point unit** (`EntryPoint`: `instances/bukkit`, `androidApp`): the classes the platform
+     constructs (a plugin's main class; an Android `Application` and its `Activity`), `RootModule` and the
+     `model` and `error` kinds of its framework failure type at its root, nothing else. Nothing depends on it.
+     An application may have several, one per platform or a debug instance;
+   - **`core`** (`Core(platform = false)` or `Core(platform = true)`): product-wide configuration,
+     translation and permission models (a configuration a single unit loads from its own file is that unit's
+     model), coroutine scopes (Rust: a `TaskScope`, `async.rs.md`), platform pieces as packages named for what
+     they are (`core/coroutine`), never as tiny units, generic classes (no model type of the project in their
+     signatures), `util` functions over platform and library types, and framework registration interfaces. It
+     holds no use case and no repository, depends on no feature unit, and takes nothing before its second
+     consumer. It may stay a single `Core(platform = false)` unit or split into platform-free `core/api`
+     (`Core(platform = false)`) plus platform `core/bukkit` (`Core(platform = true)`). A Compose app adds a
+     design-system unit (`core/ui`, a `Core(platform = false)` unit with Compose or path ending in `ui`);
+   - a **`<context>/contract`** unit (an `Api` unit whose last path segment is `contract`) for the wire types
+     a server and its client share, and a **`<context>/server`** unit beside it for what serves the routes;
+   - a **tooling unit** with no product code: Kotlin's `build-logic` and `<feature>/fake` (`Fake`), or Rust's
+     `ProcMacro` crate (`package-layout.rs.md`, Units and Cargo).
    A published library is a project of its own: a capability in it is a package in the unit of its platform scope
    (`core`, `core-bukkit`), and a unit only when it brings dependencies the others must not inherit; its units
    switch explicit API mode on (`package-layout.kt.md`, Visibility) and have no `api`/`impl` split.
@@ -60,38 +65,39 @@ Terms used below:
    user asks for goes through the approval of Existing code.
 3. Paths: in a project with one context, `modules/<sub-context>` (`modules/command`, `modules/gui`,
    `modules/data`); with several contexts, `modules/<context>`, and `modules/<context>/<sub-context>` once the
-   author cuts it. In a plugin, a capability that other units call keeps its platform-free code in
-   `modules/<capability>/api` (other units may depend only on an `api` unit) and its own platform code, if any,
-   in `modules/<capability>/<platform>`; a capability nothing else calls is one unit, `modules/<capability>`,
-   split only as Units 4 says. In an app a new capability is a feature laid out by Units 5. A unit's root
-   package follows the unit path: a Kotlin unit in the project's existing convention (`arch-package.kt.md`,
-   Packages and directories), a Rust crate by the fixed name of `package-layout.rs.md`, Units and Cargo.
-4. **Plugin** (a separate build per platform: Gradle JVM builds, or Rust crates per host framework): a sub-context
-   with code for two or more platforms, or with platform code beside platform-free code that other units call,
-   becomes an `api` unit and one unit per platform (`gui/api`, `gui/bukkit`, `gui/forge`). The `api` unit holds
-   the platform-free code other units call: models, use cases, contracts and their platform-free implementations.
-   The platform unit holds everything that imports the platform, and platform-free code that only it uses (a local
-   use case or a model of its own). There is no `impl` unit: in a plugin it would add modules and make nothing
-   easier. A sub-context that is not split is one unit, platform imports included (`modules/command`,
-   `modules/event-bukkit`). Such a unit that depends on its platform is a platform unit for its `event` kind and
-   its entry points: it keeps the platform's event types in `event`, and its entry points take a platform unit's
-   visibility (in Rust, `package-layout.rs.md`, Visibility). Storage that several sub-contexts use, or a
-   technology heavy enough for its own build (Exposed, Room), is a contracts unit plus one unit per technology
-   (`data/dao`, `data/exposed`). Storage of one sub-context in files or in memory is a technology package of that
-   sub-context (`jail/file`).
-5. **App** (Kotlin Multiplatform, Android, a server or a bot, and every Rust project that is not a plugin): a
-   feature others depend on is an `api` unit (contracts, the models in their signatures, the `util` rules of those
-   models, stubs) plus an `impl` unit (the implementation and its use cases); its UI lives in a UI unit (`impl-ui`)
-   beside `impl`. Platform code is a source set of the unit (in Rust, code under a target `cfg`), never a unit.
+   author cuts it. A capability nothing else calls is one unit, `modules/<capability>`, split only as Units 4
+   says; a capability that other units call keeps its shared contracts and models in `modules/<capability>/api`
+   (other units depend only on an `api` unit) and its implementation, UI or platform units beside it (Units 4).
+   A unit's root package follows the unit path: a Kotlin unit in the project's existing convention
+   (`arch-package.kt.md`, Packages and directories), a Rust crate by the fixed name of `package-layout.rs.md`,
+   Units and Cargo.
+4. **Splitting a sub-context.** Every sub-context starts as one unit (`Impl(platform = false/true)`, e.g.
+   `modules/command`, `modules/event-bukkit`) and splits along one of three axes only when needed:
+   - **Platform split:** when a sub-context builds separately per host platform (two or more platforms, or
+     platform code beside platform-free code that other units call), split into `api` (`Api`: models, use
+     cases, contracts, stubs, platform-free implementations) and one `Impl(platform = true)` unit per host
+     (`gui/api`, `gui/bukkit`, `gui/forge`). The platform unit holds everything that imports the host platform
+     and local code only it uses; it takes platform-unit placement and visibility (in Rust, `package-layout.rs.md`,
+     Visibility). In Multiplatform Kotlin or target-`#[cfg]` Rust, OS/architecture code stays in platform
+     source sets or target `#[cfg]` blocks inside the unit, never separate units.
+   - **Feature `api` / `impl` / `ui` split:** when other units call a feature whose implementation stays
+     private, split into `api` (`Api`: contracts, signature models, their `util` rules, stubs, and shared
+     use-case or component interfaces) and `impl` (`Impl(platform = false)`: implementations and use cases),
+     plus a `Ui(host)` unit (`ui`) beside `impl` when UI lives in its own unit.
+   - **Storage and technology split:** storage shared across sub-contexts, or a technology heavy enough for
+     its own build (Exposed, Room, SQLx), splits into a contracts unit (`Api`, e.g. `data/dao`) plus one
+     `Technology` unit per technology (`data/exposed`, `chat/ktor`). Single-sub-context file or memory storage
+     stays a technology package inside its unit (`jail/file`, `memory`).
+5. **Retired.** Unified into Units 4 (number left unused to preserve rule IDs).
 6. A use case that several production units need lives in the `api` unit of the sub-context that owns the operation
-   (rating a player is the rating menu's operation: `gui/api`); the others depend on that `api`. In an app, the
-   `usecase` package of the owner's `api` unit holds the use case's interface and the `usecase` package of its
-   `impl` unit the `Default…` implementation; the others call the interface. A new use case of a concept the
-   project already has goes beside that concept's use cases; a new capability's use cases live in its `api` unit.
+   (rating a player is the rating menu's operation: `gui/api`); the others depend on that `api`. In an `api` unit,
+   `usecase` may hold either a final concrete `*UseCase` class or a `*UseCase` interface whose `Default…`
+   implementation sits in the sibling `impl` unit; outside an `api` unit, use-case interfaces, traits and abstract
+   classes are forbidden. A new use case of a concept the project already has goes beside that concept's use
+   cases; a new capability's use cases live in its `api` unit.
    Placement follows responsibility and production consumers, not the absence of platform imports or the name
    `…UseCase`.
-   A plugin use case used only by one platform unit stays in that unit's `usecase`; an app's implementation
-   stays in `impl` or, when the feature has one, its `impl-ui` unit, including its UI implementation.
+   A use case used only by one unit stays in that unit's `usecase` (`Impl` or `Ui` when the feature has one).
    An unsplit owner's use case stays in its unit.
    Contracts, models, errors and functions used only by that implementation stay with it. The `api` package of a
    concept is a place for contracts inside any unit; it does not require an `api` unit. Types exposed by a shared
@@ -102,8 +108,7 @@ Terms used below:
    of the contract even when absent from this checkout.
 7. A unit's directory never holds another unit: a split sub-context's directory is a container with no build
    file and no sources (`gui/api`, `gui/bukkit`).
-8. Every unit carries a `README.md` of one sentence stating its responsibility. A sentence that does not fit is
-   the signal to split the unit.
+8. **Retired.** Per-unit `README.md` files are no longer required (number left unused to preserve rule IDs).
 
 ### Concepts and kinds
 
@@ -131,9 +136,10 @@ beside its `di` and its root `model` and `error` kinds.
    …data.dao.rating.api.RatingRepository             storage contract, in the concept it stores
    ```
 
-2. **Implementation exception.** A unit is wholly one technology when it exists to implement contracts on one
-   storage or platform technology (`data/exposed` on Exposed, `gui/bukkit` on Bukkit); the helper libraries it
-   uses (cache4k) do not change that, and their implementations sit beside the others, named by their library
+2. **Implementation exception.** Direct-in-concept placement applies to `Technology` units (`data/exposed`),
+   `Impl(platform = true)` units (`gui/bukkit`) and `Core(platform = true)` units (`core/bukkit`), which exist
+   to implement contracts on one storage or platform technology; the helper libraries they use (cache4k) do not
+   change that, and their implementations sit beside the others, named by their library
    (`Cache4kRatedUsersCache`). In such a unit (`data/exposed`), the concept package holds the implementations
    directly, and beside them the classes only they use (`RefreshingCache`). Everything else of that technology
    sits in kind packages (`table`, `entity`, `model`, `util`, `database`, `di`) at the level that uses it:
@@ -142,7 +148,7 @@ beside its `di` and its root `model` and `error` kinds.
    implementations of contracts and the classes they use, or generic code that units of two sub-contexts need,
    and below it that technology's `table`, `entity` and `database` kinds.
 
-   The platform unit of `core` (`core/bukkit`, `CorePlatform`) has the same placement exception: its
+   The platform unit of `core` (`Core(platform = true)`, e.g. `core/bukkit`) keeps the same rule: its
    implementations and the classes they use may sit directly in a concept (`item/ItemStackSerializer`). Its root
    still holds packages only; explicit `api`, `model`, `util` and `di` packages keep their usual rules.
    The tables of `unit-dependencies.md` apply to it unchanged. Assembly of a configured serializer format that
@@ -164,7 +170,7 @@ beside its `di` and its root `model` and `error` kinds.
    | `api` | contracts of the concept: interfaces other files or units call |
    | `model` | the level's own types: data classes, sealed results, error families (one file each), events, config models |
    | `usecase` | operations (`arch-domain.md`, Use case) |
-   | `util` | the level's general functions (Files): extensions (`<Subject>Ext.kt`, the subject being the receiver type, or the concrete type inside a container or function type: `List<List<Price>>.total()` is in `PriceExt.kt`; the cases are `package-layout.kt.md`, What goes in one file), the rules of the model among them (`arch-domain.md`), and top-level functions; they take and return platform types and convert them (`DrawableResource.asPainter()`, a library callback as a `Flow`) but do no I/O, perform no platform effect (send, spawn, schedule) and hold no state; none has a receiver or parameter whose type is a contract of the project (a function type that stands in for one included) or calls one; never a class or an `object` declaration (an anonymous `object :` of a bridge is allowed, `package-layout.kt.md`, What goes in one file; in Rust an extension is a method of an `impl <Type>` block in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type, `arch-package.rs.md`, What goes in one file) |
+   | `util` | the level's short, stateless general functions (Files; `<=35` non-empty, non-comment lines, `<4` non-trivial `when`/`match` branches and `<=6` non-trivial branches; pure one-line lookup tables exempt; `patterns.md`): extensions (`<Subject>Ext.kt`) and top-level functions, the simple rules of the model among them (`arch-domain.md`); they take and return platform types and convert them (`DrawableResource.asPainter()`, a library callback as a `Flow`) but do no I/O, perform no platform effect (send, spawn, schedule) and hold no state; none has a receiver or parameter whose type is a contract of the project (a function type that stands in for one included) or calls one; never a class or an `object` declaration (in Rust an extension is a method of an `impl <Type>` block in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type, `arch-package.rs.md`, What goes in one file) |
    | `di` | the DI modules of the level (see the DI rule) |
    | entry-point kinds | named in the project's and the framework's vocabulary: `command`, `event`, `route`, `job`, `service` (run on a timer or its own lifecycle); for UI, see below |
    | `theme` | Compose only: the values (timings, colours, tokens; never a `Dp` or `TextUnit`) several composables of the level share, as an `object` of values; in the design-system unit also the theme itself, its `CompositionLocal`s and the `@Composable` theme function (`compose.kt.md`) |
@@ -172,10 +178,11 @@ beside its `di` and its root `model` and `error` kinds.
    | `migration` | code that converts stored data or config from an old format, inside the concept it migrates (`core/settings/migration/ConfigSnakeCaseMigration.kt`) |
    | `error` | classes that turn a failure into the user's reply, in the unit of the mechanism that fails (`command/error/CommandExceptionHandler.kt`) |
    | technology packages | implementations of a contract and the classes they use, or generic code that units of two sub-contexts need, named by the library it uses (`exposed`, `krate`, `ktor`, `room`, `cache4k`) or by `file`, `memory` (Rust also `system`, `arch-package.rs.md`, Modules and directories) |
+   | `decorator` | implementation kind (`Kind.IMPLEMENTATION`) holding contract wrappers named by the behaviour they add without a `Decorator` suffix (`RetryingPaymentGateway`), plus optional extension factories in a separate file `decorator/<Contract>Ext.kt` (Rust: `trait <Contract>Ext` in `decorator/<contract>_ext.rs`) returning the contract interface or trait (`patterns.md`) |
    | `stub` | a stub or preview implementation of a contract that other units need: every class or object in it implements a contract (an interface of an `api` package or unit, or a use case's, state holder's or component's interface) |
    | `fake` | test implementations that script failures or record calls; in test sources or `testFixtures` (in Rust, the crate's `test/` tree, or its `fixture/` tree behind the `fake` feature), or in `commonMain` of a dedicated Kotlin `<feature>/fake` unit; consumed only by tests |
    | `table`, `entity`, `database` | only in a unit that is wholly one technology, or below a technology package in any unit: its tables, its row entities, its connection |
-   | role kind | a class no row above fits (it does no I/O, keeps no state between calls, is not a pure computation that a `util` function would be, and the platform does not call it), in a kind named by the last word of its class name (`PacketCodec` → `codec`, `PacketRegistry` → `registry`, `PlaceholderParser` → `parser`); a last word that is a fixed kind, a technology, one of the project's entry-point or UI words, or one of `Manager`, `Helper`, `Controller`, `Util`, `Utils` renames the class; the word is added to the project's linter config in the same change (Kotlin `roleKinds`; Rust `role-kinds` in `[workspace.metadata.klibs-rules]` or `[package.metadata.klibs-rules]`) |
+   | role kind | a stateless class no row above fits, or branching/complex domain logic above the `util` limits (`patterns.md`): **10 built-in role kinds** work without extra config — `policy`, `strategy`, `builder`, `pipeline`, `codec`, `parser`, `formatter`, `resolver`, `paginator`, `spec` (`state` is omitted so state types stay in `model`); each holds `class` or `object` declarations (no top-level functions or interfaces) and may import `api`, `model`, `util` and other role kinds (`unit-dependencies.md`, Inside a unit). Any extra role kind is named by the last word of its class name (`PacketRegistry` → `registry`), never a fixed kind, technology, entry-point/UI word, or `Manager`, `Helper`, `Controller`, `Util`, `Utils`, and is added to the project's linter config in the same change (Kotlin `roleKinds`; Rust `role-kinds`) |
 
 4. **UI vocabulary is derived, not fixed.** `composable` and `theme` mean Kotlin Compose and are used only
    there (`theme` holds the values several composables of a level share; the Kotlin Compose rule says what
@@ -200,13 +207,18 @@ beside its `di` and its root `model` and `error` kinds.
    what several lower levels share; where a rule of a model that two units use lives: `arch-domain.md`, Rules live
    in `util`. `core` has the same concept → kind shape (`core/settings/model`, `core/util`).
 8. **Before `util`, ask in order.** Is it a step of one class's algorithm? A private member of that class, no
-   file (Files, a function is a step or a general operation). Does the file implement, wrap or narrow a contract?
-   Beside the other implementations. Does the platform run it at a moment (start, failure, tick)? The kind of that
-   mechanism in the unit it serves. Is it generic code that units of two sub-contexts need? `core`, in the
-   technology package of the library it is built on (`core/cache/cache4k/<Class>.kt`); the `api` and platform
-   units of one sub-context share it through the `api` unit. Only when every answer is no and the file holds
-   general functions, a rule of the model included, is it `util`. `util` and `model` are never the place for a
-   class no kind fits: it takes the role kind, asked last.
+   file (Files, a function is a step or a general operation). Does the file wrap a contract with cross-cutting
+   behaviour (retry, cache, metrics)? `decorator/` (`patterns.md`). Does it implement or narrow a contract on a
+   technology? Beside the other implementations. Does the platform run it at a moment (start, failure, tick)? The
+   kind of that mechanism in the unit it serves. Is it generic code that units of two sub-contexts need? `core`,
+   in the technology package of the library it is built on (`core/cache/cache4k/<Class>.kt`); the `api` and
+   platform units of one sub-context share it through the `api` unit. Is it branching or multi-step domain logic
+   exceeding the `util` limits (`>35` non-empty non-comment lines, `>=4` non-trivial `when`/`match` branches or
+   `>6` non-trivial branches; `patterns.md`)? A role class in one of the 10 built-in role kinds (`policy`,
+   `strategy`, `pipeline`, `codec`, `parser`, `formatter`, `resolver`, `paginator`, `spec`, `builder`) or an
+   approved project role kind. Only when every answer is no and the file holds short, stateless general functions
+   is it `util`. `util` and `model` are never the place for a class no kind fits: it takes the role kind, asked
+   last.
 
    **Before `event`, ask the same way.** `event` holds listeners and platform event types, nothing else: a
    class a listener uses is not an entry point. Does the platform or the project's scheduler run it? The kind
@@ -226,39 +238,47 @@ How packages are named, and the words no package takes: `package-layout.md`, Con
 
 ### Contracts and implementations
 
-- An operation contract interface exists on five triggers and no other: another unit calls it; two or more
-  implementations exist, a second one written in the same task counting; an inner part declares what it needs
-  from an outer one; a test written in the same task replaces it with a fake, which is allowed only for a
-  contract over I/O or the platform; an entry point or a use case needs state that is kept between calls (a cache
-  of what was sent, cooldowns, open sessions), which is storage (Units 4): its contract in `api`, its
-  implementation in `memory` (in an app, `memory` of the `impl` unit). Pure logic, entities and use cases get
-  no interface, except an app's use case that another unit calls (Units 6). Whether a rule is a contract at all or
-  a function: `arch-domain.md`, Domain service.
+- An operation contract interface exists on **six triggers** and no other:
+  1. another unit calls it;
+  2. two or more implementations exist, a second one written in the same task counting;
+  3. an inner part declares what it needs from an outer one;
+  4. a test written in the same task replaces it with a fake, which is allowed only for a contract over I/O or
+     the platform;
+  5. an entry point or a use case needs state that is kept between calls (a cache of what was sent, cooldowns,
+     open sessions), which is storage (Units 4): its contract in `api`, its implementation in `memory` (in a
+     split feature, `memory` of the `impl` unit);
+  6. an approved extension axis (`Strategy`, `Policy`, `Decorator`, `State`, `Adapter`, `Specification` —
+     `patterns.md`) or a domain-independent primitive designed for swappable policies or reuse (including a Kotlin
+     `fun interface` strategy injected into a constructor).
+  Entities and single-unit use cases get no interface; pure logic gets an interface only under trigger 6, and a
+  use case called across units gets an interface in the owner's `api` unit when its implementation lives in
+  `impl` (Units 6). Whether a rule is a contract, a role class or a function: `arch-domain.md`, Domain service.
 - A domain contract sits in the `api` package of its concept. Two kinds keep their interface with their
-  implementation, named by what the class is: an app use case's interface sits in `usecase` (Units 6), and a
-  state holder's or a component's interface in its kind (`viewmodel` or `feature` for a state holder, `component`
-  for a Decompose component), beside its `Default…` implementation
-  (`gui/api/rating/list/component/RatingListComponent`); in an app, when another
-  unit calls it, its interface sits in that kind of the owner's `api` unit and `Default…` in `impl`, or in
-  `impl-ui` when the feature has one (Units 6) (`payment/api/offer/component/OfferComponent`,
-  `payment/impl-ui/offer/component/DefaultOfferComponent`). A contract's implementation sits in the technology's
-  package or unit, under the same concept, and is named by its technology or variant
-  (`ExposedRatingRepository`, `InMemoryJailRepository`, `CacheRefreshingRatingRepository`). Test fakes use
+  implementation, named by what the class is: a split-feature use case's interface sits in `usecase` (Units 6),
+  and a state holder's or a component's interface in its kind (`viewmodel` or `feature` for a state holder,
+  `component` for a Decompose component), beside its `Default…` implementation
+  (`gui/api/rating/list/component/RatingListComponent`); when another unit calls it, its interface sits in that
+  kind of the owner's `api` unit and `Default…` in `impl`, or in its `Ui` unit (`ui`) when the feature has one
+  (Units 6) (`payment/api/offer/component/OfferComponent`, `payment/ui/offer/component/DefaultOfferComponent`).
+  A contract's implementation sits in the technology's package or unit (or `decorator/` for a contract wrapper,
+  `patterns.md`), under the same concept, and is named by its technology or variant
+  (`ExposedRatingRepository`, `InMemoryJailRepository`, `CacheRefreshingRatingRepository`,
+  `RetryingPaymentGateway`). Test fakes use
   the `fake` kind and the test-sharing layout of `package-layout.kt.md` and `package-layout.rs.md`, Tests;
   preview stubs use `stub`. The names an implementation never takes: `package-layout.md`, Contracts and
-  implementations. An implementation with no technology and no variant, such as an app's use case or a state
+  implementations. An implementation with no technology and no variant, such as a split-feature use case or a state
   holder behind its interface, is named `Default<Interface>` (`DefaultAddRatingUseCase`). `InMemory<Contract>`
   names a store that only holds its values in memory; a store that keeps them in memory and writes them to a
   file or a database is named by that technology (`YamlRatingRepository`, `FileJailRepository`) and sits in the
   technology's package.
 - A framework registration interface stays in the package of its mechanism (`route`, `command`, or the
-  project's equivalent), including in mixed `core` when several units use it. It connects implementations
-  to the framework during setup; it is not a domain operation. Its instance members are abstract,
+  project's equivalent), including in `Core(platform = false)` when several units use it. It connects
+  implementations to the framework during setup; it is not a domain operation. Its instance members are abstract,
   synchronous functions returning `Unit`, with framework context parameters and no domain data parameters,
   state properties or default behaviour. For example, `core/route/RouteRegistry.register(Routing)` may
   name Ktor's routing context. Only those signature types gain a platform-import exception; other
   imports in the file and other declarations in `core` keep their restrictions. Explicit `api`, `model`,
-  `usecase` packages and platform-free API/contract units do not gain this exception.
+  `usecase` packages and `Api` units do not gain this exception.
 - A cache over storage: `arch-domain.md`, Repository.
 - Dependency direction: the tables of `unit-dependencies.md`. A use case, a model and a domain contract import no
   platform or framework type, Decompose included (a model's exceptions: `arch-domain.md`, What the model may
@@ -302,8 +322,7 @@ How packages are named, and the words no package takes: `package-layout.md`, Con
   operation in `util` (`JailInmate.isSentenceOver(now)`, `String.toSlug()`). For a function that takes everything
   it needs as parameters, one question decides: are its name and parameters understandable without this class?
   - No: a **step** of one class's algorithm. It is a `private` member of that class, even when the class grows
-    (Kotlin writes a step called from one place inline, `function-body.kt.md`; Rust keeps a once-called method,
-    `arch-package.rs.md`). A Compose composable file declares no class, so a step there is a `private` top-level
+    (private helper methods stay in their class and are not pushed into `util`). A Compose composable file declares no class, so a step there is a `private` top-level
     function of that file (`compose.kt.md`); a function over a domain type follows the domain rule and is never in
     a composable file, the screen's own UI model type excepted: a function over it goes by this test like any
     function (`compose.kt.md`).

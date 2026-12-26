@@ -88,7 +88,8 @@ lifecycle and what `RootModule` lists: `di-manual.rs.md`.
   method that reads its client stays private); a rule over the fields of a model struct (`JailInmate`) or over a library
   type is a general operation in `util`. No struct exists only to hold another struct's steps, and none is a
   `Helper`, `Manager`, `Controller`, `Util` or `Utils`: a part with a role of the project is placed by the kinds, as
-  `arch-package.md`, Files, lists them. A private method called once stays a method (`function-body.rs.md`).
+  `arch-package.md`, Files, lists them. A private helper method stays in its `impl` block rather than moving to
+  `util`.
 - A contract of this crate implemented for a type another crate declares (`impl InvoiceScreen for Window`; the
   orphan rule allows it because the trait is local) is Rust's form of a Kotlin adapter class that would hold only
   that value. The `impl` stands alone in a file of the technology module named after the type's crate, named
@@ -104,8 +105,9 @@ lifecycle and what `RootModule` lists: `di-manual.rs.md`.
   type is declared in this crate, or a trait `<Type>Ext` with its one `impl` when another crate declares the
   type (an inherent `impl` of another crate's type does not compile, E0116). When another crate's item is a
   trait, the one `impl` is the blanket impl over its implementors (`trait BufExt: Buf`,
-  `impl<B: Buf + ?Sized> BufExt for B`). How a `util` file is named and what else it may hold:
-  `package-layout.rs.md`, What goes in one file.
+  `impl<B: Buf + ?Sized> BufExt for B`). Extension factories for contract decorators sit in a separate file
+  `decorator/<contract>_ext.rs` (`trait <Contract>Ext` returning `Arc<dyn Contract>`, `patterns.md`), not in
+  `util`. How a `util` file is named and what else it may hold: `package-layout.rs.md`, What goes in one file.
 
 ### Tests
 
@@ -114,8 +116,8 @@ lifecycle and what `RootModule` lists: `di-manual.rs.md`.
   a temporary database, a file store on a temporary directory); in the entry-point crate, tests of the wired
   application; the architecture check, `cargo klibs-rules`, as its own run.
 - An in-memory implementation (`InMemory<Trait>`) goes where its constructor is: in `src/` when production code
-  uses it or, from a plugin's `api` crate or the storage contracts crate only, another crate does (an app's other
-  crates take a `stub` in `api` or the `fake` feature), and in the test tree when only the crate's own tests
-  construct it. Kotlin follows the same rule for its own unit.
+  constructs it (including in an `Api` crate when shared with other crates that depend on it), and in the test
+  tree (`test/`) when only the crate's own tests construct it (other crates' tests take a `stub` in `Api` or the
+  crate's `fake` feature). Kotlin follows the same rule for its own unit.
 - Where a test file sits and is named, how fakes are named and shared, the `memory` module and integration tests:
   `package-layout.rs.md`, Tests.

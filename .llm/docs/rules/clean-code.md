@@ -23,7 +23,7 @@ implementations.
 ### Design patterns
 
 A pattern is used only when it makes the code simpler, cleaner or easier to extend; before using one, say briefly
-why it fits the problem. A factory exists only as `arch-domain.md`, Factory, allows.
+why it fits the problem (`patterns.md`). A factory exists only as `arch-domain.md`, Factory, allows.
 
 ### Production quality
 

@@ -6,6 +6,9 @@ rust-version.workspace = true
 [package.metadata.klibs-rules]
 role = "core"
 
+[features]
+fake = []
+
 [lints]
 workspace = true
 

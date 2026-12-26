@@ -55,7 +55,14 @@ section. The shared names and shapes are `domain-shape.md`.
   `LocalBoxFuture`, `Pin<Box<dyn Future>>`) in `util`: a free function, a method of an `impl` and a default body of
   a `<Type>Ext` trait alike, in the `src` tree. A function that awaits does I/O, so it is a contract's or a use
   case's (`arch-domain.md`, Domain service, Contract or function; its Rust bullet is `arch-domain.rs.md`, Contract
-  or function). A `#[cfg(test)]` item, a test function and a test or fixture tree are not checked.
+  or function). A `#[cfg(test)]` item, a test function, a test or fixture tree, and `trait <Contract>Ext` in
+  `decorator/` (`patterns.md`) are not reported.
+- `UtilComplexity` reports any production `util/` function (excluding `test`, `fixture`, `tests/it`) whose body
+  exceeds **35 non-empty, non-comment lines**, contains a `match` with **4 or more non-trivial arms** (an arm
+  whose body is a multi-statement block or contains nested control flow; pure one-line lookup tables are exempt),
+  or has **more than 6 non-trivial branches** (`if`, `else if`, `for`/`while`/`loop`, `&&`, `||`, plus non-trivial
+  `match` arms): move it to a role class (`policy/`, `strategy/`, `pipeline/`, `codec/`, `parser/`, `formatter/`,
+  `resolver/`, `paginator/`, `spec/`, `builder/` — `patterns.md`).
 - State in `util` is reported by `GlobalState`, which reports a global in any module, `util` included
   (`di-manual.rs.md`: a `static` holds only constant data): a `static mut`; a `static` of `Mutex`, `RwLock`, `Cell`,
   `RefCell`, `OnceLock`, `OnceCell`, `LazyLock`, `Lazy` (`LazyLock<Regex>` included) or an `Atomic*` type, of

@@ -1,10 +1,13 @@
 use crate::document::model::{Document, DocumentGroup};
 
-const CODE_DOCUMENTS: [&str; 7] = [
+const CODE_DOCUMENTS: [&str; 10] = [
     "clean-code.md",
     "arch-package.md",
     "arch-domain.md",
     "arch-context.md",
+    "patterns.md",
+    "ecosystem-catalog.md",
+    "review-manual-checks.md",
     "codebase-memory.md",
     "tests.md",
     "comments.md",

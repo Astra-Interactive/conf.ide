@@ -1,18 +1,22 @@
 ## Code ordering rules
 
-When writing or modifying code, order declarations by dependency, not by call-site convenience.
+Order declarations predictably inside each class and file (`DeclarationOrder` and `TopLevelConstant`).
 
 ### Layout of a file or scope
 
 1. `val` / `var` declarations, configuration, and shared state come first, before any function. A secondary
-   constructor follows them, before the functions.
-2. Functions follow, ordered so that a callee is declared above its caller:
-   - if function `A` calls function `B`, `B` appears before `A`;
-   - private helpers sit above the functions that use them;
-   - lower-level utilities come before higher-level orchestration functions.
+   constructor follows them, before the functions (`DeclarationOrder`). In a type-free file (such as a `util`
+   or composable file), top-level constants stay at the top before functions (`DeclarationOrder`); in any
+   non-composable file that declares a class, interface, enum or object, top-level constants are forbidden
+   (`TopLevelConstant`) and move into the type's `companion object` (or into the `object`).
+2. **Retired.** Callee-before-caller function ordering (`CalleeBeforeCaller`) is no longer required; functions
+   still sit after properties and secondary constructors (rule 1) and before `init` blocks (rule 3) (number
+   left unused to preserve rule IDs).
 3. `init` blocks follow the last function; only nested types and the `companion object` come after them.
-   Every property sits above the functions (rule 1), so it is initialized before any `init` block runs.
-4. Never append private helpers after the public functions that depend on them.
+   Every property sits above the functions (rule 1), so it is initialized before any `init` block runs
+   (`DeclarationOrder`).
+4. **Retired.** Private helpers may sit in any order alongside the functions that call them (number left
+   unused to preserve rule IDs).
 5. Preserve this ordering when refactoring existing code.
 
 ```kotlin
@@ -45,8 +49,10 @@ shared defaults, keys, limits) live there. Rule 1 covers instance properties and
 only; it does not pull constants to the top of the class.
 
 This holds for a DI module and for an `interface` too: both keep their constants in a `companion object`. A
-`private object` beside a type that only holds that type's constants is forbidden. A composable file declares
-no class; its `private object` of constants follows `compose.kt.md`, Constants of a composable.
+top-level constant (`TopLevelConstant`) or a `private object` beside a class that only holds that class's
+constants is forbidden; move class-owned constants into its `companion object`. A composable file declares
+no class; its top-level constants and `private object` of constants follow `compose.kt.md`, Constants of a
+composable.
 
 ```kotlin
 // Bad
@@ -94,18 +100,3 @@ class OrderPricing(
 Previews close a composable file, and everything that only previews use (constants, fixtures, helper
 composables) sits in that block, before the first function that uses it, never at the top of the file. The
 Compose rule (`compose.kt.md`) gives the shape.
-
-### Exception: property initializers
-
-A property whose initializer calls a function stays at the top with the other properties. Rule 1 wins
-over rule 2 here, so this is the one place where a callee is declared below its caller.
-
-```kotlin
-class ReportBuilder(
-    private val source: ReportSource
-) {
-    private val columns: List<Column> = filterVisibleColumns()
-
-    fun filterVisibleColumns(): List<Column> = source.schema.columns.filter(Column::visible)
-}
-```

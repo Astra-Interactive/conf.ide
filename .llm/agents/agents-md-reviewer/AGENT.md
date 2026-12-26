@@ -30,7 +30,7 @@ The rules that past reviews missed most often, in case the documents have moved:
 
 - comments and KDoc in application code; `.llm/docs/rules/comments.md`, the `docs-kotlin` skill;
 - `init {}` and member ordering; `code-ordering.kt.md`;
-- `Pair`/`Triple`, `it`, callbacks where a Flow or suspend function fits, `as?` casts;
+- `Pair`/`Triple`, multiline `it`, callbacks where a Flow or suspend function fits, `as?` casts;
 - `.dp`/`.sp` literals pulled into constants, several composables per file; `compose.kt.md`;
 - a technology name in an `api` module or package; `package-layout.kt.md`;
 - `Result` and error types; `error-handling.kt.md`; time values without a unit type; `time-api.kt.md`;

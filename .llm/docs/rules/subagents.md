@@ -60,7 +60,8 @@ blocker, not with a request that the user report back.
 | Independent review of an ordinary change | `code-reviewer` | opus | no |
 | Additional task coverage review | `task-vs-diff-verifier` | sonnet | no |
 | Additional standards review | `agents-md-reviewer` | sonnet | no |
-| Review a consequential design decision | `design-critic` | opus | no |
+| Review a consequential design decision or Architectural Contract | `design-critic` | opus | no |
+| Audit architecture for `util/` bloat, duplication and extraction candidates | `architecture-gardener` | sonnet | proposals only |
 | Independent review of agent instructions | `docs-consistency-reviewer` | opus | no |
 | Commit and authorized PR publication | `pr-creator` | sonnet | no |
 | Web facts with sources | `search-specialist` | sonnet | no |
@@ -79,8 +80,13 @@ blocker, not with a request that the user report back.
 
 Use the specialist for its domain. Research ends when the requested question has a supported answer.
 Implementation, builds and PR review enter the route when the task requests a changed artifact.
-An independent design check is useful before implementation when a disputed contract or expensive
-decision could invalidate the work. It is required when the user explicitly requests it.
+When a task adds three or more non-test source files or introduces a new concept or unit, the
+**orchestrator** writes or receives the 30–50 line Architectural Contract (`package-layout` skill) and
+passes it to `design-critic` in `Mode: Contract Review` before dispatching `implementer`. The gate clears
+once `design-critic` reports `0 problems` after contract updates and the owner has answered any remaining
+`Q` questions; `implementer` may not spawn `design-critic` and returns to the orchestrator if dispatched
+above that threshold without a cleared contract. A full multi-round `design-critic` review runs when a
+disputed design or expensive decision could invalidate the work, or when the user requests it.
 
 ### Tests and validation
 

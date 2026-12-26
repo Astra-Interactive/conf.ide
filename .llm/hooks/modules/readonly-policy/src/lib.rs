@@ -36,3 +36,12 @@ pub mod util {
     mod shell_part_ext;
     mod shell_word_ext;
 }
+
+#[cfg(test)]
+#[path = "../test"]
+mod test {
+    mod util {
+        mod allowlist_text_test;
+        mod command_allowance_test;
+    }
+}

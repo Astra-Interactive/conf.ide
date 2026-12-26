@@ -2,7 +2,8 @@ const READONLY_COMMANDS: &str = "git [ -C path ] status|log|diff|show|blame|rev-
     --show-current, git symbolic-ref [--short] [one ref], git remote -v, git worktree list \
     [--porcelain|-v|-z]; gh pr view|list|checks|diff, gh issue view|list, gh run view|list, gh \
     api with GET only (no -X or --method other than GET, no -f, -F, --field, --raw-field or \
-    --input); ksrc; head, tail, wc, cut, jq, tr; sort without -o, --output or \
+    --input); ksrc; jscpd without -c, --config, -o, --output, --baseline, --badge, --store or \
+    file-writing --reporters; head, tail, wc, cut, jq, tr; sort without -o, --output or \
     --compress-program; uniq with at most one file; sed -n '<N>p' or '<N>,<M>p' [files]; awk \
     [-F sep] [-v var=value] '<program>' [files], the program without system, getline, close, \
     fflush, |, > or @; ls, cat, sleep, pwd, which, echo, true; date [+format] [-u] without -s \

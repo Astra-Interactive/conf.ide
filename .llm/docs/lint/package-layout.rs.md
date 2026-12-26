@@ -175,34 +175,31 @@ pub(crate) struct FileInvoiceRepository {
 - A library crate is `src/lib.rs`. A binary entry-point crate is `src/lib.rs`, which declares the module tree and the
   test block, plus `src/main.rs`, which holds `use` lines and `fn main` and declares no module. `src/bin/` is not
   used: several binaries are several entry-point crates.
-- The project declares its product kind once, `[workspace.metadata.klibs-rules] product-kind = "platform-plugin"`
-  when it is built once per host framework (a plugin loaded by several hosts), `"app"` otherwise; every crate
-  inherits it. Beside it, `platform-words` lists the project's host frameworks (`platform-words = ["bukkit",
-  "velocity"]`), the words of its platform crates: Rust has no fixed set of hosts, and a Gradle unit needs no such
-  list, since its convention plugin names its type.
-- `role-kinds` lists the project's role kinds (`arch-package.md`, Concepts and kinds 3). A fixed kind, an
-  entry-point or technology word, `test`, `fixture`, `manager`, `helper`, `controller` or `utils` in it is a
-  configuration error: a class ending in such a word is renamed.
-- A crate declares its role in `[package.metadata.klibs-rules] role`, the counterpart of the convention plugin of
-  a Gradle unit, for every crate the linter's detection does not cover (always `core` and `impl-ui`); the words
-  of the project's host frameworks go into `platform-words`, so that its platform crates are covered:
+- `[workspace.metadata.klibs-rules]` is optional (when omitted, its lists default to empty). When present,
+  `platform-words` lists the project's host frameworks (`platform-words = ["bukkit", "velocity"]`) so platform
+  crates are detected automatically, `technology-words` lists external technology names, and `role-kinds` adds
+  custom role kinds beyond the 10 built-in words (`policy`, `strategy`, `builder`, `pipeline`, `codec`,
+  `parser`, `formatter`, `resolver`, `paginator`, `spec`; repeating a built-in word is idempotent). A fixed kind,
+  an entry-point or technology word, `test`, `fixture`, `manager`, `helper`, `controller` or `utils` in
+  `role-kinds` is a configuration error: a class ending in such a word is renamed. Legacy keys `product-kind`
+  and `plural-concepts` are removed and produce a migration error if present.
+- A crate declares its role in `[package.metadata.klibs-rules] role`, the counterpart of Kotlin's `unit(...)`,
+  for every crate path detection does not cover (such as `ui` or explicit `platform`/`host` overrides):
 
-  | Role | The crate |
-  |---|---|
-  | `proc-macro` | the procedural macros of a sub-context |
-  | `entry-point` | the items the platform calls and `RootModule` |
-  | `core-ui` | the design system |
-  | `core-platform` | shared platform code |
-  | `core-api` | shared platform-free code |
-  | `core` | an unsplit core of an app, with no project dependencies |
-  | `contract` | wire types a server and its client share |
-  | `storage-contract` | storage contracts (`data/dao`) |
-  | `api` | platform-free code other crates call |
-  | `impl` | an app's implementation of a feature |
-  | `impl-ui` | an app's UI of a feature |
-  | `platform` | a feature's platform implementation |
-  | `technology` | one technology's implementation (`data/sqlx`) |
-  | `context` | an unsplit sub-context |
+  | Role | Flags | The crate |
+  |---|---|---|
+  | `proc-macro` | — | procedural macros of a sub-context |
+  | `entry-point` | — | items the platform calls and `RootModule` |
+  | `api` | — | platform-free code other crates call (including `data/dao` and `<context>/contract`) |
+  | `impl` | `platform = true/false` | feature implementation or platform implementation (`platform = true` overrides/matches `platform-words`) |
+  | `technology` | — | one technology's implementation (`data/sqlx`, `chat/reqwest`) |
+  | `ui` | `host = true/false` | UI of a feature (`host = true` allows depending on other `ui` crates) |
+  | `core` | `platform = true/false` | shared `core` (`core/ui` is `uiCore`; `platform = true` for `core/<host>`) |
+
+  `platform` is valid only on `core` and `impl`; `host` is valid only on `ui`. Removed legacy keys
+  (`composition`, `implementation-access`) and legacy role names (`core-api`, `core-platform`, `core-ui`,
+  `contract`, `storage-contract`, `impl-ui`, `platform`, `context`) produce a migration error naming the
+  replacement.
 
   A crate whose only library target is a `cdylib` or a `staticlib` is an entry point: no crate can use it (Cargo
   warns that it "provides no linkable target", a `use` of it fails with E0432 and a path into it with E0433), so
@@ -220,13 +217,14 @@ pub(crate) struct FileInvoiceRepository {
   (`pub use other_crate::…`); a consumer declares its own dependency. A type in a crate's public signatures
   still reaches its consumers as a value (a consumer of `pub struct InvoiceId(pub Uuid)` holds a `Uuid`), and
   Cargo's `public` flag, which would track that, is ignored on stable.
-- A plugin's `api` crate (`modules/billing/api`) names no platform crate in its manifest; the platform crate
-  (`modules/billing/<host>`, named after the host framework) depends on it (`arch-package.md`, Units 4). An
-  app's `api` crate names a platform crate only under `[target.'cfg(…)'.dependencies]`.
+- An `api` crate (`modules/billing/api`) or `core` crate with `platform = false` names a platform crate in its
+  manifest only under `[target.'cfg(…)'.dependencies]`; a host platform crate (`impl` with `platform = true`,
+  `modules/billing/<host>`) depends on its `api` (`arch-package.md`, Units 4).
 - Dependencies between crates follow `unit-dependencies.md`, Between units. Cargo rejects a cycle of normal
   dependencies, but only warns about a dependency on a crate with no library ("ignoring invalid dependency")
   and accepts a cycle through `[dev-dependencies]`; the tables allow neither.
-- The types of a `contract` crate derive `serde`'s `Serialize` and `Deserialize` (`arch-package.md`, Units 1).
+- The types of a `<context>/contract` crate (`role = "api"` with last path segment `contract`) derive `serde`'s
+  `Serialize` and `Deserialize` (`ContractUnitShape`, `arch-package.md`, Units 1).
 - A published crate declares `version`. Every other crate omits it: Cargo then treats the crate as `0.0.0` and
   refuses to publish it (`publish` is `[]` in `cargo metadata`), which is how Kotlin's unpublished unit lacks
   `maven-publish`. An application's release version is not a crate's `version`: it is one constant of the project,
@@ -237,7 +235,6 @@ pub(crate) struct FileInvoiceRepository {
   CI workflow. A program the project keeps for its developers (a load generator, a migration command) is an
   application like any other: an entry-point crate under `instances/`, with its own code in a sub-context
   crate.
-- The `README.md` of a crate (`arch-package.md`, Units 8) is the package readme Cargo takes.
 
 ### What goes in one file
 
@@ -251,13 +248,19 @@ file; the linter also reports:
   spells it or takes a model type.
 - A type that is a field type of exactly one type sits in that type's file, as does an enum used only through
   one type; any other type is its own file.
-- A file of free functions is named after what they do (`duration_format.rs`, `transfer_limit.rs` for a rule
-  over several types); never `utils.rs`, `helpers.rs` or `extensions.rs`. A `const` or a `static` of plain
+- A file of free functions in `util` is named after what they do (`duration_format.rs`, `transfer_limit.rs` for
+  a rule over several types) or its primary type (`<type>_ext.rs`). `UtilFileName` reports junk names (`utils`,
+  `util`, `helpers`, `helper`, `extensions`, `ext`, `misc`, `common`) and keeps the check that inherent `impl`
+  blocks vs `<Type>Ext` traits match local vs foreign types without requiring strict filename-to-receiver
+  matching. A `const` or a `static` of plain
   constant data that the functions of a `util` file use, or that the `impl` of its `<Type>Ext` trait uses, may stay
   in that file; a `static mut`, a `static` of `Mutex`, `RwLock`, an atomic, `RefCell`, `Cell`, `OnceLock` or
   `LazyLock` (`LazyLock<Regex>` included), `lazy_static!` and a `thread_local!` of a state type are reported by
   `GlobalState` in any module, `util` included (`di-manual.rs.md`). A file with no function and no `impl` holds no
   `const` or `static`.
+- In `decorator/`, a separate extension-factory file `decorator/<contract>_ext.rs` declaring `trait <Contract>Ext`
+  and its `impl` returning `Arc<dyn Contract>` is allowed by `ContractPlacement`, `ImplPlacement` and `UtilShape`
+  (`patterns.md`).
 - An inherent `impl <Type>` sits in the type's file or in `util`; another kind holds such blocks only when it is
   listed in `extension-kinds`, a per-project setting the user approves (`exceptions.rs.md`).
 - Never an item (`struct`, `enum`, `union`, `trait`, `impl`, `mod`) inside a function body. Functions are never

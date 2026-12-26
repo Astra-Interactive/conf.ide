@@ -44,12 +44,16 @@ impl ReviewToolResultUseCase {
         AgyReply::Empty
     }
 
-    fn find_comment_context(&self, event: &AgyEvent, tool_call: &ToolCall) -> Option<String> {
-        let payload = build_comment_payload(tool_call, event)?;
+    fn find_guard_context(
+        &self,
+        guard_name: &str,
+        payload: &Value,
+        event: &AgyEvent,
+    ) -> Option<String> {
         let project_directory = Some(event.project_directory.as_str());
         let run = self
             .sibling_runner
-            .run("comment-guard", &payload, project_directory);
+            .run(guard_name, payload, project_directory);
         let SiblingRun::Finished(output) = run else {
             return None;
         };
@@ -59,14 +63,19 @@ impl ReviewToolResultUseCase {
         (!text.is_empty()).then(|| text.to_owned())
     }
 
-    fn keep_comment_note(
+    fn keep_edit_notes(
         &self,
         event: &AgyEvent,
         tool_call: &ToolCall,
     ) -> Result<AgyReply, NoteError> {
-        let Some(context) = self.find_comment_context(event, tool_call) else {
+        let Some(payload) = build_comment_payload(tool_call, event) else {
             return Ok(AgyReply::Empty);
         };
+        let comment_context = self.find_guard_context("comment-guard", &payload, event);
+        let util_context = self.find_guard_context("util-guard", &payload, event);
+        if comment_context.is_none() && util_context.is_none() {
+            return Ok(AgyReply::Empty);
+        }
         let directory = Path::new(&event.working_directory);
         let Ok(scratch) = self.scratch_directory.open(directory) else {
             return Ok(AgyReply::Empty);
@@ -75,8 +84,19 @@ impl ReviewToolResultUseCase {
             return Ok(AgyReply::Empty);
         }
         let session = SafeId::from(event.session_id.0.as_str());
-        self.note_repository
-            .add_comment_note(&scratch, &session, &context)?;
+        if let Some(context) = comment_context {
+            self.note_repository
+                .add_comment_note(&scratch, &session, &context)?;
+        }
+        if let Some(context) = util_context {
+            let file_path = tool_call
+                .arguments
+                .get("Path")
+                .and_then(Value::as_str)
+                .unwrap_or_default();
+            self.note_repository
+                .add_util_note(&scratch, &session, file_path, &context)?;
+        }
         Ok(AgyReply::Empty)
     }
 
@@ -86,7 +106,7 @@ impl ReviewToolResultUseCase {
         };
         match tool_call.name.as_str() {
             "read_file" => Ok(self.record_read(event, &tool_call)),
-            "write_file" | "edit_file" => self.keep_comment_note(event, &tool_call),
+            "write_file" | "edit_file" => self.keep_edit_notes(event, &tool_call),
             _ => Ok(AgyReply::Empty),
         }
     }
