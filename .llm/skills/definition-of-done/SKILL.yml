@@ -1,0 +1,3 @@
+name: definition-of-done
+description: "Establish evidence that a changed artifact meets the task. Use from the first edit through final review or publication. Select checks by affected behaviour and consumers, reuse current evidence and state remaining validation precisely."
+version: "2.0.0"

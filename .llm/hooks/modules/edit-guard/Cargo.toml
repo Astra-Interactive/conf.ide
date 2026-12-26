@@ -1,0 +1,10 @@
+[package]
+name = "conf-hooks-edit-guard"
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true

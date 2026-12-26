@@ -1,0 +1,17 @@
+name: linter-rollout
+description: "Rolls a new rules-architecture linter version out to one consumer repository, Kotlin (the Gradle plugin) or Rust (the klibs-rules crate): checks the branch starts from the remote default branch, bumps the linter and the project version, runs the checks, fixes the findings by the documents and prepares the pull request. Use once per repository, in that repository's worktree. No baselines; no suppression except one a document prescribes (in Rust also the exceptions.rs.md exceptions the user approved); a finding with no legal fix is reported as a suspected linter problem."
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, search_code, index_status, detect_changes, index_repository]
+claude:
+  model: sonnet
+  color: purple
+  tools: [Read, Edit, Write, Bash, LSP, Agent, SendMessage]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", apply_patch, shell, "the lsp MCP server", "the multi-agent tools (spawn_agent, wait_agent, send_message, followup_task, list_agents, interrupt_agent), for the helpers the helper ownership policy in subagents.md gives this agent and no other role", "messages to its helpers"]
+antigravity:
+  model: pro
+  tools: [read_file, edit_file, write_file, run_command, manage_task, invoke_subagent, manage_subagents, send_message]
+  inheritMcp: true
+  scope: [read_file, edit_file, write_file, run_command, "LSP / MCP code navigation tools", "invoke_subagent / manage_subagents, for the helpers the helper ownership policy in subagents.md gives this agent and no other role", "send_message to its helpers"]

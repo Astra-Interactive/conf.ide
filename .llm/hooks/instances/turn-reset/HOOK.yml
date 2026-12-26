@@ -1,0 +1,5 @@
+name: turn-reset
+onFailure: pass
+claude:
+  - event: UserPromptSubmit
+    timeout: 5

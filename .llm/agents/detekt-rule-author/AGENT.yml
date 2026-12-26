@@ -1,0 +1,17 @@
+name: detekt-rule-author
+description: "Writes and fixes custom detekt and Konsist rules in rules-architecture so they match the written rules in .llm/docs. Use for a new rule, a false positive reported from a consumer repository, or a rule that disagrees with its document. Test-first, no baselines, no project-specific names in a rule."
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, search_code, index_status, detect_changes, index_repository]
+claude:
+  model: opus
+  color: green
+  tools: [Read, Edit, Write, Bash, LSP, Agent, SendMessage]
+codex:
+  model: gpt-6-astra
+  shell: true
+  scope: ["file reads", apply_patch, shell, "the lsp MCP server", "the multi-agent tools (spawn_agent, wait_agent, send_message, followup_task, list_agents, interrupt_agent), for the helpers the helper ownership policy in subagents.md gives this agent and no other role", "messages to its helpers"]
+antigravity:
+  model: inherit
+  tools: [read_file, edit_file, write_file, run_command, manage_task, invoke_subagent, manage_subagents, send_message]
+  inheritMcp: true
+  scope: [read_file, edit_file, write_file, run_command, "LSP / MCP code navigation tools", "invoke_subagent / manage_subagents, for the helpers the helper ownership policy in subagents.md gives this agent and no other role", "send_message to its helpers"]

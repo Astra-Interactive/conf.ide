@@ -1,0 +1,20 @@
+name: agents-md-reviewer
+description: "Provides an additional standards review for an identified architectural or rule-compliance risk, or an explicit review request. Reads a stable diff alongside validation, uses current automated evidence and cites the requirement behind each finding."
+guards:
+  edits: blocked
+  shell: gradle
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, search_code, index_status, detect_changes, index_repository]
+claude:
+  model: sonnet
+  color: yellow
+  tools: [Read, LSP, Bash]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", "the lsp MCP server", shell]
+antigravity:
+  model: pro
+  tools: [read_file, run_command, manage_task]
+  inheritMcp: true
+  scope: [read_file, "LSP / MCP code navigation tools", run_command]

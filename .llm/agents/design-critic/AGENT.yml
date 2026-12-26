@@ -1,0 +1,20 @@
+name: design-critic
+description: "Attacks a design document, plan or rule before anything is built, with rounds of counterexamples, a builder check (could a fresh implementer build it from the document alone), verification of its claims about code and other repositories, and its contradictions with existing documents. Use after a design, plan or rule is drafted, before the owner approves it or before the first implementer starts. Read-only; returns problems with evidence and options, and never answers for the owner, approves or edits."
+guards:
+  edits: blocked
+  shell: docs
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, query_graph, get_architecture, search_code, list_projects, index_status, detect_changes, index_repository, check_index_coverage]
+claude:
+  model: opus
+  color: yellow
+  tools: [Read, LSP, Bash, WebSearch, WebFetch]
+codex:
+  model: gpt-6-astra
+  shell: true
+  scope: ["file reads", "the lsp MCP server", shell, "web search", "web fetch"]
+antigravity:
+  model: inherit
+  tools: [read_file, run_command, manage_task, search_web]
+  inheritMcp: true
+  scope: [read_file, "LSP / MCP code navigation tools", run_command, search_web, "web fetch"]

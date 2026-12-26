@@ -1,0 +1,5 @@
+name: no-commit-marker
+onFailure: pass
+claude:
+  - event: UserPromptSubmit
+    timeout: 5

@@ -8,7 +8,7 @@
 # ANTHROPIC_DEFAULT_HAIKU_MODEL and CLAUDE_CODE_SUBAGENT_MODEL to its --model value, so every
 # agent runs on the session model. This script skips that launcher and starts claude directly:
 # the ollama server speaks the Anthropic API, and ANTHROPIC_DEFAULT_*_MODEL map the agent
-# aliases from .claude/agents/*.md (`model: opus`, `model: sonnet`, `model: haiku`) to Ollama
+# aliases of the claude section in .llm/agents/*/AGENT.yml (`model: opus`, `sonnet`, `haiku`) to Ollama
 # tags. CLAUDE_CODE_SUBAGENT_MODEL is removed: set, it would override every agent's model.
 #
 # Defaults are the chosen analogues of the Claude models: deepseek-v4.1-flash:cloud for the

@@ -1,0 +1,9 @@
+name: worker-guard
+onFailure: block
+claude:
+  - event: PreToolUse
+    matcher: "^Bash$"
+    timeout: 5
+  - event: PreToolUse
+    matcher: "^Agent$"
+    timeout: 5

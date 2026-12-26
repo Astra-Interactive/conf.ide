@@ -1,0 +1,15 @@
+name: paper-plugin-porter
+description: "Builds or ports a third-party Paper/Spigot plugin from source to a new server or API version and verifies the jar on a throwaway server over RCON. Use for \"build this plugin for Paper <version>\", \"port this plugin\", and a plugin that no longer enables after a server update. Fixes compile errors at their cause and keeps every feature. Config changes of a plugin that runs go to paper-plugin-config."
+claude:
+  model: sonnet
+  color: green
+  tools: [Read, Edit, Write, Bash, WebFetch, WebSearch]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", apply_patch, shell, "web fetch", "web search"]
+antigravity:
+  model: pro
+  tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]
+  inheritMcp: false
+  scope: [read_file, edit_file, write_file, run_command, "web fetch", search_web]

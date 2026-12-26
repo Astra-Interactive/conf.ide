@@ -1,0 +1,16 @@
+name: pr-creator
+description: "Commits reviewed work under the git-commits skill and publishes an explicitly authorized pull request under pull-request. Uses accepted evidence for the covered state. Product and version edits finish with their author before this handoff."
+skills: [pull-request]
+claude:
+  model: sonnet
+  color: purple
+  tools: [Bash, Read, Edit]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: [shell, "file reads", apply_patch]
+antigravity:
+  model: pro
+  tools: [run_command, manage_task, read_file, edit_file]
+  inheritMcp: false
+  scope: [run_command, read_file, edit_file]

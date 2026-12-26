@@ -1,0 +1,3 @@
+name: paper-plugin-offline-verify
+description: "Verify a Paper/Spigot plugin's config, message or data file offline against the plugin's own jar. Use before writing a key under a server's plugins/ folder, when the installed version and its documentation may disagree, for a closed-source plugin, after a plugin update leaves keys the plugin no longer reads, and for the plugin's real commands and permissions."
+version: "1.0.0"

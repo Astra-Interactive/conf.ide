@@ -1,0 +1,6 @@
+name: git-guard
+onFailure: block
+claude:
+  - event: PreToolUse
+    matcher: "^Bash$"
+    timeout: 5

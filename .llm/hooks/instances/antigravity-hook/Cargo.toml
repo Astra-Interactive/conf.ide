@@ -1,0 +1,15 @@
+[package]
+name = "conf-hooks-antigravity-hook"
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "antigravity-hook"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+conf-hooks-antigravity.workspace = true

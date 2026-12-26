@@ -1,0 +1,15 @@
+[package]
+name = "conf-hooks-check-refs"
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "check-refs"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+conf-hooks-generator.workspace = true

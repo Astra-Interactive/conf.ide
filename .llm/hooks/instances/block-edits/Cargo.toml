@@ -1,0 +1,15 @@
+[package]
+name = "conf-hooks-block-edits"
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "block-edits"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+conf-hooks-edit-guard.workspace = true

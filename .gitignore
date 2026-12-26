@@ -1,7 +1,13 @@
 **/.DS_Store
-.claude/skills/sentry-issues-fix/
 .idea
 .ignore/**
 .kotlin
-.codex/agents/
+.claude/agents/
+.claude/skills/
 .claude/rules/
+.claude/settings.json
+.codex/
+.agents/
+.llm/bin/
+.llm/hooks/target/
+.llm/skills/sentry-issues-fix/

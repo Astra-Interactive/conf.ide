@@ -1,0 +1,5 @@
+name: dirty-baseline
+onFailure: pass
+claude:
+  - event: SessionStart
+    timeout: 5

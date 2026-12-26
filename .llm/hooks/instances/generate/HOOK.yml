@@ -1,0 +1,5 @@
+name: generate
+onFailure: pass
+claude:
+  - event: SessionStart
+    timeout: 15

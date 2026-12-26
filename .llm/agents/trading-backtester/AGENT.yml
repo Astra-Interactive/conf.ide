@@ -1,0 +1,15 @@
+name: trading-backtester
+description: "Runs pre-registered backtests and paper twins of trading strategy variants on public market data. Use in the trading workspace to test whether a rule, a variant of a live rule (an exit, a filter, a wider market list) or a new strategy holds up, and to build a paper twin beside a live rule. Has no trading or wallet tools; a change to a live rule comes back as a proposal. A single position goes to perps-risk-reviewer."
+claude:
+  model: opus
+  color: cyan
+  tools: [Read, Write, Edit, Bash, WebFetch]
+codex:
+  model: gpt-6-astra
+  shell: true
+  scope: ["file reads", apply_patch, shell, "web fetch"]
+antigravity:
+  model: inherit
+  tools: [read_file, write_file, edit_file, run_command, manage_task, search_web]
+  inheritMcp: false
+  scope: [read_file, write_file, edit_file, run_command, "web fetch"]

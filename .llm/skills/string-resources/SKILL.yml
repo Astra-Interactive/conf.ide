@@ -1,0 +1,3 @@
+name: string-resources
+description: "Add or rename a user-facing string in strings.xml for Android or Compose Multiplatform. Use whenever a task puts new text on screen, asks to \"add a string\", \"create a string resource\", \"add a translation key\", \"rename a key\", in Russian too («добавь строку», «заведи строковый ресурс», «вынеси текст в ресурсы»), or when editing any values*/strings.xml. Gives the key naming rule (<feature>_<block>_<element>_<role>_<platform>), the fixed suffix list, the common_ pool, placeholders, plurals, and the steps to add a key."
+version: "1.0.0"

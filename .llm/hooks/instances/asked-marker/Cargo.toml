@@ -1,0 +1,15 @@
+[package]
+name = "conf-hooks-asked-marker"
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "asked-marker"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+conf-hooks-session.workspace = true

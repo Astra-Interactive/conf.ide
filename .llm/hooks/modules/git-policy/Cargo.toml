@@ -1,0 +1,15 @@
+[package]
+name = "conf-hooks-git-policy"
+edition.workspace = true
+rust-version.workspace = true
+
+[package.metadata.klibs-rules]
+role-kinds = ["lexer", "tokenizer", "expander"]
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

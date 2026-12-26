@@ -1,0 +1,14 @@
+[package]
+name = "conf-hooks-worker-policy"
+edition.workspace = true
+rust-version.workspace = true
+
+[package.metadata.klibs-rules]
+role-kinds = ["scanner"]
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+serde_json.workspace = true

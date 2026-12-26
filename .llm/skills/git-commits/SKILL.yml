@@ -1,0 +1,3 @@
+name: git-commits
+description: "Commits and pushes. Use it before staging, committing, titling a commit, choosing where commits go, or pushing. Gives when to commit, the branch and push limits, authorship, one commit per change, the `[TAG] Title` format and when a body is written."
+version: "1.0.0"

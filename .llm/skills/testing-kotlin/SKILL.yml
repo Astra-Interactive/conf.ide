@@ -1,0 +1,3 @@
+name: testing-kotlin
+description: "Kotlin tests. Use it before writing or changing a Kotlin test or fixture, and before deciding which requested tests are worth writing; tests only when the task or user asks. Gives what a test must prove, GIVEN_WHEN_THEN names, fakes, where tests and fakes live, coroutine tests and frameworks."
+version: "1.0.0"

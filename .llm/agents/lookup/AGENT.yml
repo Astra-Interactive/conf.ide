@@ -1,0 +1,20 @@
+name: lookup
+description: "Cheap read-only lookup in the code. Use for \"where is X\", \"which module owns Y\", \"what calls Z\", \"what does this config key do\", \"which version of the library is used\". Not for root-cause questions; those go to research-only."
+guards:
+  edits: blocked
+  shell: research
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, query_graph, get_architecture, search_code, list_projects, index_status, detect_changes, index_repository, check_index_coverage]
+claude:
+  model: sonnet
+  color: cyan
+  tools: [Read, LSP, Bash]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", "the lsp MCP server", shell]
+antigravity:
+  model: pro
+  tools: [read_file, run_command, manage_task]
+  inheritMcp: true
+  scope: [read_file, "LSP / MCP code navigation tools", run_command]

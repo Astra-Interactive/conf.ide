@@ -1,0 +1,6 @@
+name: asked-marker
+onFailure: pass
+claude:
+  - event: PreToolUse
+    matcher: "^AskUserQuestion$"
+    timeout: 5

@@ -1,0 +1,20 @@
+name: docs-consistency-reviewer
+description: "Independently reviews stable agent-instruction changes for task coverage, correctness and dependent instruction consistency. Checks affected references and generated consumers using current evidence. May run alongside validation. Read-only; each conflict cites the competing texts and the case they govern."
+guards:
+  edits: blocked
+  shell: docs
+mcp:
+  codebase-memory-mcp: [search_graph, get_code_snippet, search_code, list_projects, index_status, detect_changes, index_repository, check_index_coverage]
+claude:
+  model: opus
+  color: yellow
+  tools: [Read, Bash]
+codex:
+  model: gpt-6-astra
+  shell: true
+  scope: ["file reads", shell]
+antigravity:
+  model: inherit
+  tools: [read_file, run_command, manage_task]
+  inheritMcp: true
+  scope: [read_file, run_command]

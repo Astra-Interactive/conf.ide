@@ -1,0 +1,21 @@
+name: test-writer
+description: "Implements concrete requested test cases and fixtures in explicitly owned files using an existing example. Returns ready for validation and requested checks to the parent. Does not edit production code, run checks or spawn agents; ambiguous semantics and difficult APIs return to the parent."
+guards:
+  shell: research
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, search_code, index_status, detect_changes, index_repository]
+claude:
+  model: haiku
+  effort: high
+  color: green
+  tools: [Read, Edit, Write, Bash, LSP]
+codex:
+  model: gpt-6-luna
+  effort: high
+  shell: true
+  scope: ["file reads", apply_patch, shell, "the lsp MCP server"]
+antigravity:
+  model: flash_lite
+  tools: [read_file, edit_file, write_file, run_command, manage_task]
+  inheritMcp: true
+  scope: [read_file, edit_file, write_file, run_command, "LSP / MCP code navigation tools"]

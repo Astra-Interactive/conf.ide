@@ -1,0 +1,20 @@
+name: cargo-check
+description: "Runs requested Cargo checks and returns actual exits, test coverage and bounded findings. Reuse across iterations and share evidence for the covered revision."
+guards:
+  edits: blocked
+  shell: cargo
+claude:
+  model: haiku
+  effort: medium
+  color: blue
+  tools: [Bash, Read]
+codex:
+  model: gpt-6-luna
+  effort: medium
+  shell: true
+  scope: [shell, "file reads"]
+antigravity:
+  model: flash_lite
+  tools: [run_command, manage_task, read_file]
+  inheritMcp: false
+  scope: [run_command, read_file]

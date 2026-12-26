@@ -1,0 +1,3 @@
+name: package-layout
+description: "Plan and review where new source files, packages and build units go in Kotlin and Rust projects: use it before the first new file of any task (feature, bugfix, refactor, test), whenever a task may need a new package, Gradle module or Cargo crate, and before moving or merging anything that exists."
+version: "3.4.0"

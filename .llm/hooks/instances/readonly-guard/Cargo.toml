@@ -1,0 +1,15 @@
+[package]
+name = "conf-hooks-readonly-guard"
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "readonly-guard"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+conf-hooks-core.workspace = true
+conf-hooks-readonly-policy.workspace = true

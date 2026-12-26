@@ -1,0 +1,18 @@
+name: arch-researcher-fable
+description: "Researches a coding rule or convention (package layout, error handling, naming, state ownership) from primary sources so that an LLM can follow it. One of two independent researchers; use for the first research round on a rule and the debate rounds that follow it."
+claude:
+  model: claude-fable-5-1
+  effort: xhigh
+  color: cyan
+  omitClaudeMd: true
+  tools: [WebSearch, WebFetch, Read, Bash, Write]
+codex:
+  model: gpt-6-astra
+  effort: xhigh
+  shell: true
+  scope: ["web search", "web fetch", "file reads", shell, apply_patch]
+antigravity:
+  model: inherit
+  tools: [search_web, read_file, run_command, manage_task, write_file]
+  inheritMcp: false
+  scope: [search_web, "web fetch", read_file, run_command, write_file]

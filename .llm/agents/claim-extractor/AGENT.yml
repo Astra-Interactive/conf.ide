@@ -1,0 +1,15 @@
+name: claim-extractor
+description: "Extracts claims from notes or documents record by record into the fixed output format the prompt gives, appending as it goes so a cut-off run resumes from the last record. Use for mechanical extraction over many records (research notes, survey files, source lists). No judgement, no synthesis, no merging of claims."
+claude:
+  model: sonnet
+  color: cyan
+  tools: [Read, Write, Bash]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", apply_patch, shell]
+antigravity:
+  model: pro
+  tools: [read_file, write_file, run_command, manage_task]
+  inheritMcp: false
+  scope: [read_file, write_file, run_command]

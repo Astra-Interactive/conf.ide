@@ -1,0 +1,85 @@
+[workspace]
+resolver = "3"
+members = [
+    "instances/antigravity-hook",
+    "instances/asked-marker",
+    "instances/block-edits",
+    "instances/capture-guard",
+    "instances/check-refs",
+    "instances/comment-guard",
+    "instances/dirty-baseline",
+    "instances/doc-gate",
+    "instances/generate",
+    "instances/git-guard",
+    "instances/no-commit-marker",
+    "instances/pr-creator-window",
+    "instances/readonly-guard",
+    "instances/scratch",
+    "instances/stop-guard",
+    "instances/turn-reset",
+    "instances/worker-guard",
+    "modules/antigravity",
+    "modules/capture-policy",
+    "modules/comment-policy",
+    "modules/core",
+    "modules/doc-policy",
+    "modules/edit-guard",
+    "modules/generator",
+    "modules/git-policy",
+    "modules/readonly-policy",
+    "modules/session",
+    "modules/worker-policy",
+]
+
+[workspace.metadata.klibs-rules]
+product-kind = "app"
+prefix = "conf-hooks"
+entry-point-words = ["hook"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.93"
+
+[workspace.dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+conf-hooks-antigravity = { path = "modules/antigravity" }
+conf-hooks-capture-policy = { path = "modules/capture-policy" }
+conf-hooks-comment-policy = { path = "modules/comment-policy" }
+conf-hooks-core = { path = "modules/core" }
+conf-hooks-doc-policy = { path = "modules/doc-policy" }
+conf-hooks-edit-guard = { path = "modules/edit-guard" }
+conf-hooks-generator = { path = "modules/generator" }
+conf-hooks-git-policy = { path = "modules/git-policy" }
+conf-hooks-readonly-policy = { path = "modules/readonly-policy" }
+conf-hooks-session = { path = "modules/session" }
+conf-hooks-worker-policy = { path = "modules/worker-policy" }
+indexmap = { version = "2", features = ["serde"] }
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = "1.3"
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.10"
+sha2 = "0.10"
+thiserror = "2"
+
+[workspace.lints.rust]
+unreachable_pub = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(klibs_rules)"] }
+
+[workspace.lints.clippy]
+mod_module_files = "warn"
+self_named_module_files = "warn"
+let_underscore_must_use = "warn"
+unused_result_ok = "warn"
+unwrap_used = "warn"
+expect_used = "warn"
+print_stdout = "warn"
+print_stderr = "warn"
+dbg_macro = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+too_many_lines = "warn"
+undocumented_unsafe_blocks = "warn"
+redundant_closure_for_method_calls = "warn"
+wildcard_imports = "warn"
+enum_glob_use = "warn"

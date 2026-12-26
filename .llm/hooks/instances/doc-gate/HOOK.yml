@@ -1,0 +1,11 @@
+name: doc-gate
+onFailure: pass
+claude:
+  - event: SessionStart
+    timeout: 5
+  - event: PreToolUse
+    matcher: "^Write$"
+    timeout: 5
+  - event: PostToolUse
+    matcher: "^Read$"
+    timeout: 5

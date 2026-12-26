@@ -1,6 +1,6 @@
 # Document points with no linter rule
 
-Points of `.claude/docs/lint/compose.kt.md` and `.claude/docs/lint/async.rs.md` that the linter in
+Points of `.llm/docs/lint/compose.kt.md` and `.llm/docs/lint/async.rs.md` that the linter in
 `rules-architecture` does not check, so only a reviewer judges them. Found by comparing the documents with
 the rule catalogues (the root `README.md` for Kotlin, `rules-rust/README.md` for Rust); the rule sources were
 not read, so confirm each point against the code before writing a rule.

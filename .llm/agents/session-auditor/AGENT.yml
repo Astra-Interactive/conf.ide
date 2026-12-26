@@ -1,0 +1,16 @@
+name: session-auditor
+description: "Reads past Claude Code, Codex and Kimi sessions on this machine through the session-audit skill. Use for one shard of a session audit, for finding the session where something was done, and for profiling one project's sessions. Reads every line it is given and writes only into the audit folder the prompt names."
+skills: [session-audit]
+claude:
+  model: sonnet
+  color: cyan
+  tools: [Read, Write, Bash]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", apply_patch, shell]
+antigravity:
+  model: pro
+  tools: [read_file, write_file, run_command, manage_task]
+  inheritMcp: false
+  scope: [read_file, write_file, run_command]

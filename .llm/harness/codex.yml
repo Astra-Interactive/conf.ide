@@ -1,0 +1,2 @@
+editTool: apply_patch
+guardsIntro: "Codex runs this agent in the parent's sandbox. The guards below are instructions, not a sandbox, and they bind you all the same:"
