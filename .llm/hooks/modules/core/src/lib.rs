@@ -110,3 +110,14 @@ pub mod scratch {
         mod scratch_error;
     }
 }
+
+#[cfg(any(test, feature = "fake"))]
+#[path = "../fixture"]
+pub mod fixture {
+    pub mod scratch {
+        pub mod fake {
+            pub use fake_scratch_directory::FakeScratchDirectory;
+            mod fake_scratch_directory;
+        }
+    }
+}

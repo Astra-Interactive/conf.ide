@@ -78,3 +78,20 @@ pub(crate) mod util {
     mod str_ext;
     mod tool_call_search;
 }
+
+#[cfg(test)]
+#[path = "../test"]
+mod test {
+    pub(crate) mod fake {
+        pub(crate) use fake_sibling_runner::FakeSiblingRunner;
+        mod fake_sibling_runner;
+    }
+
+    mod file {
+        mod file_note_repository_test;
+    }
+
+    mod usecase {
+        mod review_tool_result_use_case_test;
+    }
+}

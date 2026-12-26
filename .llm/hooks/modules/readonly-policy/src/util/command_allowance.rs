@@ -31,6 +31,26 @@ const CARGO_REFUSED_OPTIONS: [&str; 7] = [
     "-Z",
 ];
 const AWK_REFUSED_FRAGMENTS: [&str; 7] = ["system", "getline", "close", "fflush", "|", ">", "@"];
+const JSCPD_READONLY_REPORTERS: [&str; 8] = [
+    "console",
+    "consolefull",
+    "console-full",
+    "silent",
+    "time",
+    "threshold",
+    "ai",
+    "delta",
+];
+const JSCPD_REFUSED_FLAGS: [&str; 8] = [
+    "--output",
+    "--config",
+    "--badge",
+    "--store",
+    "--update-baseline",
+    "--write-baseline",
+    "--save-baseline",
+    "--baseline-file",
+];
 
 pub(crate) fn is_free_form_command(name: &str) -> bool {
     FREE_FORM_COMMANDS.contains(&name)
@@ -288,11 +308,86 @@ fn is_readonly_docker(arguments: &[&str]) -> bool {
     }
 }
 
+fn is_readonly_jscpd_reporters(value: &str) -> bool {
+    let reporters: Vec<&str> = value.split(',').map(str::trim).collect();
+    if reporters.is_empty() {
+        return false;
+    }
+    reporters.iter().all(|reporter| {
+        let normalized = reporter.to_ascii_lowercase();
+        JSCPD_READONLY_REPORTERS.contains(&normalized.as_str())
+    })
+}
+
+fn is_option_with_optional_value(word: &str, name: &str) -> bool {
+    let tail = word.strip_prefix(name);
+    word == name || tail.is_some_and(|rest| rest.starts_with('='))
+}
+
+fn is_jscpd_refused_option(word: &str) -> bool {
+    let is_refused_long = JSCPD_REFUSED_FLAGS
+        .iter()
+        .any(|flag| is_option_with_optional_value(word, flag));
+    let is_refused_short = has_short_option(word, "oc");
+    let is_from_ref = is_option_with_optional_value(word, "--baseline-from-ref");
+    let is_refused_baseline = word.starts_with("--baseline") && !is_from_ref;
+    is_refused_long || is_refused_short || is_refused_baseline
+}
+
+fn find_inline_jscpd_reporters(word: &str) -> Option<&str> {
+    word.strip_prefix("--reporters=")
+        .or_else(|| word.strip_prefix("--reporter="))
+}
+
+fn find_jscpd_reporters<'a>(
+    word: &'a str,
+    words: &mut impl Iterator<Item = &'a str>,
+) -> Option<&'a str> {
+    if matches!(word, "--reporters" | "--reporter") {
+        return Some(words.next().unwrap_or_default());
+    }
+    if let Some(value) = find_inline_jscpd_reporters(word) {
+        return Some(value);
+    }
+    if !has_short_option(word, "r") {
+        return None;
+    }
+    let attached = word.split_once('r').map(|split| split.1);
+    match attached {
+        Some("") | None => Some(words.next().unwrap_or_default()),
+        Some(value) => Some(value),
+    }
+}
+
+fn is_readonly_jscpd(arguments: &[&str]) -> bool {
+    let mut words = arguments.iter().copied();
+    while let Some(word) = words.next() {
+        if word == "--" {
+            break;
+        }
+        if is_jscpd_refused_option(word) {
+            return false;
+        }
+        if word == "--baseline-from-ref" {
+            if words.next().is_none_or(|arg| arg.starts_with('-')) {
+                return false;
+            }
+            continue;
+        }
+        let reporters = find_jscpd_reporters(word, &mut words);
+        if reporters.is_some_and(|value| !is_readonly_jscpd_reporters(value)) {
+            return false;
+        }
+    }
+    true
+}
+
 pub(crate) fn is_readonly_call(name: &str, arguments: &[&str]) -> bool {
     match name {
         "git" => is_readonly_git(arguments),
         "gh" => is_readonly_gh(arguments),
         "ksrc" => true,
+        "jscpd" => is_readonly_jscpd(arguments),
         "sort" => is_readonly_sort(arguments),
         "uniq" => is_readonly_uniq(arguments),
         "sed" => is_readonly_sed(arguments),

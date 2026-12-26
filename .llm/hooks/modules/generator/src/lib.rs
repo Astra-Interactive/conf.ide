@@ -259,3 +259,13 @@ pub(crate) mod wiring {
         mod settings_render;
     }
 }
+
+#[cfg(test)]
+#[path = "../test"]
+mod test {
+    mod document {
+        mod util {
+            mod document_group_ext_test;
+        }
+    }
+}

@@ -17,6 +17,7 @@ members = [
     "instances/scratch",
     "instances/stop-guard",
     "instances/turn-reset",
+    "instances/util-guard",
     "instances/worker-guard",
     "modules/antigravity",
     "modules/capture-policy",
@@ -28,6 +29,7 @@ members = [
     "modules/git-policy",
     "modules/readonly-policy",
     "modules/session",
+    "modules/util-policy",
     "modules/worker-policy",
 ]
 
@@ -52,6 +54,7 @@ conf-hooks-generator = { path = "modules/generator" }
 conf-hooks-git-policy = { path = "modules/git-policy" }
 conf-hooks-readonly-policy = { path = "modules/readonly-policy" }
 conf-hooks-session = { path = "modules/session" }
+conf-hooks-util-policy = { path = "modules/util-policy" }
 conf-hooks-worker-policy = { path = "modules/worker-policy" }
 indexmap = { version = "2", features = ["serde"] }
 regex = "1"

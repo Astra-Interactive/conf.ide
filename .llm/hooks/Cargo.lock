@@ -319,6 +319,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "conf-hooks-util-guard"
+version = "0.0.0"
+dependencies = [
+ "conf-hooks-core",
+ "conf-hooks-util-policy",
+]
+
+[[package]]
+name = "conf-hooks-util-policy"
+version = "0.0.0"
+dependencies = [
+ "conf-hooks-core",
+ "serde_json",
+]
+
+[[package]]
 name = "conf-hooks-worker-guard"
 version = "0.0.0"
 dependencies = [

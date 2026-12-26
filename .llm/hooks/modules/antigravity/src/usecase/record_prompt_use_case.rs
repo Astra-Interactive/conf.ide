@@ -55,11 +55,11 @@ impl RecordPromptUseCase {
         saved
     }
 
-    fn take_comment_note(&self, scratch: &Path, session: &SafeId) -> Result<AgyReply, NoteError> {
-        let Some(note) = self.note_repository.find_comment_note(scratch, session) else {
+    fn take_pending_notes(&self, scratch: &Path, session: &SafeId) -> Result<AgyReply, NoteError> {
+        let Some(note) = self.note_repository.find_notes(scratch, session) else {
             return Ok(AgyReply::Empty);
         };
-        self.note_repository.delete_comment_note(scratch, session)?;
+        self.note_repository.delete_notes(scratch, session)?;
         if note.is_empty() {
             return Ok(AgyReply::Empty);
         }
@@ -76,6 +76,6 @@ impl RecordPromptUseCase {
         }
         let session = SafeId::from(event.session_id.0.as_str());
         self.start_turn_on_new_prompt(event, &scratch, &session)?;
-        self.take_comment_note(&scratch, &session)
+        self.take_pending_notes(&scratch, &session)
     }
 }

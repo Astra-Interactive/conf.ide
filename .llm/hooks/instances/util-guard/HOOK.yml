@@ -1,0 +1,6 @@
+name: util-guard
+onFailure: pass
+claude:
+  - event: PostToolUse
+    matcher: "Write|Edit|MultiEdit"
+    timeout: 5
