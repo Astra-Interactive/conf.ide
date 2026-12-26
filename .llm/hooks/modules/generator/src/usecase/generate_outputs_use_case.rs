@@ -41,13 +41,14 @@ impl GenerateOutputsUseCase {
     fn collect_agent_files(
         &self,
         tree: &SourceTree,
+        binary_directory: &Path,
     ) -> Result<Vec<GeneratedFile>, GenerationError> {
         let mut files = Vec::new();
         for agent in &tree.agents {
             let name = &agent.config.name;
             files.push(GeneratedFile {
                 path: format!("{}/{name}.md", OutputPlan::CLAUDE_AGENTS),
-                content: render_claude_agent(agent, &tree.harness.claude),
+                content: render_claude_agent(agent, &tree.harness.claude, binary_directory),
                 ownership: Ownership::Marked,
             });
             let content = render_codex_agent(agent, &tree.harness.codex, &self.shell_allowlists)?;
@@ -69,7 +70,11 @@ impl GenerateOutputsUseCase {
         Ok(files)
     }
 
-    fn create_plan(&self, tree: &SourceTree) -> Result<OutputPlan, GenerationError> {
+    fn create_plan(
+        &self,
+        tree: &SourceTree,
+        binary_directory: &Path,
+    ) -> Result<OutputPlan, GenerationError> {
         let unlinked = collect_unlinked_paths(&tree.index, &tree.documents)?;
         if !unlinked.is_empty() {
             return Err(GenerationError::UnlinkedDocuments { paths: unlinked });
@@ -82,16 +87,16 @@ impl GenerateOutputsUseCase {
         let mut files = render_own_rules(&tree.documents, &pointers);
         let group_rules = render_group_rules(&tree.documents, &pointers)?;
         files.extend(group_rules);
-        let agent_files = self.collect_agent_files(tree)?;
+        let agent_files = self.collect_agent_files(tree, binary_directory)?;
         files.extend(agent_files);
         files.push(GeneratedFile {
             path: OutputPlan::CLAUDE_SETTINGS.to_owned(),
-            content: render_settings(&tree.harness.claude.env, &tree.hooks),
+            content: render_settings(&tree.harness.claude.env, &tree.hooks, binary_directory),
             ownership: Ownership::Always,
         });
         files.push(GeneratedFile {
             path: OutputPlan::ANTIGRAVITY_HOOKS.to_owned(),
-            content: render_antigravity_hooks(&tree.hooks),
+            content: render_antigravity_hooks(&tree.hooks, binary_directory),
             ownership: Ownership::Always,
         });
         Ok(OutputPlan {
@@ -156,7 +161,7 @@ impl GenerateOutputsUseCase {
         origin: RootOrigin,
     ) -> Result<GenerationReport, GenerationError> {
         let tree = self.source_repository.load_source_tree(root)?;
-        let full_plan = self.create_plan(&tree)?;
+        let full_plan = self.create_plan(&tree, &root.join(".llm/bin"))?;
         let missing_binaries = self.collect_missing_binaries(&tree, root, origin)?;
         let plan = if missing_binaries.is_empty() {
             full_plan

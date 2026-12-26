@@ -1,4 +1,5 @@
 use crate::wiring::model::HookFailure;
+use std::path::Path;
 
 impl HookFailure {
     fn format_command_line(self, program: String, arguments: &[String]) -> String {
@@ -13,26 +14,38 @@ impl HookFailure {
         }
     }
 
-    pub(crate) fn format_claude_command(self, name: &str, arguments: &[String]) -> String {
-        let program = format!("\"$CLAUDE_PROJECT_DIR/.llm/bin/{name}\"");
+    pub(crate) fn format_claude_command(
+        self,
+        binary_directory: &Path,
+        name: &str,
+        arguments: &[String],
+    ) -> String {
+        let program = format!("\"{}\"", binary_directory.join(name).display());
         self.format_command_line(program, arguments)
     }
 
     pub(crate) fn format_agent_hook(
         self,
+        binary_directory: &Path,
         matcher: &str,
         name: &str,
         arguments: &[String],
     ) -> String {
         let command = self
-            .format_claude_command(name, arguments)
+            .format_claude_command(binary_directory, name, arguments)
             .replace('\'', "''");
         format!(
             "    - matcher: \"{matcher}\"\n      hooks:\n        - type: command\n          command: '{command}'"
         )
     }
 
-    pub(crate) fn format_antigravity_command(self, name: &str, arguments: &[String]) -> String {
-        self.format_command_line(format!("../.llm/bin/{name}"), arguments)
+    pub(crate) fn format_antigravity_command(
+        self,
+        binary_directory: &Path,
+        name: &str,
+        arguments: &[String],
+    ) -> String {
+        let program = binary_directory.join(name).display().to_string();
+        self.format_command_line(program, arguments)
     }
 }

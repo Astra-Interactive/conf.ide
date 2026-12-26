@@ -8,7 +8,7 @@ use conf_hooks_core::harness::model::{
     FailurePolicy, HookCall, HookInput, HookOutcome, HookProfile,
 };
 use conf_hooks_core::installation::api::Installation;
-use std::path::Path;
+use std::path::{self, Path};
 use std::sync::Arc;
 
 pub(crate) struct GenerateHook {
@@ -107,6 +107,7 @@ impl Hook for GenerateHook {
         };
         let Some(root) = arguments
             .root
+            .map(|root| path::absolute(&root).unwrap_or(root))
             .or_else(|| self.installation.find_source_root())
         else {
             return HookOutcome::Failure {

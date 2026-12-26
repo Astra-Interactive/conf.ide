@@ -2,8 +2,13 @@ use crate::wiring::model::HookManifest;
 use crate::wiring::util::{collect_events, collect_matchers};
 use indexmap::IndexMap;
 use serde_json::{Map, Value};
+use std::path::Path;
 
-pub(crate) fn render_settings(env: &IndexMap<String, String>, hooks: &[HookManifest]) -> String {
+pub(crate) fn render_settings(
+    env: &IndexMap<String, String>,
+    hooks: &[HookManifest],
+    binary_directory: &Path,
+) -> String {
     let entries = || hooks.iter().flat_map(|hook| &hook.claude);
     let mut events = Map::new();
     for event in collect_events(entries()) {
@@ -11,7 +16,7 @@ pub(crate) fn render_settings(env: &IndexMap<String, String>, hooks: &[HookManif
         for matcher in collect_matchers(entries(), event) {
             let commands = hooks
                 .iter()
-                .flat_map(|hook| hook.collect_claude_commands(event, matcher))
+                .flat_map(|hook| hook.collect_claude_commands(binary_directory, event, matcher))
                 .collect();
             let matcher_field = matcher.map(|matcher| ("matcher".to_owned(), Value::from(matcher)));
             let group = matcher_field

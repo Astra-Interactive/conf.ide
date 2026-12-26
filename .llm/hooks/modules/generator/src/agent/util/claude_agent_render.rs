@@ -1,8 +1,13 @@
-use crate::agent::model::{AgentGuards, AgentSource};
+use crate::agent::model::AgentSource;
 use crate::output::util::{format_description, format_marker};
 use crate::wiring::model::ClaudeHarness;
+use std::path::Path;
 
-pub(crate) fn render_claude_agent(source: &AgentSource, harness: &ClaudeHarness) -> String {
+pub(crate) fn render_claude_agent(
+    source: &AgentSource,
+    harness: &ClaudeHarness,
+    binary_directory: &Path,
+) -> String {
     let config = &source.config;
     let marker = format_marker(&format!(".llm/agents/{}/AGENT.md", config.name), "it");
     let mcp_tools = config.mcp.iter().flat_map(|(server, tools)| {
@@ -33,7 +38,7 @@ pub(crate) fn render_claude_agent(source: &AgentSource, harness: &ClaudeHarness)
     }
     let hooks = config
         .guards
-        .map(AgentGuards::collect_hooks)
+        .map(|guards| guards.collect_hooks(binary_directory))
         .unwrap_or_default();
     if !hooks.is_empty() {
         lines.push("hooks:".to_owned());

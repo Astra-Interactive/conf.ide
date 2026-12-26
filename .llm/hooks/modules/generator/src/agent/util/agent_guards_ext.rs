@@ -1,5 +1,6 @@
 use crate::agent::model::{AgentGuards, EditGuard, ShellMode};
 use crate::wiring::model::HookFailure;
+use std::path::Path;
 
 const EDIT_GUARD_PROGRAM: &str = "block-edits";
 const SHELL_GUARD_PROGRAM: &str = "readonly-guard";
@@ -11,9 +12,14 @@ impl AgentGuards {
         edit_program.into_iter().chain(shell_program).collect()
     }
 
-    pub(crate) fn collect_hooks(self) -> Vec<String> {
+    pub(crate) fn collect_hooks(self, binary_directory: &Path) -> Vec<String> {
         let edit_hook = (self.edits == Some(EditGuard::Blocked)).then(|| {
-            HookFailure::Block.format_agent_hook("Write|Edit|MultiEdit", EDIT_GUARD_PROGRAM, &[])
+            HookFailure::Block.format_agent_hook(
+                binary_directory,
+                "Write|Edit|MultiEdit",
+                EDIT_GUARD_PROGRAM,
+                &[],
+            )
         });
         let shell_hook = self.shell.map(|mode| {
             let argument = match mode {
@@ -24,7 +30,12 @@ impl AgentGuards {
                 ShellMode::Docs => "docs",
             };
             let arguments = [argument.to_owned()];
-            HookFailure::Block.format_agent_hook("Bash", SHELL_GUARD_PROGRAM, &arguments)
+            HookFailure::Block.format_agent_hook(
+                binary_directory,
+                "Bash",
+                SHELL_GUARD_PROGRAM,
+                &arguments,
+            )
         });
         edit_hook.into_iter().chain(shell_hook).collect()
     }
