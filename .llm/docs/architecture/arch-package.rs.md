@@ -52,9 +52,9 @@ the root file, visibility, the manifests, the test and fixture trees) are `packa
   `arch-package.md`, Concepts and kinds 8, and state kept between calls goes behind a contract (the fifth trigger
   of `arch-package.md`, Contracts and implementations).
 - In an entry-point crate (`arch-package.md`, Units 1) the platform calls `fn main` of `src/main.rs` in a binary,
-  which builds the async runtime, constructs `RootModule` from the library (`shop_cli::di::RootModule`) and
-  drives its lifecycle (`di-manual.rs.md`); in a library a host loads (`crate-type = ["cdylib"]`), the functions
-  or the plugin type the host calls are in `src/lib.rs`.
+  which constructs `RootModule` from the library (`shop_cli::di::RootModule`) and, in a program that runs until
+  shutdown, builds the async runtime and drives its lifecycle (`di-manual.rs.md`); in a library a host loads
+  (`crate-type = ["cdylib"]`), the functions or the plugin type the host calls are in `src/lib.rs`.
 - A framework registration interface is a trait in the module of its mechanism (`route`, `command`), under the
   signature restrictions of `arch-package.md`.
 - A state holder (the type that keeps the `watch::Sender` a UI or another reader observes, `async.rs.md`) holds no

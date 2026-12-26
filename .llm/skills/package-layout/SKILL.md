@@ -214,7 +214,7 @@ modules/billing/api       shop-billing-api: src/invoice/{api,model,usecase,util,
                           fixture/invoice/fake/fake_invoice_repository.rs ([features] fake = [])
 modules/billing/command   shop-billing-command: [dev-dependencies] shop-billing-api with features = ["fake"]
 instances/cli             shop-cli: src/lib.rs (the module tree: di/root_module.rs, RootModule),
-                          src/main.rs (`use` lines, the runtime, `fn main`)
+                          src/main.rs (`use` lines, `fn main`)
 ```
 
 Dependencies: `shop-billing-command` → `shop-billing-api`; `shop-cli` → both; nothing depends on `shop-cli`.

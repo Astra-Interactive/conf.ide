@@ -17,7 +17,7 @@ with `get_or_init`, Rust's form of Kotlin's `lazy {}`. A project that already na
 otherwise keeps that name, and the rules about `RootModule` apply to it. It lives in `src/di/root_module.rs` of
 the entry-point crate. `fn main`, the item the platform calls, builds the async runtime, creates `RootModule`,
 calls its `on_enable`, keeps the process running until shutdown, then calls `on_disable` (the last example
-below).
+below). A program that answers one call and exits has a shorter `main`, given after that example.
 
 ```rust
 // modules/billing/api: invoice/di/invoice_module.rs, public because the entry-point crate constructs it
@@ -118,12 +118,13 @@ impl InvoiceModule {
   }
   ```
 
-- `RootModule` only builds the root DI modules and implements `Lifecycle` by calling theirs; it constructs no
-  service itself. Configuration, a connection pool or a client is built by a DI module, the async runtime by
-  `main`.
-- `main` builds the runtime with `tokio::runtime::Builder`, never with `#[tokio::main]`. Inside `block_on` it
-  constructs `RootModule` (a `TaskScope` spawns its drain in `new`), calls `on_enable` and waits for the shutdown
-  signal; `block_on` returns `RootModule`, and `main` calls `on_disable` after it, while the runtime is still alive.
+- `RootModule` only builds the root DI modules and, in a program that runs until shutdown, implements `Lifecycle`
+  by calling theirs; it constructs no service itself. Configuration, a connection pool or a client is built by a DI
+  module, the async runtime by `main`.
+- In a program that runs until shutdown, `main` builds the runtime with `tokio::runtime::Builder`, never with
+  `#[tokio::main]`. Inside `block_on` it constructs `RootModule` (a `TaskScope` spawns its drain in `new`), calls
+  `on_enable` and waits for the shutdown signal; `block_on` returns `RootModule`, and `main` calls `on_disable`
+  after it, while the runtime is still alive.
   This is Kotlin's shape: the platform calls `onDisable` on a thread that is not a coroutine. The DI module of a
   technology module may block there on the shutdown of its own async resource through the
   `tokio::runtime::Handle` it stored (`self.handle.block_on(self.<resource>.<shutdown>())`, above), which panics
@@ -158,6 +159,9 @@ impl InvoiceModule {
       ExitCode::SUCCESS
   }
   ```
+- A program that answers one call and exits (a hook, a command-line tool) has nothing to enable or shut down: its
+  `RootModule` implements no `Lifecycle`, and `main` is synchronous, builds no runtime, constructs `RootModule`,
+  makes its one call and returns. A program that needs an async runtime takes the shape above.
 - A DI module is `pub(crate)` unless another crate constructs it.
 - Pass the whole module as a dependency (`&CoreModule`), not individual services taken out of it. When the
   providing DI module sits in a unit the consumer may not depend on, the consumer's DI module takes the contract
