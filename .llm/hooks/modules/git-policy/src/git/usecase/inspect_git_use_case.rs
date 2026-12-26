@@ -25,7 +25,7 @@ impl InspectGitUseCase {
         }
     }
 
-    fn create_scripts(
+    fn build_scripts(
         invocation: &Invocation,
         directory: &str,
         texts: impl IntoIterator<Item = String>,
@@ -68,7 +68,7 @@ impl InspectGitUseCase {
                 parts.push(quote_words(arguments));
             }
             let script = parts.join(" ");
-            return Ok(Self::create_scripts(
+            return Ok(Self::build_scripts(
                 invocation,
                 &options.repository,
                 [script],
@@ -122,12 +122,12 @@ impl InspectGitUseCase {
                 directory: options.repository,
                 is_alone: invocation.is_alone,
             })]),
-            "rebase" if is_shallow => Ok(Self::create_scripts(
+            "rebase" if is_shallow => Ok(Self::build_scripts(
                 invocation,
                 &options.repository,
                 collect_rebase_scripts(arguments),
             )),
-            "submodule" | "bisect" if is_shallow => Ok(Self::create_scripts(
+            "submodule" | "bisect" if is_shallow => Ok(Self::build_scripts(
                 invocation,
                 &options.repository,
                 find_trigger_script(subcommand, arguments),

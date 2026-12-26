@@ -67,7 +67,7 @@ impl FindGoverningDocumentsUseCase {
         let relative = self.find_project_path(&real, &target.working_directory);
         let documents: Vec<String> = self
             .document_repository
-            .find_documents()
+            .load_documents()
             .into_iter()
             .filter(|document| self.is_governing(document, &real, relative.as_deref(), target.mode))
             .map(|document| document.name)

@@ -26,7 +26,7 @@ const FIELD_OPTIONS: [&str; 5] = ["-f", "--raw-field", "-F", "--field", "--input
 
 const SHORT_VALUES: &str = "XHfFqtp";
 
-fn parse_api_call(arguments: &[String]) -> GhApiCall {
+fn build_api_call(arguments: &[String]) -> GhApiCall {
     let mut method = None;
     let mut path = None;
     let mut fields = Vec::new();
@@ -85,7 +85,7 @@ fn parse_api_call(arguments: &[String]) -> GhApiCall {
 }
 
 pub(crate) fn check_gh_api(arguments: &[String]) -> Result<(), DenialReason> {
-    let call = parse_api_call(arguments);
+    let call = build_api_call(arguments);
     let Some(path) = &call.path else {
         return Ok(());
     };

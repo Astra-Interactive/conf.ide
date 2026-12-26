@@ -41,7 +41,7 @@ impl AntigravityHook {
         }
     }
 
-    fn find_reply(&self, mode: &str, payload: &Value) -> Result<AgyReply, NoteError> {
+    fn dispatch_event(&self, mode: &str, payload: &Value) -> Result<AgyReply, NoteError> {
         let event = self.read_event_use_case.invoke(payload);
         match mode {
             "session-start" => {
@@ -67,9 +67,9 @@ impl AntigravityHook {
 
     fn answer(&self, mode: &str) -> Result<AgyReply, NoteError> {
         match self.payload_reader.read_payload() {
-            Ok(payload) => self.find_reply(mode, &payload),
+            Ok(payload) => self.dispatch_event(mode, &payload),
             Err(error) if mode == "pre-tool-use" => Ok(Self::deny_unreadable(&error)),
-            Err(_) => self.find_reply(mode, &Value::Null),
+            Err(_) => self.dispatch_event(mode, &Value::Null),
         }
     }
 

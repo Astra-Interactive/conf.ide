@@ -35,7 +35,7 @@ impl FileGoverningDocumentRepository {
 }
 
 impl GoverningDocumentRepository for FileGoverningDocumentRepository {
-    fn find_documents(&self) -> Vec<GoverningDocument> {
+    fn load_documents(&self) -> Vec<GoverningDocument> {
         let Some(root) = self.installation.find_source_root() else {
             return Vec::new();
         };

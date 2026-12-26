@@ -11,7 +11,7 @@ fn is_shell_space(symbol: char) -> bool {
     symbol.is_whitespace() && symbol != '\u{85}'
 }
 
-fn find_command_word(segment: &str) -> &str {
+fn extract_command_word(segment: &str) -> &str {
     let candidates = segment.split([' ', '\t']);
     let mut unwrapped = candidates.map(|word| word.strip_prefix('(').unwrap_or(word));
     let word = unwrapped
@@ -67,7 +67,7 @@ fn strip_transfers(segment: &str) -> String {
 }
 
 fn find_segment_refusal(segment: &str) -> Option<&'static str> {
-    let word = find_command_word(segment);
+    let word = extract_command_word(segment);
     if word == "screencapture" && !has_window_option(segment) {
         return Some(WINDOW_REFUSAL);
     }

@@ -40,7 +40,7 @@ impl FileTranscriptRepository {
 }
 
 impl TranscriptRepository for FileTranscriptRepository {
-    fn find_thread_kind(&self, path: &str) -> ThreadKind {
+    fn load_thread_kind(&self, path: &str) -> ThreadKind {
         let Ok(transcript) = File::open(path) else {
             return ThreadKind::Unknown;
         };

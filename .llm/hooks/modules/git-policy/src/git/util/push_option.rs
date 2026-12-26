@@ -51,7 +51,7 @@ const LONG_OPTIONS: [&str; 36] = [
     "--no-force-if-includes",
 ];
 
-fn find_long_option(argument: &str) -> &str {
+fn resolve_long_option(argument: &str) -> &str {
     let name = argument.split_once('=').map_or(argument, |(name, _)| name);
     if LONG_OPTIONS.contains(&name) {
         return name;
@@ -115,7 +115,7 @@ pub(crate) fn parse_push_arguments(arguments: &[String]) -> Result<PushArguments
         } else if argument == "--" {
             is_options_done = true;
         } else if argument.starts_with("--") {
-            let option = find_long_option(argument);
+            let option = resolve_long_option(argument);
             check_long_option(option)?;
             if option == "--delete" || option == "--no-delete" {
                 is_delete = option == "--delete";

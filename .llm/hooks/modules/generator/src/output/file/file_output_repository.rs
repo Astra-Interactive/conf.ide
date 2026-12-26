@@ -100,7 +100,7 @@ impl FileOutputRepository {
         !is_system_file && !Self::is_temporary_file(entry) && !Self::is_generated_link(entry)
     }
 
-    fn is_leftover_directory(directory: &Path) -> Result<bool, OutputError> {
+    fn check_leftover_directory(directory: &Path) -> Result<bool, OutputError> {
         if !directory.is_dir() {
             return Ok(false);
         }
@@ -186,7 +186,7 @@ impl FileOutputRepository {
             }
             let path = format!("{}/{name}", OutputPlan::CLAUDE_SKILLS);
             let is_ours = Self::is_generated_file(&directory.join("SKILL.md"))
-                || Self::is_leftover_directory(&directory)?;
+                || Self::check_leftover_directory(&directory)?;
             if directory.is_symlink() || !is_ours {
                 changes.push(OutputChange::Unmarked { path });
                 continue;

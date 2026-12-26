@@ -19,7 +19,7 @@ impl ReadEventUseCase {
         }
     }
 
-    fn find_thread_kind(&self, payload: &Value) -> ThreadKind {
+    fn resolve_thread_kind(&self, payload: &Value) -> ThreadKind {
         let has_parent = payload
             .get("parentConversationId")
             .is_some_and(|parent| match parent {
@@ -36,7 +36,7 @@ impl ReadEventUseCase {
         let transcript = payload.get("transcriptPath").and_then(Value::as_str);
         let stated = transcript.filter(|path| !path.is_empty());
         stated.map_or(ThreadKind::Main, |path| {
-            self.transcript_repository.find_thread_kind(path)
+            self.transcript_repository.load_thread_kind(path)
         })
     }
 
@@ -57,7 +57,7 @@ impl ReadEventUseCase {
             session_id: SessionId(session_id.unwrap_or_default().to_owned()),
             working_directory: working_directory.to_owned(),
             project_directory: project_directory.unwrap_or(working_directory).to_owned(),
-            thread: self.find_thread_kind(payload),
+            thread: self.resolve_thread_kind(payload),
         }
     }
 }

@@ -31,7 +31,7 @@ impl CheckTurnEndUseCase {
         }
     }
 
-    fn has_live_no_commit(&self, scratch: &Path) -> Result<bool, SessionMarkerError> {
+    fn check_live_no_commit(&self, scratch: &Path) -> Result<bool, SessionMarkerError> {
         let Some(written_at) = self.marker_repository.find_no_commit_time(scratch) else {
             return Ok(false);
         };
@@ -126,7 +126,7 @@ impl CheckTurnEndUseCase {
     }
 
     pub(crate) fn invoke(&self, request: &TurnRequest) -> TurnEnd {
-        match self.has_live_no_commit(&request.scratch) {
+        match self.check_live_no_commit(&request.scratch) {
             Ok(true) => TurnEnd::Allowed,
             Ok(false) => self.check_changes(request),
             Err(error) => self.check_changes(request).with_failure(error.to_string()),

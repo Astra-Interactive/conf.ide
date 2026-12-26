@@ -16,7 +16,7 @@ impl SystemGitRepository {
         Self { git_client }
     }
 
-    fn create_start_error(error: GitError) -> GitLookupError {
+    fn build_start_error(error: GitError) -> GitLookupError {
         let GitError::Start { source } = error;
         let failure = source.downcast_ref::<io::Error>();
         let (exception, message) = match failure.map(io::Error::kind) {
@@ -48,10 +48,10 @@ impl SystemGitRepository {
         let directory = Path::new(directory);
         self.git_client
             .run(directory, GitEnvironment::Inherited, arguments)
-            .map_err(Self::create_start_error)
+            .map_err(Self::build_start_error)
     }
 
-    fn create_failure(arguments: &[&str], output: &GitOutput) -> GitLookupError {
+    fn build_failure(arguments: &[&str], output: &GitOutput) -> GitLookupError {
         let errors = decode_process_text(&output.stderr);
         let joined = errors.split_spaces().join(" ");
         let mut detail: String = joined.chars().take(Self::DETAIL_LENGTH).collect();
@@ -97,7 +97,7 @@ impl GitRepository for SystemGitRepository {
         let output = self.run(directory, &raw_arguments)?;
         let is_absent = is_absent_allowed && output.exit_code == Some(1);
         if !output.is_success() && !is_absent {
-            return Err(Self::create_failure(arguments, &output));
+            return Err(Self::build_failure(arguments, &output));
         }
         let text = decode_process_text(&output.stdout);
         let lines = text
