@@ -49,7 +49,7 @@ pub(crate) enum DenialReason {
     #[error("remote.{remote}.mirror makes every push a forced mirror (git-commits skill).")]
     ConfiguredMirror { remote: String },
     #[error(
-        "git push runs as a Bash call of its own, a plain git push with nothing before or after it and no wrapper, alias script, variable or substitution: git push -u origin <branch> (git-commits skill)."
+        "git push runs as a Bash call of its own, a plain git push (or git -C <dir> push, or cd <dir> && git push with a literal / or ./ path without ..) with nothing before or after it and no wrapper, alias script, variable or substitution: git push -u origin <branch> (git-commits skill)."
     )]
     PushNotAlone,
     #[error(

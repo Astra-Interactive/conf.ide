@@ -1,6 +1,6 @@
 use crate::model::{Denial, DenialReason, HomeDirectory, Inspection, Invocation, Script};
 use crate::shell::lexer::ScriptLexer;
-use crate::shell::model::SimpleCommand;
+use crate::shell::model::{CommandSeparator, HeredocBody, SimpleCommand};
 use crate::shell::tokenizer::ShlexTokenizer;
 use crate::shell::util::{
     collect_substitutions, find_redirection_target, find_shell_script, has_push_or_merge,
@@ -18,31 +18,40 @@ impl ScriptExpander {
         Self { home }
     }
 
-    fn split_words(piece: &str) -> Vec<String> {
-        ShlexTokenizer::split(piece).unwrap_or_else(|_| {
-            let words = piece.split_spaces();
-            words.into_iter().map(str::to_owned).collect()
-        })
-    }
-
     fn split_command(piece: &str) -> SimpleCommand {
-        let words = Self::split_words(piece);
+        let mut has_tokenize_error = false;
+        let words = match ShlexTokenizer::split(piece) {
+            Ok(words) => words,
+            Err(_) => {
+                has_tokenize_error = true;
+                piece
+                    .split_spaces()
+                    .into_iter()
+                    .map(str::to_owned)
+                    .collect()
+            }
+        };
         let mut kept = Vec::new();
         let mut herestrings = Vec::new();
         let mut is_skipped = false;
+        let mut has_redirection = false;
         for (index, word) in words.iter().enumerate() {
             if is_skipped {
                 is_skipped = false;
             } else if let Some(text) = word.strip_prefix("<<<") {
+                has_redirection = true;
                 let following = words.get(index + 1).map_or("", String::as_str);
                 let herestring = if text.is_empty() { following } else { text };
                 herestrings.push(herestring.to_owned());
                 is_skipped = text.is_empty();
             } else if let Some(delimiter) = word.strip_prefix("<<") {
+                has_redirection = true;
                 is_skipped = delimiter.trim_matches(['-', '\'', '"', '\\']).is_empty();
             } else if let Some(target) = find_redirection_target(word) {
+                has_redirection = true;
                 is_skipped = target.is_empty();
             } else {
+                has_redirection |= word.contains(['<', '>']);
                 kept.push(word.clone());
             }
         }
@@ -56,6 +65,8 @@ impl ScriptExpander {
             words,
             assigned: assignments.map(|(name, _)| name.to_owned()).collect(),
             is_wrapped: kept.iter().any(|word| !word.contains('=')),
+            has_redirection,
+            has_tokenize_error,
             herestrings,
         }
     }
@@ -143,6 +154,28 @@ impl ScriptExpander {
         Ok(inspections.collect())
     }
 
+    fn build_inputs(bodies: &Arc<[String]>, herestrings: Vec<String>) -> Arc<[String]> {
+        if herestrings.is_empty() {
+            Arc::clone(bodies)
+        } else {
+            bodies.iter().cloned().chain(herestrings).collect()
+        }
+    }
+
+    fn collect_body_substitutions(script: &Script, bodies: &[HeredocBody]) -> Vec<Inspection> {
+        let expanded = bodies.iter().filter(|body| !body.is_quoted);
+        let substitutions = expanded.flat_map(|body| collect_substitutions(&body.text));
+        substitutions
+            .map(|text| {
+                Inspection::Script(Script {
+                    text,
+                    directory: script.directory.clone(),
+                    level: script.level + 1,
+                })
+            })
+            .collect()
+    }
+
     pub(crate) fn expand_script(
         &self,
         script: &Script,
@@ -155,42 +188,38 @@ impl ScriptExpander {
             };
             reason.into_denial(command)
         })?;
-        let is_single = script.level == 0 && lexed.pieces.len() == 1 && lexed.bodies.is_empty();
-        let expanded = lexed.bodies.iter().filter(|body| !body.is_quoted);
-        let substitutions = expanded.flat_map(|body| collect_substitutions(&body.text));
-        let mut inspections: Vec<Inspection> = substitutions
-            .map(|text| {
-                Inspection::Script(Script {
-                    text,
-                    directory: script.directory.clone(),
-                    level: script.level + 1,
-                })
-            })
-            .collect();
+        let is_top_plain = script.level == 0 && !lexed.has_grouping && lexed.bodies.is_empty();
+        let is_single = is_top_plain && lexed.pieces.len() == 1 && lexed.separators.is_empty();
+        let is_and_pair = lexed.pieces.len() == 2 && lexed.separators == [CommandSeparator::And];
+        let is_cd_and_single = is_top_plain && is_and_pair;
+        let mut inspections = Self::collect_body_substitutions(script, &lexed.bodies);
         let bodies: Arc<[String]> = lexed.bodies.iter().map(|body| body.text.clone()).collect();
         let mut directory = script.directory.clone();
-        for piece in lexed.pieces {
+        let mut has_safe_cd_prefix = false;
+        for (index, piece) in lexed.pieces.into_iter().enumerate() {
             let parsed = Self::split_command(&piece);
             let Some(first) = parsed.words.first() else {
                 continue;
             };
+            if is_cd_and_single && index == 0 && parsed.is_safe_push_cd() {
+                directory = join_path(&directory, &parsed.words[1]);
+                has_safe_cd_prefix = true;
+                continue;
+            }
             if split_base_name(first) == "cd" {
                 let target = parsed.words.get(1).map_or("~", String::as_str);
                 directory = join_path(&directory, &self.home.expand(target));
                 continue;
             }
-            let inputs = if parsed.herestrings.is_empty() {
-                Arc::clone(&bodies)
-            } else {
-                bodies.iter().cloned().chain(parsed.herestrings).collect()
-            };
-            let is_plain = parsed.assigned.is_empty() && !parsed.is_wrapped;
+            let is_plain = parsed.is_plain();
+            let inputs = Self::build_inputs(&bodies, parsed.herestrings);
+            let is_alone = (is_single || has_safe_cd_prefix) && is_plain;
             inspections.push(Inspection::Command(Invocation {
                 piece,
                 words: parsed.words,
                 directory: directory.clone(),
                 level: script.level,
-                is_alone: is_single && is_plain,
+                is_alone,
                 is_scanned: true,
                 assigned: parsed.assigned,
                 inputs,

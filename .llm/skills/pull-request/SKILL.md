@@ -29,7 +29,10 @@ Read the whole change before writing, not only the last commit: `git log --oneli
 
 ## 2. Push
 
-Push the feature branch and nothing else, as a Bash call of its own: `git push -u origin <branch>`. Never push the
+Push the feature branch and nothing else, as a Bash call of its own: `git push -u origin <branch>`. When pushing
+from a worktree or another repository, prefer `git -C <dir> push -u origin <branch>` (a single plain git call
+that prefix-matches for auto-approval); `cd <dir> && git push -u origin <branch>` with a literal `/` or `./`
+path without `..` is also accepted by `git-guard`. Never push the
 base branch, never `--force`, never merge the pull request. The `git-guard` hook denies every caller a forced
 push, a push to a protected branch (the `git-commits` skill, Where commits go), and a merge of the pull request.
 It lets a pushing agent push only a branch that is the user's by the same section; the last commit that counts

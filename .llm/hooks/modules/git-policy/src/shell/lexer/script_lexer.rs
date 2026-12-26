@@ -1,4 +1,6 @@
-use crate::shell::model::{Heredoc, HeredocBody, LexError, LexedScript, ScanStep};
+use crate::shell::model::{
+    CommandSeparator, Heredoc, HeredocBody, LexError, LexedScript, ScanStep,
+};
 use crate::shell::util::find_heredoc;
 use crate::util::StrExt;
 
@@ -6,6 +8,9 @@ pub(crate) struct ScriptLexer<'text> {
     symbols: &'text [char],
     nesting: usize,
     pieces: Vec<String>,
+    separators: Vec<CommandSeparator>,
+    pending_separator: Option<CommandSeparator>,
+    has_grouping: bool,
     bodies: Vec<HeredocBody>,
     current: String,
     heredocs: Vec<Heredoc>,
@@ -19,6 +24,9 @@ impl<'text> ScriptLexer<'text> {
             symbols,
             nesting,
             pieces: Vec::new(),
+            separators: Vec::new(),
+            pending_separator: None,
+            has_grouping: false,
             bodies: Vec::new(),
             current: String::new(),
             heredocs: Vec::new(),
@@ -48,9 +56,30 @@ impl<'text> ScriptLexer<'text> {
     fn flush(&mut self) {
         let piece = self.current.strip_spaces();
         if !piece.is_empty() {
+            if !self.pieces.is_empty() {
+                let separator = self
+                    .pending_separator
+                    .take()
+                    .unwrap_or(CommandSeparator::Other);
+                self.separators.push(separator);
+            }
             self.pieces.push(piece.to_owned());
         }
         self.current.clear();
+    }
+
+    fn record_separator(&mut self, separator: CommandSeparator) {
+        if self.pieces.is_empty() {
+            return;
+        }
+        let next = match (separator, self.pending_separator) {
+            (CommandSeparator::And, None) => CommandSeparator::And,
+            (CommandSeparator::Newline, None | Some(CommandSeparator::Newline)) => {
+                CommandSeparator::Newline
+            }
+            _ => CommandSeparator::Other,
+        };
+        self.pending_separator = Some(next);
     }
 
     fn create_child(&self, symbols: &'text [char]) -> Result<ScriptLexer<'text>, LexError> {
@@ -61,6 +90,7 @@ impl<'text> ScriptLexer<'text> {
     }
 
     fn absorb(&mut self, child: ScriptLexer<'text>) {
+        self.has_grouping = true;
         self.pieces.extend(child.pieces);
         self.bodies.extend(child.bodies);
     }
@@ -146,10 +176,13 @@ impl<'text> ScriptLexer<'text> {
         let symbol = self.symbols[index];
         if symbol == '\n' {
             self.flush();
+            self.record_separator(CommandSeparator::Newline);
             return ScanStep::Next(self.take_bodies(index + 1));
         }
         if symbol == ')' {
+            self.has_grouping = true;
             self.flush();
+            self.record_separator(CommandSeparator::Other);
             if self.depth == 0 && is_nested {
                 return ScanStep::Closed(index + 1);
             }
@@ -157,12 +190,20 @@ impl<'text> ScriptLexer<'text> {
             return ScanStep::Next(index + 1);
         }
         if symbol == '(' {
+            self.has_grouping = true;
             self.flush();
+            self.record_separator(CommandSeparator::Other);
             self.depth += 1;
             return ScanStep::Next(index + 1);
         }
+        if self.has_at(index, "&&") && !self.is_redirection_part(index) {
+            self.flush();
+            self.record_separator(CommandSeparator::And);
+            return ScanStep::Next(index + 2);
+        }
         if matches!(symbol, ';' | '&' | '|') && !self.is_redirection_part(index) {
             self.flush();
+            self.record_separator(CommandSeparator::Other);
             return ScanStep::Next(index + 1);
         }
         self.current.push(symbol);
@@ -227,8 +268,16 @@ impl<'text> ScriptLexer<'text> {
         let symbols: Vec<char> = text.chars().collect();
         let mut lexer = ScriptLexer::new(&symbols, 0);
         lexer.scan(0, false)?;
+        match lexer.pending_separator {
+            Some(trailing @ (CommandSeparator::And | CommandSeparator::Other)) => {
+                lexer.separators.push(trailing);
+            }
+            Some(CommandSeparator::Newline) | None => {}
+        }
         Ok(LexedScript {
             pieces: lexer.pieces,
+            separators: lexer.separators,
+            has_grouping: lexer.has_grouping,
             bodies: lexer.bodies,
         })
     }
