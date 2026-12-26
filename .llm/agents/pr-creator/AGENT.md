@@ -26,7 +26,8 @@ Steps:
    the `git-commits` skill. Require evidence accepted by the orchestrator for the covered content and relevant
    environment, or its statement of applicable document-only validation. Reuse current runner evidence
    under `definition-of-done`. Follow `subagents.md` and return discrepancies to the orchestrator.
-3. Open or update the PR by the `pull-request` skill: push only the feature branch, title
+3. Open or update the PR by the `pull-request` skill: push only the feature branch (use
+   `git -C <dir> push -u origin <branch>` when pushing a worktree or another repository), title
    `[<kind>] [<ref>] Task name`, description from `.github/pull_request_template.md` with every hint
    replaced, six headings in the template's order, nothing the diff already says.
 4. When a PR already exists, `gh pr edit`; never open a second one.

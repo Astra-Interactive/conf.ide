@@ -148,6 +148,7 @@ pub(crate) mod shell {
     }
 
     pub(crate) mod model {
+        pub(crate) use command_separator::CommandSeparator;
         pub(crate) use heredoc::Heredoc;
         pub(crate) use heredoc_match::HeredocMatch;
         pub(crate) use lex_error::LexError;
@@ -155,6 +156,7 @@ pub(crate) mod shell {
         pub(crate) use scan_step::ScanStep;
         pub(crate) use shlex_error::ShlexError;
         pub(crate) use simple_command::SimpleCommand;
+        mod command_separator;
         mod heredoc;
         mod heredoc_match;
         mod lex_error;
@@ -185,6 +187,7 @@ pub(crate) mod shell {
         mod redirection_scan;
         mod shell_name;
         mod shell_quote;
+        mod simple_command_ext;
         mod substitution_scan;
     }
 }
@@ -201,4 +204,47 @@ pub(crate) mod util {
     mod path_text;
     mod process_text_decode;
     mod str_ext;
+}
+
+#[cfg(test)]
+#[path = "../test"]
+mod test {
+    mod caller {
+        pub(crate) mod fake {
+            pub(crate) use fake_caller_repository::FakeCallerRepository;
+            mod fake_caller_repository;
+        }
+    }
+
+    mod gh {
+        pub(crate) mod fake {
+            pub(crate) use fake_gh_alias_repository::FakeGhAliasRepository;
+            mod fake_gh_alias_repository;
+        }
+    }
+
+    mod git {
+        pub(crate) mod fake {
+            pub(crate) use fake_git_repository::FakeGitRepository;
+            mod fake_git_repository;
+        }
+
+        mod usecase {
+            mod inspect_push_use_case_test;
+        }
+    }
+
+    mod hook {
+        mod git_guard_hook_test;
+    }
+
+    mod shell {
+        mod expander {
+            mod script_expander_test;
+        }
+
+        mod lexer {
+            mod script_lexer_test;
+        }
+    }
 }
