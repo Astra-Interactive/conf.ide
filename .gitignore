@@ -2,10 +2,7 @@
 .idea
 .ignore/**
 .kotlin
-.claude/agents/
-.claude/skills/
-.claude/rules/
-.claude/settings.json
+.claude/
 .codex/
 .agents/
 .llm/bin/
