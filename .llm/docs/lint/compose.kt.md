@@ -4,7 +4,7 @@ How a UI unit built on Compose is laid out and written. `arch-package.md` gives 
 Concepts and kinds); the `compose-hoisting` skill gives state hoisting, `Render()` and previews; this
 rule fills what is specific to Compose. The verb table of `clean-code.kt.md` and the flow rules of
 `.llm/docs/lint/coroutines.kt.md` and `.llm/docs/architecture/coroutines.kt.md` apply unchanged. A UI unit is one whose build already depends on Compose: the `impl` unit
-of a screen feature or its `impl-ui` unit, an `api` unit whose component declares `Render()`, the
+of a screen feature or its `Ui` unit, an `api` unit whose component declares `Render()`, the
 design-system unit (`core/ui`: a unit path, which may keep its word, not a package created inside a unit).
 
 ### Packages of a UI unit
@@ -241,7 +241,7 @@ composable or a fixture function of the preview block has none of them and count
 annotation is added by name to `TooManyFunctions.ignoreAnnotatedFunctions` in the project's
 `config/detekt/detekt.yml`; that list replaces the bundled one, so it repeats `Preview` and the standard names.
 Further splitting of a composable file is allowed above 400 lines (`arch-package.md`, Files), but a file with more
-than 11 counted functions moves a whole group into a second file of the same package whatever its length: a part of
+than 15 non-private counted functions (`ignorePrivate = true`) moves a whole group into a second file of the same package whatever its length: a part of
 the screen with its private steps, its previews staying with their composable. The second file is named after its
 own top composable, like any composable file.
 
@@ -295,7 +295,7 @@ private fun OrderSummaryCenterPreview() { ... }
 
 A `when` branch in a composable is one line: the call of one function. A branch that needs a layout
 (`Column` with a `Spacer`) becomes its own `@Composable`, so the `when` reads as a dispatch table. A call
-with three or more arguments, which `expression-layout.kt.md`, Arguments, wraps, stays the branch's only statement inside braces
+with three or more arguments wrapped across lines stays the branch's only statement inside braces
 `-> { }`; otherwise braces only around several statements that cannot be extracted.
 
 ```kotlin

@@ -39,6 +39,12 @@ The judgment of a Rust edit that no checker makes; the shared rules are `clean-c
   it makes the code easier to read or is genuinely required; where `unsafe` may sit is `arch-package.rs.md`,
   Visibility. Another developer understands the code without a long explanation.
 
+### Constructors
+
+* Never instantiate concrete dependencies inside `new`, other constructors (`with_…`, `from_…`), `Default` impls
+  or methods; create them at the composition root / DI module and pass them through `new`
+  (`di-manual-constructors.rs.md`).
+
 ### Layout
 
 * When rustfmt breaks a declaration after `=` or inside an alias's type, the code is shortened instead: first a name

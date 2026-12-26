@@ -12,7 +12,7 @@ allowed edges, and the project's configured linter checks them.
 - A server and its client share wire types through a `<context>/contract` unit of serializable types and route
   constants; neither side's model crosses the wire.
 - A sub-context publishes general events, shaped for no single consumer.
-- Where a use case lives: `arch-package.md`, Units 4–6. A dependency the tables of `unit-dependencies.md` allow
+- Where a use case lives: `arch-package.md`, Units 4 and 6. A dependency the tables of `unit-dependencies.md` allow
   does not by itself justify putting code in an `api` unit.
 
 ### The anti-corruption layer

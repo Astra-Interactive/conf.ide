@@ -33,14 +33,19 @@ class LivePredictor(
 )
 ```
 
-A dependency is injected for the behaviour it provides, never as a test seam: no function-typed constructor
+A dependency is injected for the behaviour it provides, never as a test seam: no bare function-typed constructor
 parameter, wider visibility or `@VisibleForTesting` member exists only so a test can replace or reach something.
+When a class genuinely needs an injectable single-method policy, predicate or transform, declare a named
+`fun interface` in `api/` (`patterns.md`, `fun interface` in Kotlin constructors) instead of a bare function type:
+call sites can still pass SAM lambdas while constructor signatures stay domain-typed and pass `TestSeam`.
 
 `TestSeam` of the architecture detekt rule set reports, outside test sources (`test`, `testFixtures`,
-`<name>Test` source sets), every function-typed constructor parameter, whatever it exists for (a `suspend` one, a
-nullable one and one with a receiver included), and every `@VisibleForTesting`. It skips a `@Composable` slot and
-an `on…` parameter, which `no-callbacks.kt.md` governs. It misses a function type behind a `typealias` and a
-member made `internal` or `public` without the annotation; those are the reviewer's.
+`<name>Test` source sets), every bare function-typed constructor parameter (a `suspend` one, a nullable one and
+one with a receiver included) and every `@VisibleForTesting`. It skips a `@Composable` slot, an `on…` parameter
+(which `no-callbacks.kt.md` governs), an `external` declaration and, in a `publishedLibrary` unit, constructor
+function parameters (`visitParameter` only — `@VisibleForTesting` remains reported everywhere). It misses a
+function type behind a `typealias` and a member made `internal` or `public` without the annotation; those are the
+reviewer's (`review-manual-checks.md`).
 
 When adding a new dependency, update the root wiring instead of adding `= SomeImplementation()` in the class.
 

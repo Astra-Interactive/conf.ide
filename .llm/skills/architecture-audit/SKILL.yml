@@ -1,0 +1,2 @@
+name: architecture-audit
+description: "Audit a Kotlin or Rust repository for util/ bloat, duplicated logic, missed architecture patterns and reinvented ecosystem primitives, and write ranked extraction proposals to docs/extraction-proposals/. Use for periodic architecture health checks, pre-refactor audits, or indexing local ru.astrainteractive.* clones."

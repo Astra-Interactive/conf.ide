@@ -46,8 +46,8 @@ Steps:
    `git diff origin/<default>...HEAD`, index and working changes through `git diff HEAD`, and task-related
    untracked files identified by `git status --short` and read in full. Check final contents without
    counting the same change twice. This scope contains no new baseline file and adds no `@Suppress`,
-   `@file:Suppress` or rule switch-off other than one a document prescribes (the test-file
-   `FunctionNaming` suppression of the `testing-kotlin` skill). Report the covered HEAD, working-tree
+   `@file:Suppress` or rule switch-off other than one a document prescribes (`FunctionNaming` excludes
+   test source sets in `detekt.yml`, so test files need no suppression). Report the covered HEAD, working-tree
    inclusion, untracked paths and both acceptance results.
 9. Return the PR handoff to the parent for `pr-creator`, with the base branch and the linter version in
    the title. Commit reviewed and validated batches only after the parent accepts current evidence.

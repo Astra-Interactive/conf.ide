@@ -43,12 +43,18 @@ The judgment of a Kotlin edit that no checker makes; the shared rules are `clean
   checked limits are `function-body.kt.md`, Size. Another developer understands the code without a long
   explanation.
 
+### Constructors
+
+* Never instantiate concrete dependencies inside constructors, constructor default parameters, fields or methods;
+  create them at the composition root / DI module and pass them in (`di-manual-constructors.kt.md`).
+* Use a named `fun interface` in `api/` for injectable single-method strategies in constructors so call sites can
+  pass lambdas while satisfying `TestSeam` (`patterns.md`).
+
 ### Layout
 
 * A declaration over `MaxLineLength` (120 when unset) is shortened before it is wrapped: a call that changes nothing
   goes (`asStateFlow()` on a `StateFlow`), so does a name that repeats the class; a long receiver becomes a `val`.
-* A condition that does not fit one line is split, in this order:
-  1. a guard clause for a clause a later one depends on (smart cast, null check) or one that is costly;
-  2. a named `val` per remaining clause, so the condition reads as a sentence;
-  3. only if those still do not fit, a chain of `.and(…)` / `.or(…)`, one step per line, holding only named
-     values or single calls (both sides are evaluated).
+* Name lambda parameters explicitly in multiline lambdas (`MultilineLambdaItParameter`); single-line `it` is
+  allowed.
+* A long condition is split with a guard clause for clauses later ones depend on (smart cast, null check) or costly
+  checks, then a named `val` per remaining clause so the condition reads plainly.

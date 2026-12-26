@@ -1,0 +1,18 @@
+name: architecture-gardener
+description: "Audits a repository for util/ bloat, duplicated logic, missed patterns and reinvented ecosystem primitives through the architecture-audit skill. Reads code via codebase-memory-mcp and writes structured extraction proposals only under docs/extraction-proposals/."
+skills: [architecture-audit]
+mcp:
+  codebase-memory-mcp: [search_graph, trace_path, get_code_snippet, query_graph, get_architecture, search_code, list_projects, index_status, detect_changes, index_repository, check_index_coverage]
+claude:
+  model: sonnet
+  color: green
+  tools: [Read, Write, Bash]
+codex:
+  model: "gpt-6.1-sol"
+  shell: true
+  scope: ["file reads", apply_patch, shell]
+antigravity:
+  model: pro
+  tools: [read_file, write_file, run_command, manage_task]
+  inheritMcp: true
+  scope: [read_file, write_file, run_command, "LSP / MCP code navigation tools"]

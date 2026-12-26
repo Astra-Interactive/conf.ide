@@ -15,18 +15,22 @@ shapes the linter reports are `domain-shape.md` and its `.kt.md` and `.rs.md` co
   per private field, having no read-only field, and the type's trait impls; `arch-domain.rs.md` and
   `domain-shape.rs.md`).
   A type has an invariant when some combination of values its field types allow must never exist.
-- A rule is a function in `util` that takes what it needs as parameters and returns a copy, a decision or a
-  failure; never a member of the type (in Rust, never in the type's own file). The one exception is a value
-  derived from a `data class` screen state, a field in its body initialised from its constructor fields
-  (`compose.kt.md`, Derived values). One that returns its own type
-  (a transition) is an extension of it in `util/<Type>Ext.kt` (in Rust, a method of an `impl <Type>` block in
-  `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type). One that returns
-  anything else is an extension when its inputs are of one model type
-  (`fun Dictionary.canRead(reader: UserId?): Boolean`, `fun Money.exceeds(limit: Money): Boolean`), and a
-  top-level function in a file named after the decision when they are of two or more
-  (`fun isBailCovered(inmate: JailInmate, deposit: Money): Boolean` in `BailCover.kt`); an input the rule only
-  refers to is passed as its identifier. The edge cases the linter reports, a typed identifier among the inputs
-  and the factory and `parse<Type>` functions, are `domain-shape.md`, Util function form.
+- A short, pure rule (`<=35` non-empty, non-comment lines, `<4` non-trivial `when`/`match` branches and
+  `<=6` non-trivial branches; pure one-line lookup `when`/`match` tables exempt; `patterns.md`) is a function
+  in `util` that takes what it needs as parameters and returns a copy, a decision or a failure; never a member
+  of the type (in Rust, never in the type's own file). Branching or multi-step domain algorithms above those
+  limits move out of `util` into a role class (`policy/`, `strategy/`, `pipeline/`, `codec/`, `parser/`,
+  `formatter/`, `resolver/`, `paginator/`, `spec/`, `builder/` — `patterns.md`). The one exception for a model
+  member is a value derived from a `data class` screen state, a field in its body initialised from its
+  constructor fields (`compose.kt.md`, Derived values). By convention, a `util` function that returns its own
+  type (a transition) is an extension of it in `util/<Type>Ext.kt` (in Rust, a method of an `impl <Type>` block
+  in `util/<type>_ext.rs`, or of a `<Type>Ext` trait when another crate declares the type), one that returns
+  anything else is an extension when its inputs are of one model type (`fun Dictionary.canRead(reader: UserId?): Boolean`,
+  `fun Money.exceeds(limit: Money): Boolean`), and a top-level function in a file named after the decision when
+  they are of two or more (`fun isBailCovered(inmate: JailInmate, deposit: Money): Boolean` in `BailCover.kt`);
+  an input the rule only refers to is passed as its identifier, and `create<Type>` and `parse<Type>` remain
+  top-level functions (`domain-shape.md`, Util function form; extension vs top-level form is a clean-code
+  convention rather than a linter rule).
 - The `util` is that of the level that uses the rule, whichever unit the type comes from
   (`fun PluginConfig.isRatingMessageLengthAllowed(message: String)` in `gui/api`, over a `core` model); a rule
   of a capability's concept is in the capability's unit (`arch-package.md`, Units 2).
@@ -85,7 +89,8 @@ shapes the linter reports are `domain-shape.md` and its `.kt.md` and `.rs.md` co
 
 - A use case is one operation of a concept, named `<Verb><Object>UseCase` (`AddRatingUseCase`,
   `LowerKillerRatingUseCase`), in the `usecase` package of its concept, with one public entry
-  (`domain-shape.md`, Use case shape). Its unit and whether it has an interface: `arch-package.md`, Units 4–6.
+  (`domain-shape.md`, Use case shape). Its unit and whether it has an interface: `arch-package.md`, Units 4
+  and 6.
 - It exists only when the flow has more than one step: a contract call whose result a model rule judges
   before the next action, or two or more contracts combined. A single contract call with no branch is made
   from the entry point directly; the linter reports a passthrough use case.
@@ -109,14 +114,19 @@ subclassing and no such exception.
 Files). Anything else is asked in this order, and the first yes decides:
 
 1. Does it need I/O, a platform effect (send, spawn, schedule) or state kept between calls? A contract.
-2. Does a second policy, chosen at runtime, exist or arrive in this task? A contract.
-3. Otherwise a function: an extension or a top-level function in `util` (Rules live in `util`).
+2. Does a second policy, chosen at runtime, exist or arrive in this task, or does it open an approved
+   extension axis (`patterns.md`)? A contract in `api/` with implementations in `policy/`, `strategy/` or
+   `decorator/`.
+3. Is it branching or multi-step pure logic exceeding the `util` limits (`>35` lines, `>=4` non-trivial
+   `when`/`match` branches or `>6` non-trivial branches)? A role class (`policy/`, `strategy/`, `pipeline/`,
+   `codec/`, `parser/`, `formatter/`, `resolver/`, `paginator/`, `spec/`, `builder/` — `patterns.md`).
+4. Otherwise a short, pure function in `util` (Rules live in `util`).
 
-The order runs inside the five triggers of `arch-package.md`, Contracts and implementations, which stay as they
+The order runs inside the six triggers of `arch-package.md`, Contracts and implementations, which stay as they
 are: a fake is written only for a contract over I/O or the platform, and a test feeds a rule its inputs instead of
-replacing its answer. A function that takes `now` as a parameter is pure, case 3 (`JailInmate.isSentenceOver(now)`);
+replacing its answer. A function that takes `now` as a parameter is pure, case 4 (`JailInmate.isSentenceOver(now)`);
 a class that reads the time takes `kotlin.time.Clock` through its constructor, and the project declares no clock
-interface of its own. `SentenceOverDetector` with one implementation and no dependency is a function.
+interface of its own. `SentenceOverDetector` with one implementation, no dependency and a one-line body is a function.
 
 ### Domain event
 

@@ -1,4 +1,3 @@
-@file:Suppress("FunctionNaming")
 @file:OptIn(ExperimentalTestApi::class, InternalComposeApi::class)
 
 // Throwaway harness copied by render_preview.sh into <module>/src/desktopTest/kotlin/figmaverify/.

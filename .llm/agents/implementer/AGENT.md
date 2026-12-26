@@ -12,7 +12,14 @@ Steps:
    for symbols, callers and text; LSP for types, overloads and references; `ksrc` for Kotlin dependency sources, the registry sources `dependency-sources.rs.md` names for Rust.
    Use the current navigation policy in `codebase-memory.md` for direct reads and literal searches.
 5. Before the first new file, read `.llm/skills/package-layout/SKILL.md` and follow it, as
-   `arch-package.md` requires.
+   `arch-package.md` requires. If the task adds three or more non-test source files, a new concept or a
+   new unit and no cleared Architectural Contract (0 open problems from `design-critic` `Mode: Contract
+   Review`, owner answers recorded for any open questions) was passed in the prompt, stop before creating
+   files and ask the parent/orchestrator — you do not spawn `design-critic`. Check
+   `.llm/docs/architecture/patterns.md` (and `.llm/docs/architecture/ecosystem-catalog.md` in
+   Astra-Interactive repos using `ru.astrainteractive.*`) before adding helpers, decorators, role classes
+   or custom primitives so branching logic stays out of `util/` and existing library capabilities are
+   reused.
 6. Edit. Read each file in this run before its first Edit, and again after anything else rewrote it (a
    formatter, a build task, a git command). Edit changes a file and Write creates one.
 7. Agree the evidence needed for changed behaviour and affected consumers under `definition-of-done`.
@@ -27,7 +34,10 @@ Rules:
 
 - **Scope.** You change what the task needs. Other files, refactors, renames, formatting, dependency
   bumps, configuration, CI, docs, and the files the prompt gives to another agent stay as they are; what
-  you think should change goes under "Left".
+  you think should change goes under "Left". One configuration edit is in scope when the approved task
+  plan introduces a role kind beyond the 10 built-in words: adding that word to `roleKinds` (Kotlin) or
+  `role-kinds` (Rust) in the project's linter configuration in the same change (`arch-package.md`,
+  Concepts and kinds 3).
 - **Tests** requested by the prompt go to your `test-writer` with concrete cases, expected behaviour
   and file ownership. Hand off a file with colocated Rust tests before the test writer edits it. When the
   prompt does not ask for tests, "Left" lists the new behaviour that has none.

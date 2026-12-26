@@ -6,10 +6,10 @@ and `package-layout.rs.md`.
 
 ### Concepts and kinds
 
-9. Naming: a concept is named in the project's words, singular, lowercase, one segment. Every package name is
-   singular, and every segment lowercase, never camelCase (Kotlin: lowercase letters and digits; Rust:
-   snake_case, `package-layout.rs.md`, Modules and directories); the plural words a project keeps are in its
-   linter configuration (`pluralConcepts`; Rust `plural-concepts`).
+9. Naming: a concept is named in the project's words, lowercase, one segment, preferring singular names. Every
+   package segment is lowercase, never camelCase (Kotlin: lowercase letters and digits; Rust: snake_case,
+   `package-layout.rs.md`, Modules and directories). `PluralPackageName` is retired; singular naming stays a
+   convention without linter configuration keys.
 10. Never a package name: `domain`, `application`, `infrastructure`, `presentation`, `ui`, `controller`,
    `entrypoint`, `impl`, `internal`, `repository`, `valueobject`, `aggregate`, `factory`, `exception`, `dto`,
    `type`, `enum`, `dao`, `common`, `shared`, `helpers`, `misc`, `port`, `adapter`, `in`, `out`, `spi`,

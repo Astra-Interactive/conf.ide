@@ -42,9 +42,12 @@ internal class FileJailRepository(
   its own. The root project holds no sources. Build logic lives in an included `build-logic` build with one
   convention plugin per unit type, applied only where needed, never through `subprojects`. Dependencies are
   declared with `implementation`; `api` only for a type exported through a Multiplatform framework.
-- The build file of a plugin's `api` unit (`gui/api`) declares no platform dependency (no Paper, no Bukkit);
-  the platform unit (`gui/bukkit`) depends on it (`arch-package.md`, Units 4).
-- The types of a `<context>/contract` unit are `@Serializable` (`arch-package.md`, Units 1).
+- The build file of an `Api` unit (`gui/api`, `data/dao`) or a `Core(platform = false)` unit declares no
+  platform dependency in `commonMain` or non-KMP builds (no Paper, no Bukkit); in KMP `androidJvm` targets,
+  Android-origin Android dependencies are allowed while Bukkit/Paper remain forbidden even in `jvmMain`; a
+  platform unit (`Impl(platform = true)`, e.g. `gui/bukkit`) depends on its `Api` (`arch-package.md`, Units 4).
+- The types of a `<context>/contract` unit (`role == Api` with last path segment `contract`) are `@Serializable`
+  (`ContractUnitShape`, `arch-package.md`, Units 1).
 - In a version catalog, no `[libraries]`, `[plugins]` or `[bundles]` alias is a prefix of another alias of the
   same table at a separator (`-`, `_` and `.` are one separator). Next to `a-b`, a new alias `a-b-c` turns
   `libs.a.b` into a group, and every build script that uses `libs.a.b` as a dependency stops compiling. The
@@ -56,22 +59,13 @@ The file rules are in `arch-package.md`, Files, and `arch-package.kt.md`, What g
 reports:
 
 - Same file as the type: its companion object and, for a sealed type, its variants; nothing else. Never a
-  named class inside a function body, never an `inner class`. An anonymous `object :` inside a function only
-  implements a type the project does not declare (a library's listener in a bridge, `no-callbacks.kt.md`).
-- A file of top-level functions is named after what they do (`DurationFormat.kt`, `TransferLimit.kt` for a
-  rule over several types), never `Utils.kt`. In a `util` package a file whose functions all extend one receiver
-  type is `<Subject>Ext.kt`, the subject being the receiver type (a nested receiver after its outermost type, its
-  full name or its own name); for a collection or flow of one type argument, its element type, through nested
-  containers to the innermost concrete type (`List<List<Price>>.total()` is in `PriceExt.kt`); for a function type,
-  its receiver (`Coloring.() -> Unit`) or else its first parameter type (`(Coloring) -> Unit`; both are in
-  `ColoringExt.kt`), annotations and `suspend` ignored, and `FunctionExt.kt` when it has no parameter or a type
-  parameter first. A type parameter or a star projection inside a container is never a subject, so the container
-  names the file (`fun <T> List<T>.second()` is in `ListExt.kt`), and `Map` and `MutableMap` are named literally
-  (`MapExt.kt`). A bare type-parameter receiver takes its first upper bound (`fun <T : Comparable<T>> T.clampTo()`
-  is in `ComparableExt.kt`), an unbounded one `Any` (`AnyExt.kt`), never the parameter's name (`TExt.kt`). A file
-  split by topic from a larger one adds a capitalized qualifier, `<Subject><Topic>Ext.kt` (`StringFormatExt.kt`, `StringParseExt.kt`); a file mixing
-  receivers is named after what its functions do. `UtilFileName` reports a vague name such as `Utils.kt` and a file
-  of one receiver's extensions that is not named after its receiver.
+  named class inside a function body, never an `inner class`.
+- A file of top-level functions in `util` is named after what they do (`DurationFormat.kt`, `TransferLimit.kt`)
+  or its primary receiver (`<Subject>Ext.kt`, or `<Subject><Topic>Ext.kt` when split by topic). `UtilFileName`
+  reports junk file names (`Utils`, `Util`, `Helpers`, `Helper`, `Extensions`, `Ext`, `Misc`, `Common`).
+- Top-level extension factories for contract decorators sit in a separate file `decorator/<Contract>Ext.kt`
+  returning the contract interface (`patterns.md`), and `UtilShape` allows top-level extensions in `decorator/`
+  and in `publishedLibrary` units.
 
 ### Tests
 

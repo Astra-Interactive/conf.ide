@@ -35,6 +35,10 @@ pending and complete independent authorized work. Device setup itself needs a ta
 For instructions, check source consistency, generated artifacts and a fresh consumer's relevant route.
 State which of those were actually verified. A file edit alone proves no activation or performance gain.
 
+For changes adding or extracting substantial source code, an optional clone delta check may run in
+read-only mode when `jscpd` is installed: `jscpd --baseline-from-ref <base> --fail-on-new-clones .`.
+When `jscpd` is not installed in the environment, record the clone check as unavailable rather than as a pass.
+
 ## Reuse and completion
 
 One accepted result serves all agents for the content and relevant environment it covered. Record the

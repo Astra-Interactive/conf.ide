@@ -37,7 +37,10 @@ Steps:
 6. The changed text itself:
    - examples are generic: no real project, product, company or sample application, and no real library
      shown with an API it does not have. An explicitly scoped `AGENTS.project.md` may name its project's
-     libraries and verified source examples; those conventions are not shared defaults;
+     libraries and verified source examples; those conventions are not shared defaults.
+     `.llm/docs/architecture/ecosystem-catalog.md` is likewise an explicitly scoped catalog for
+     Astra-Interactive repositories that already use or target `ru.astrainteractive.*` libraries and may
+     name those active libraries and their verified API symbols only;
    - it is English;
    - every path, link, document, skill, agent and heading it names exists (`ls`, `git ls-files`, Read),
      and a new document is listed in `AGENTS.md` in the group whose suffix it carries, or under

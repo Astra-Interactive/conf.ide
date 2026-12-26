@@ -210,10 +210,17 @@ The examples sit in an unsplit sub-context crate, `modules/invoice`, so their it
   contract hands it out as a stream, the standard library having no counterpart of Kotlin's `Flow`
   (`domain-shape.rs.md`, Contracts, gives the type).
 - Contract or function (`arch-domain.md`, Domain service) is asked in the same order. A step of one struct's
-  algorithm is a private associated function of its `impl`. Anything else: a trait in `api` when it needs I/O, a
-  platform effect or state kept between calls, or when a second policy chosen at runtime exists or arrives in the
-  task; otherwise a function, a method of an `impl <Type>` block in `util/<type>_ext.rs` or a free function in
-  `util`. A function that takes `now: SystemTime` as a parameter is pure (`invoice.is_overdue(now)` above); a struct
+  algorithm is a private associated function of its `impl`. Anything else:
+  1. a trait in `api` when it needs I/O, a platform effect or state kept between calls;
+  2. a trait in `api` with implementations in `policy`, `strategy` or `decorator` when a second policy chosen at
+     runtime exists or arrives in the task, or when it opens an approved extension axis (`patterns.md`);
+  3. a role class (`policy`, `strategy`, `pipeline`, `codec`, `parser`, `formatter`, `resolver`, `paginator`,
+     `spec`, `builder` — `patterns.md`) when it is pure branching or multi-step logic exceeding the `util` limits
+     (`>35` non-empty, non-comment lines, `>=4` non-trivial `match` arms, or `>6` non-trivial branches; pure
+     one-line lookup `match` tables exempt);
+  4. otherwise a short, pure function in `util`, a method of an `impl <Type>` block in `util/<type>_ext.rs` or a
+     free function in `util`.
+  A function that takes `now: SystemTime` as a parameter is pure (`invoice.is_overdue(now)` above); a struct
   that reads the time takes the project's `Clock` trait, below.
 - Kotlin takes its clock from `kotlin.time.Clock` (`arch-domain.md`, Domain service). Rust's standard library has
   no clock trait, so a project that needs the time declares its own `Clock` trait with

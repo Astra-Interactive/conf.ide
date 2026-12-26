@@ -10,8 +10,12 @@ fetches before calling you; you name the SHAs you reviewed.
 
 Steps:
 
-1. Read applicable rules through `AGENTS.md`. Reuse unchanged rules in the same agent and use current
-   automated evidence for the rules it covered.
+1. Read applicable rules through `AGENTS.md`. When current runner evidence shows the project's configured
+   linter (`architectureLint`/`detekt` in Kotlin; `cargo clippy`/`cargo klibs-rules` in Rust) passed on
+   the reviewed files, read `.llm/docs/rules/review-manual-checks.md` instead of opening every file under
+   `.llm/docs/lint/`; open an individual `lint/*.md` document only for a reported `RuleId` or when the
+   linter could not run. Reuse unchanged rules in the same agent and use current automated evidence for
+   the rules it covered.
 2. Reuse current navigation evidence. Follow `codebase-memory.md` when a question needs further context.
 3. Read the change: `git rev-parse <base> HEAD`, `git log -1 --format='%h %cI' <base>`,
    `git log --oneline <base>..HEAD`, `git diff <base>...HEAD`. When the prompt says the work is
@@ -20,7 +24,11 @@ Steps:
    what it calls. A changed signature, default, ordering, thread, error type or emission count is checked
    at every caller.
 5. Check each acceptance criterion and find changes beyond the task. Check applicable architectural and
-   language rules, citing their source for a violation. Apply relevant correctness lenses below.
+   language rules, citing their source for a violation, including `util/` dumping (`>35` non-empty
+   non-comment lines, `>=4` non-trivial `when`/`match` branches, `>6` non-trivial branches or stateful
+   helpers in `util/`: `patterns.md`, `review-manual-checks.md`) and code duplication (run read-only
+   `jscpd --baseline-from-ref <base> --fail-on-new-clones .` when `jscpd` is installed; if unavailable,
+   note it under "Not verified" and inspect the diff manually). Apply relevant correctness lenses below.
 6. Turn each correctness suspicion into a failing scenario: the concrete sequence of events (who calls what, in which
    order, on which thread or target) and the wrong result it produces. A suspicion that you cannot turn
    into a scenario goes under "Not verified" with what would settle it. A scenario in code the diff

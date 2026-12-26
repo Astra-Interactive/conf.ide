@@ -43,13 +43,17 @@ alike; a finding names its section. The Kotlin and Rust mechanics are `domain-sh
 
 ### Util function form
 
-- The form of a `util` function follows its signature (`arch-domain.md`, Rules live in `util`) and the linter
-  reports the other form. A typed identifier (`…Id`) does not count as an input of a model type. A factory
-  (`create<Type>`, `arch-domain.md`, Factory) and `parse<Type>` are top-level functions whatever their inputs.
-- A `util` function does no I/O or platform effect and keeps no state (`arch-package.md`, Concepts and kinds 3,
+- A `util` function stays stateless and free of I/O or platform effects (`arch-package.md`, Concepts and kinds 3,
   the `util` row; `arch-domain.md`, Domain service): an asynchronous function in `util` (Kotlin `suspend`; Rust
-  `async fn` or a function returning a future) is reported, and so is state that `util` keeps. The Kotlin and Rust
-  forms are `domain-shape.kt.md` and `domain-shape.rs.md`, Util functions.
+  `async fn` or a function returning a future) is reported, and so is state that `util` keeps.
+- `UtilComplexity` reports any production `util` function exceeding **35 non-empty, non-comment body lines**,
+  containing a `when`/`match` with **4 or more non-trivial branches** (pure one-line lookup/dispatch tables are
+  exempt), or having **more than 6 non-trivial branches** (`if`, `else if`, loops, `&&`, `||`, plus non-trivial
+  `when`/`match` branches): move complex or branching logic into a role class (`policy/`, `strategy/`,
+  `pipeline/`, `codec/`, `parser/`, `formatter/`, `resolver/`, `paginator/`, `spec/`, `builder/` — `patterns.md`).
+- Extension vs top-level form (`arch-domain.md`, Rules live in `util`) is a clean-code convention (`UtilFunctionAsExtension`
+  is retired); `create<Type>` and `parse<Type>` remain top-level functions. The Kotlin and Rust forms are
+  `domain-shape.kt.md` and `domain-shape.rs.md`, Util functions.
 
 ### Platform imports
 
