@@ -1,0 +1,3 @@
+name: de-slopify
+description: "Write or clean Russian text so it reads as written by a person: posts, announcements, product and server descriptions, articles, letters, slogans. Use when asked to write such a text from scratch, to clean a draft of AI slop («убери нейрослоп»), to find what makes a text sound like AI («звучит как нейросеть»), or to give a ready anti-slop prompt for another chat."
+version: "1.0.0"
